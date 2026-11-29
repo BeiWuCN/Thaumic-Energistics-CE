@@ -266,6 +266,8 @@ public final class ThaumicEnergisticsCE {
         Upgrades.add(TECEItems.ESSENTIA_ACCESS_CARD.get(), AEBlocks.PATTERN_PROVIDER, 1);
         Upgrades.add(TECEItems.ESSENTIA_ACCESS_CARD.get(), AEParts.PATTERN_PROVIDER, 1);
         Upgrades.add(TECEItems.ESSENTIA_ACCESS_CARD.get(), TECEItems.ARCANE_CRAFTING_TERMINAL.get(), 1);
+        // 发信器只收合成卡：模糊卡按损伤与 NBT 匹配，源质两者都没有，登记了也只会骗人。
+        Upgrades.add(AEItems.CRAFTING_CARD, TECEItems.ESSENTIA_LEVEL_EMITTER.get(), 1);
         // 同一张卡也进无线奥术终端自己的两个槽。少了这一行，[AE2] 槽位过滤器拒收，未注册的组合报告说放不下。
         Upgrades.add(
                 TECEItems.ESSENTIA_ACCESS_CARD.get(),

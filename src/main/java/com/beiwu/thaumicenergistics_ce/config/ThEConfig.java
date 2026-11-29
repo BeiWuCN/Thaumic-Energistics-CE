@@ -13,6 +13,7 @@ public final class ThEConfig {
     public static final ModConfigSpec.BooleanValue PATTERN_PROVIDER_EXTENDED_AE_PLUS;
     public static final ModConfigSpec.BooleanValue BUS_ACCESS;
     public static final ModConfigSpec.DoubleValue BUS_POWER;
+    public static final ModConfigSpec.BooleanValue BUS_CRAFT_PULL;
     public static final ModConfigSpec.IntValue GOLEM_COOLDOWN;
     public static final ModConfigSpec.IntValue ASSEMBLER_TICKS;
     public static final ModConfigSpec.DoubleValue ASSEMBLER_POWER;
@@ -55,6 +56,9 @@ public final class ThEConfig {
         BUS_POWER = b.comment("AE cost per point of essentia transferred by import and export buses. Storage buses use AE2 storage access costs.")
                 .translation("thaumicenergistics_ce.config.buses.aePerEssentia")
                 .defineInRange("aePerEssentia", 10.0, 0.0, 1000000.0);
+        BUS_CRAFT_PULL = b.comment("Let a storage bus pull essentia from the container behind it into the network while a crafting job waits for that essentia. AE2 only counts essentia that arrived through the network, so a jar filled by a machine never finishes the job without this.")
+                .translation("thaumicenergistics_ce.config.buses.craftPullEnabled")
+                .define("craftPullEnabled", true);
         b.pop().translation("thaumicenergistics_ce.config.golemBackpack").push("golemBackpack");
         GOLEM_COOLDOWN = b.comment("Ticks between backpack transfers. 20 ticks equal one second.")
                 .translation("thaumicenergistics_ce.config.golemBackpack.transferIntervalTicks")

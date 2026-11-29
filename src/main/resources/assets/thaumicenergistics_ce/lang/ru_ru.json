@@ -377,6 +377,8 @@
   "thaumicenergistics_ce.config.buses.essentiaAccessEnabled.tooltip": "Разрешить МЭ шинам импорта, экспорта и хранения работать с эссенцией при наличии карты доступа к эссенции.",
   "thaumicenergistics_ce.config.buses.aePerEssentia": "AE за единицу эссенции",
   "thaumicenergistics_ce.config.buses.aePerEssentia.tooltip": "Стоимость переноса единицы эссенции шинами импорта и экспорта в AE. Шины хранения используют стоимость доступа к хранилищу AE2.",
+  "thaumicenergistics_ce.config.buses.craftPullEnabled": "Подтягивание эссенции шинами хранения",
+  "thaumicenergistics_ce.config.buses.craftPullEnabled.tooltip": "Разрешить шинам хранения забирать эссенцию из контейнера за ними в сеть, пока задание крафта ждёт эту эссенцию. AE2 учитывает только эссенцию, поступившую через сеть, поэтому банка, наполненная машиной, иначе не завершит задание.",
   "thaumicenergistics_ce.config.golemBackpack.transferIntervalTicks": "Интервал переноса",
   "thaumicenergistics_ce.config.golemBackpack.transferIntervalTicks.tooltip": "Число тактов между переносами рюкзака. 20 тактов равны одной секунде.",
   "thaumicenergistics_ce.config.arcaneAssembler.craftTicks": "Время создания",

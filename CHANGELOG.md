@@ -5,12 +5,16 @@
 - The ME Essentia Level Emitter now has a threshold input and a redstone mode toggle instead of an empty screen.
 - Its config slot accepts filled phials and essentia jars; clicking it with an empty hand clears it.
 - Essentia can be dragged from JEI into the config slot.
+- The ME Essentia Level Emitter accepts a Crafting Card, with a crafting mode toggle: redstone follows whether the network is crafting the filtered essentia, or the essentia is registered as producible by redstone for autocrafting.
+- Essentia inside a jar behind a Storage Bus is pulled into the network while a crafting job waits for it; this can be turned off in the config.
 
 ## 中文
 
 - ME源质发信器补上阈值输入框与红石模式按钮，不再是空界面。
 - 配置槽接受装满源质的安瓿与源质罐，空手点击可清空。
 - 配置槽支持从 JEI 拖入要素。
+- ME源质发信器支持合成卡，并带合成模式开关：红石跟随网络是否正在合成该要素，或把该要素登记为由红石产出，供自动合成使用。
+- 合成任务等待某要素时，存储总线后面的源质罐内容会被拉进网络，可在配置中关闭。
 
 # Thaumic Energistics CE 2.7.6.2 / Minecraft 1.21.1 / NeoForge
 

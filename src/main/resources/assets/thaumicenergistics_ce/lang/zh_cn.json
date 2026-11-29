@@ -377,6 +377,8 @@
   "thaumicenergistics_ce.config.buses.essentiaAccessEnabled.tooltip": "允许装有源质访问卡的 ME 输入、输出和存储总线访问源质。",
   "thaumicenergistics_ce.config.buses.aePerEssentia": "每点源质的 AE 消耗",
   "thaumicenergistics_ce.config.buses.aePerEssentia.tooltip": "输入和输出总线每传输一点源质消耗的 AE。存储总线沿用 AE2 的存储访问耗电。",
+  "thaumicenergistics_ce.config.buses.craftPullEnabled": "存储总线拉取合成所需源质",
+  "thaumicenergistics_ce.config.buses.craftPullEnabled.tooltip": "合成任务等待某要素时，允许存储总线把它后面容器里的源质拉进网络。AE2 只认可通过网络进来的源质，机器直接灌满的罐子没有这一项就永远等不到货。",
   "thaumicenergistics_ce.config.golemBackpack.transferIntervalTicks": "传输间隔",
   "thaumicenergistics_ce.config.golemBackpack.transferIntervalTicks.tooltip": "背包两次传输之间的间隔，单位 tick，20 tick 为一秒。",
   "thaumicenergistics_ce.config.arcaneAssembler.craftTicks": "合成耗时",

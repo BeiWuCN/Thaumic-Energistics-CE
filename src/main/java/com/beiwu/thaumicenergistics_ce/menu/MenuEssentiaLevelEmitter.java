@@ -89,6 +89,10 @@ public class MenuEssentiaLevelEmitter extends UpgradeableMenu<PartEssentiaLevelE
     @Override
     protected void loadSettingsFromHost(IConfigManager settings) {
         setRedStoneMode(settings.getSetting(Settings.REDSTONE_EMITTER));
+        // 合成卡的两个模式走这条设置；发信器没回收卡时它仍在，界面上只是不显示。
+        if (settings.hasSetting(Settings.CRAFT_VIA_REDSTONE)) {
+            setCraftingMode(settings.getSetting(Settings.CRAFT_VIA_REDSTONE));
+        }
     }
 
     public ResourceLocation getConfiguredAspect() {

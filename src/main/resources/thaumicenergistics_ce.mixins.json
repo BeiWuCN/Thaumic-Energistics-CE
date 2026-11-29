@@ -23,6 +23,7 @@
     "PigmeeProviderEssentiaMixin",
     "PigmeeProviderMenuEssentiaMixin",
     "StorageBusUpgradeSlotsMixin",
+    "StorageBusCraftPullMixin",
     "ThaumicToolCraftRepairMixin",
     "ThaumicToolAnvilRepairMixin",
     "SmithingRecipeIngredientsAccessor"

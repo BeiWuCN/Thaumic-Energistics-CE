@@ -377,6 +377,8 @@
   "thaumicenergistics_ce.config.buses.essentiaAccessEnabled.tooltip": "Allow ME Import, Export and Storage Buses with an Essentia Access Card to access essentia.",
   "thaumicenergistics_ce.config.buses.aePerEssentia": "AE per essentia",
   "thaumicenergistics_ce.config.buses.aePerEssentia.tooltip": "AE cost per point of essentia transferred by import and export buses. Storage buses use AE2 storage access costs.",
+  "thaumicenergistics_ce.config.buses.craftPullEnabled": "Craft pull from storage buses",
+  "thaumicenergistics_ce.config.buses.craftPullEnabled.tooltip": "Let a storage bus pull essentia from the container behind it into the network while a crafting job waits for that essentia. AE2 only counts essentia that arrived through the network, so a jar filled by a machine never finishes the job without this.",
   "thaumicenergistics_ce.config.golemBackpack.transferIntervalTicks": "Transfer interval",
   "thaumicenergistics_ce.config.golemBackpack.transferIntervalTicks.tooltip": "Ticks between backpack transfers. 20 ticks equal one second.",
   "thaumicenergistics_ce.config.arcaneAssembler.craftTicks": "Crafting time",
