@@ -1,4 +1,4 @@
-# Unreleased / Minecraft 26.1.2 / NeoForge
+# Thaumic Energistics CE 2.7.6.3 / Minecraft 26.1.2 / NeoForge
 
 ## English
 
