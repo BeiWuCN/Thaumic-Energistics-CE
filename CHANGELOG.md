@@ -1,19 +1,9 @@
-# Unreleased / Minecraft 26.1.2 / NeoForge
+# Thaumic Energistics CE 2.7.6.3 / Minecraft 26.1.2 / NeoForge
 
 ## English
 
 - Allow JEI aspect drag-and-drop into the configuration slots of ME Interfaces fitted with an Essentia Access Card.
 - Align the ME Arcane Crafting Terminal and Thaumic Processor research titles with their item names. Remove extra spaces between Chinese characters and Latin letters or digits in research text.
-
-## 中文
-
-- 装有源质访问卡的ME接口支持从JEI拖入要素设置配置槽。
-- 统一ME奥术合成终端和神秘水晶处理器的研究标题与物品名称。去掉中文研究文案中汉字与英文字母、数字之间的多余空格。
-
-# Thaumic Energistics CE 2.7.6.3 / Minecraft 26.1.2 / NeoForge
-
-## English
-
 - Add the Wireless Essentia Terminal and Wireless Arcane Crafting Terminal to AE2WTLib's Universal Terminal. Standalone terminals support Energy Cards, and both wireless terminals accept Forge Energy from compatible item chargers.
 - In the Essentia Terminal, left-click to fill a held container or take a filled phial from network stock with an empty cursor. Right-click to empty a filled container or store an empty one. Click a craftable-only aspect to request autocrafting.
 - Use the pointer position at click time to identify essentia slots. Recognize containers through Thaumaturge's capability, excluding void jars, essentia crystals and mana beans.
@@ -29,6 +19,8 @@
 
 ## 中文
 
+- 装有源质访问卡的ME接口支持从JEI拖入要素设置配置槽。
+- 统一ME奥术合成终端和神秘水晶处理器的研究标题与物品名称。去掉中文研究文案中汉字与英文字母、数字之间的多余空格。
 - 无线源质终端和无线奥术合成终端可加入AE2WTLib通用终端。独立无线终端支持能量卡，两种终端均可通过兼容的FE物品充能设备充电。
 - 源质终端左键装填手持容器，空手左键可从网络取一瓶源质。右键倒空满容器或存入空容器。点击仅可合成的要素可发起自动合成。
 - 按点击时的鼠标位置判断源质槽。通过Thaumaturge的源质能力识别容器，虚空罐、要素水晶和魔力豆不参与操作。
