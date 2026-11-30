@@ -169,6 +169,10 @@ public final class GolemBackpackHandler {
         }
 
         golem.getPersistentData().remove(KEY_FACADE);
+        if (!player.isCreative()) {
+            golem.getPersistentData().put(KEY_FACADE, ThEItemTags.save(held.copyWithCount(1), golem.registryAccess()));
+            held.shrink(1);
+        }
         setSkin(golem, skin);
 
         playEquipSound(golem);

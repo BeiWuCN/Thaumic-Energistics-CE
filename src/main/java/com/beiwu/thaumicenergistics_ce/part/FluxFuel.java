@@ -27,12 +27,15 @@ final class FluxFuel {
             energy.injectPower(paid, Actionable.MODULATE);
             return false;
         }
-        if (storage.extract(auram, points, Actionable.MODULATE, source) < points) {
-            energy.injectPower(paid, Actionable.MODULATE);
-            return false;
-        }
-        if (storage.extract(ordo, points, Actionable.MODULATE, source) < points) {
-            storage.insert(auram, points, Actionable.MODULATE, source);
+        long aura = storage.extract(auram, points, Actionable.MODULATE, source);
+        long order = aura == points ? storage.extract(ordo, points, Actionable.MODULATE, source) : 0;
+        if (aura != points || order != points) {
+            if (aura > 0) {
+                storage.insert(auram, aura, Actionable.MODULATE, source);
+            }
+            if (order > 0) {
+                storage.insert(ordo, order, Actionable.MODULATE, source);
+            }
             energy.injectPower(paid, Actionable.MODULATE);
             return false;
         }

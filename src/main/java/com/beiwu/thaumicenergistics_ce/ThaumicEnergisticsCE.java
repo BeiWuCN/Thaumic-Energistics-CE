@@ -46,6 +46,9 @@ import com.beiwu.thaumicenergistics_ce.util.ThELog;
 @Mod(ThEIds.MODID)
 public final class ThaumicEnergisticsCE {
     public ThaumicEnergisticsCE(IEventBus modBus, ModContainer container) {
+        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) {
+            com.beiwu.thaumicenergistics_ce.client.ThEConfigScreens.register(container);
+        }
         ThELog.LOG.info("ThaumicEnergisticsCE loading");
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER,
                 ThEConfig.SPEC, "thaumicenergistics_ce-server.toml");
@@ -103,6 +106,11 @@ public final class ThaumicEnergisticsCE {
     }
 
     private void registerCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerItem(Capabilities.Energy.ITEM,
+                (stack, access) -> new appeng.items.tools.powered.powersink.PoweredItemCapabilities(
+                        access, stack.getItem(), (appeng.api.implementations.items.IAEItemPowerStorage) stack.getItem()),
+                TECEItems.WIRELESS_ESSENTIA_TERMINAL.get(),
+                TECEItems.WIRELESS_ARCANE_CRAFTING_TERMINAL.get());
         com.beiwu.thaumicenergistics_ce.integration.ae2.patternprovider.PatternProviderAddonCompat.registerBlocks(event);
         event.registerBlockEntity(EssentiaCapabilities.STORAGE,
                 appeng.core.definitions.AEBlockEntities.PATTERN_PROVIDER.get(),
@@ -173,6 +181,8 @@ public final class ThaumicEnergisticsCE {
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
+        event.enqueueWork(() -> Upgrades.add(appeng.core.definitions.AEItems.CRAFTING_CARD,
+                TECEItems.ESSENTIA_LEVEL_EMITTER.get(), 1));
         event.enqueueWork(() -> {
             GridLinkables.register(
                     TECEItems.GOLEM_WIFI_BACKPACK.get(), ItemGolemWirelessBackpack.LINKABLE_HANDLER);

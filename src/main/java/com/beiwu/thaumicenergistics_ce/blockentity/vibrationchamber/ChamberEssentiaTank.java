@@ -114,7 +114,7 @@ final class ChamberEssentiaTank {
         }
         for (AspectInstance entry : storage.contents().entries()) {
             Holder<IAspect> aspect = entry.aspect();
-            if (entry.amount() <= 0) {
+            if (entry.amount() <= 0 || !holdsOnly(aspect)) {
                 continue;
             }
             int taken = ThETransaction.apply(transaction -> storage.extract(aspect, 1, transaction));
@@ -140,7 +140,7 @@ final class ChamberEssentiaTank {
             return false;
         }
         Holder<IAspect> aspect = tube.getEssentiaType(facing);
-        if (aspect == null) {
+        if (aspect == null || !holdsOnly(aspect)) {
             return false;
         }
         int taken = tube.takeEssentia(aspect, 1, facing);
@@ -151,7 +151,11 @@ final class ChamberEssentiaTank {
         return false;
     }
 
-    void accept(Holder<IAspect> aspect, int amount) {
+    boolean holdsOnly(Holder<IAspect> aspect) {
+        return storedEssentia <= 0 || currentAspect == null || currentAspect.equals(aspect);
+    }
+
+    private void accept(Holder<IAspect> aspect, int amount) {
         int taken = Math.min(amount, space());
         if (taken <= 0) {
             return;
@@ -164,7 +168,7 @@ final class ChamberEssentiaTank {
     }
 
     int insert(Holder<IAspect> aspect, int amount, TransactionContext transaction, boolean paused) {
-        if (aspect == null || amount <= 0 || paused) {
+        if (aspect == null || amount <= 0 || paused || !holdsOnly(aspect)) {
             return 0;
         }
         int accepted = Math.min(amount, space());

@@ -1,4 +1,9 @@
 {
+  "thaumicenergistics_ce.config.buses.craftPullEnabled.tooltip": "合成任務等待某要素時，允許儲存總線把它後面容器裡的源質拉進網路。AE2 只認可透過網路進來的源質，機器直接灌滿的罐子沒有這一項就永遠等不到貨。",
+  "thaumicenergistics_ce.config.buses.craftPullEnabled": "儲存總線拉取合成所需源質",
+  "jade.thaumicenergistics_ce.gacha_box.incomplete": "結構不完整：缺上半部分",
+  "tooltip.thaumicenergistics_ce.essentia_access_card.arcane_disabled": "設定中已關閉奧術終端的源質存取，源質存取卡在奧術終端上不生效。",
+  "gui.thaumicenergistics_ce.arcane_terminal.craft_failed": "合成沒有開始：%s",
   "gui.thaumicenergistics_ce.guide.name": "神秘能源 CE 指南",
   "gui.thaumicenergistics_ce.arcane_terminal.return_to_network": "將合成格材料退回 ME 網路",
   "gui.thaumicenergistics_ce.arcane_terminal.return_to_inventory": "將合成格材料退回背包",

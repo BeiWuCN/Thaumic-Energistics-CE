@@ -2,7 +2,7 @@ package com.beiwu.thaumicenergistics_ce.client;
 
 import appeng.client.api.AEKeyRendering;
 import appeng.api.client.StorageCellModels;
-import appeng.client.gui.implementations.UpgradeableScreen;
+import com.beiwu.thaumicenergistics_ce.client.gui.ScreenEssentiaLevelEmitter;
 import appeng.client.gui.style.StyleManager;
 import com.leclowndu93150.thaumaturge.client.model.entity.BrainModel;
 import net.minecraft.client.Minecraft;
@@ -181,7 +181,8 @@ public final class ClientSetup {
         event.register(
                 TECEMenuTypes.ESSENTIA_LEVEL_EMITTER.get(),
                 (MenuEssentiaLevelEmitter menu, Inventory inventory, Component title) ->
-                        new UpgradeableScreen<>(
-                                menu, inventory, title, StyleManager.loadStyleDoc("/screens/level_emitter.json")));
+                        new ScreenEssentiaLevelEmitter(
+                                menu, inventory, title,
+                                StyleManager.loadStyleDoc("/screens/essentia_level_emitter.json")));
     }
 }

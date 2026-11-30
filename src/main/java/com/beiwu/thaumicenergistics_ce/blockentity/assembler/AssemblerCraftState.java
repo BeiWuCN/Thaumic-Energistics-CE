@@ -20,6 +20,7 @@ final class AssemblerCraftState {
     private @Nullable ThEArcanePattern currentPattern;
 
     private int craftPrice;
+    private int[] craftRequired = new int[0];
 
     private List<ItemStack> craftCrystals = List.of();
 
@@ -57,6 +58,10 @@ final class AssemblerCraftState {
 
     void setCurrentPattern(@Nullable ThEArcanePattern currentPattern) {
         this.currentPattern = currentPattern;
+    }
+
+    int[] craftRequired() {
+        return craftRequired;
     }
 
     int craftPrice() {
@@ -109,12 +114,13 @@ final class AssemblerCraftState {
         craftTicks = 0;
         currentPattern = null;
         craftPrice = 0;
+        craftRequired = new int[0];
         craftCrystals = List.of();
         lastWait = null;
         heldInputs.clear();
     }
 
-    void begin(ThEArcanePattern pattern, int price, List<ItemStack> crystals) {
+    void begin(ThEArcanePattern pattern, int price, List<ItemStack> crystals, int[] required) {
         crafting = true;
         lastRefusal = null;
         lastWait = null;
@@ -123,13 +129,17 @@ final class AssemblerCraftState {
         currentPattern = pattern;
         craftPrice = price;
         craftCrystals = crystals;
+        craftRequired = required == null ? new int[0] : required;
     }
 
     void readNbt(ValueInput input) {
         crafting = input.getBooleanOr("Crafting", false);
         craftTicks = input.getIntOr("CraftTicks", 0);
         craftPrice = input.getIntOr(TAG_CRAFT_PRICE, 0);
-        craftCrystals = readCrystalStacks(input);
+        craftCrystals = readStacks(input, TAG_CRAFT_CRYSTALS);
+        craftRequired = input.getIntArray("CraftRequired").orElse(new int[0]);
+        heldInputs.clear();
+        heldInputs.addAll(readStacks(input, "HeldInputs"));
     }
 
     void writeNbt(ValueOutput output) {
@@ -137,10 +147,12 @@ final class AssemblerCraftState {
         output.putInt("CraftTicks", craftTicks);
         output.putInt(TAG_CRAFT_PRICE, craftPrice);
         output.store(TAG_CRAFT_CRYSTALS, ItemStack.CODEC.listOf(), craftCrystals);
+        output.putIntArray("CraftRequired", craftRequired);
+        output.store("HeldInputs", ItemStack.CODEC.listOf(), heldInputs);
     }
 
-    private static List<ItemStack> readCrystalStacks(ValueInput input) {
-        List<ItemStack> saved = input.read(TAG_CRAFT_CRYSTALS, ItemStack.OPTIONAL_CODEC.listOf())
+    private static List<ItemStack> readStacks(ValueInput input, String key) {
+        List<ItemStack> saved = input.read(key, ItemStack.OPTIONAL_CODEC.listOf())
                 .orElse(List.of());
         if (saved.isEmpty()) {
             return List.of();

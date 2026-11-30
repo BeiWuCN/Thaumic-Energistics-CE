@@ -13,6 +13,7 @@ public final class ThEConfig {
     public static final ModConfigSpec.BooleanValue PATTERN_PROVIDER_EXTENDED_AE_PLUS;
     public static final ModConfigSpec.BooleanValue BUS_ACCESS;
     public static final ModConfigSpec.DoubleValue BUS_POWER;
+    public static final ModConfigSpec.BooleanValue BUS_CRAFT_PULL;
     public static final ModConfigSpec.IntValue GOLEM_COOLDOWN;
     public static final ModConfigSpec.IntValue ASSEMBLER_TICKS;
     public static final ModConfigSpec.DoubleValue ASSEMBLER_POWER;
@@ -28,10 +29,10 @@ public final class ThEConfig {
         b.translation("thaumicenergistics_ce.config.terminals").push("terminals");
         RESTRICT_ESSENTIA_VISIBILITY = b.comment("Hide essentia in ordinary ME terminals. Dedicated Essentia Terminals remain available. Arcane terminals use their own access setting.")
                 .translation("thaumicenergistics_ce.config.terminals.restrictEssentiaVisibility")
-                .define("restrictEssentiaVisibility", false);
-        ARCANE_ESSENTIA_ACCESS = b.comment("Allow wired and wireless arcane crafting terminals to display and transfer essentia when an Essentia Access Card is installed. Disabled by default.")
+                .define("restrictEssentiaVisibility", true);
+        ARCANE_ESSENTIA_ACCESS = b.comment("Allow wired and wireless arcane crafting terminals to display and transfer essentia when an Essentia Access Card is installed.")
                 .translation("thaumicenergistics_ce.config.terminals.arcaneEssentiaAccess")
-                .define("arcaneEssentiaAccess", false);
+                .define("arcaneEssentiaAccess", true);
         b.pop().translation("thaumicenergistics_ce.config.patternProviders").push("patternProviders");
         PATTERN_PROVIDER_AE2 = b.comment("Allow AE2 pattern providers to install Essentia Access Cards and send/receive essentia. Disabling preserves installed cards and buffered essentia; cards remain removable. Does not affect other mods\u2019 providers.")
                 .translation("thaumicenergistics_ce.config.patternProviders.ae2Enabled")
@@ -55,6 +56,9 @@ public final class ThEConfig {
         BUS_POWER = b.comment("AE cost per point of essentia transferred by import and export buses. Storage buses use AE2 storage access costs.")
                 .translation("thaumicenergistics_ce.config.buses.aePerEssentia")
                 .defineInRange("aePerEssentia", 10.0, 0.0, 1000000.0);
+        BUS_CRAFT_PULL = b.comment("Pull requested essentia from storage bus containers into the crafting network.")
+                .translation("thaumicenergistics_ce.config.buses.craftPullEnabled")
+                .define("craftPullEnabled", true);
         b.pop().translation("thaumicenergistics_ce.config.golemBackpack").push("golemBackpack");
         GOLEM_COOLDOWN = b.comment("Ticks between backpack transfers. 20 ticks equal one second.")
                 .translation("thaumicenergistics_ce.config.golemBackpack.transferIntervalTicks")

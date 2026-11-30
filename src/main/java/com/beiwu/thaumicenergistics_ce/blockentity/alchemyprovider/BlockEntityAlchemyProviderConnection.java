@@ -334,6 +334,9 @@ public class BlockEntityAlchemyProviderConnection extends ThEBaseBlockEntity
         if (providerPos != null) {
             output.putLong("ProviderPos", providerPos.asLong());
         }
+        if (!buffer.isEmpty()) {
+            output.store("Buffer", AspectList.CODEC, contents());
+        }
     }
 
     @Override
@@ -341,6 +344,8 @@ public class BlockEntityAlchemyProviderConnection extends ThEBaseBlockEntity
         super.loadAdditional(input);
         providerPos = input.getLong("ProviderPos").map(BlockPos::of).orElse(null);
         buffer.clear();
+        input.read("Buffer", AspectList.CODEC).orElse(AspectList.EMPTY).entries()
+                .forEach(entry -> buffer.put(entry.aspect(), entry.amount()));
     }
 
     @Override

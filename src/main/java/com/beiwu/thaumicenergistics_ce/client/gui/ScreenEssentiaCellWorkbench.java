@@ -27,7 +27,7 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
  */
 public class ScreenEssentiaCellWorkbench extends UpgradeableScreen<MenuEssentiaCellWorkbench> {
 
-    private static final float WELL_DISABLED_TINT = 0.6f;
+    private static final float DISABLED_SLOT_OPACITY = 0.2f;
     private final ToggleButton copyMode;
 
     public ScreenEssentiaCellWorkbench(
@@ -70,13 +70,9 @@ public class ScreenEssentiaCellWorkbench extends UpgradeableScreen<MenuEssentiaC
                 continue;
             }
             Slot slot = menu.slots.get(menu.partitionSlotIndex(well));
-            if (isHovering(slot, mouseX, mouseY)) {
-                renderSlotHighlight(graphics, slot, mouseX, mouseY, 0.0f);
-                continue;
-            }
             Blitter.icon(Icon.SLOT_BACKGROUND)
                     .dest(slot.x - 1, slot.y - 1)
-                    .color(WELL_DISABLED_TINT, WELL_DISABLED_TINT, WELL_DISABLED_TINT, 1.0f)
+                    .color(1.0f, 1.0f, 1.0f, DISABLED_SLOT_OPACITY)
                     .blit(graphics);
         }
         graphics.pose().popMatrix();

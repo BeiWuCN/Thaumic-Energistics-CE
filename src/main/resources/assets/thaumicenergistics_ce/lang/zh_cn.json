@@ -1,4 +1,9 @@
 {
+  "thaumicenergistics_ce.config.buses.craftPullEnabled.tooltip": "合成任务等待某要素时，允许存储总线把它后面容器里的源质拉进网络。AE2 只认可通过网络进来的源质，机器直接灌满的罐子没有这一项就永远等不到货。",
+  "thaumicenergistics_ce.config.buses.craftPullEnabled": "存储总线拉取合成所需源质",
+  "jade.thaumicenergistics_ce.gacha_box.incomplete": "结构不完整：缺上半部分",
+  "tooltip.thaumicenergistics_ce.essentia_access_card.arcane_disabled": "配置里已关闭奥术终端的源质访问，源质访问卡在奥术终端上不生效。",
+  "gui.thaumicenergistics_ce.arcane_terminal.craft_failed": "合成没有开始：%s",
   "gui.thaumicenergistics_ce.guide.name": "神秘能源 CE 指南",
   "gui.thaumicenergistics_ce.arcane_terminal.return_to_network": "将合成格材料退回 ME 网络",
   "gui.thaumicenergistics_ce.arcane_terminal.return_to_inventory": "将合成格材料退回背包",

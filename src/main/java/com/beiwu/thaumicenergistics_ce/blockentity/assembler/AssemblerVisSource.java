@@ -51,7 +51,12 @@ final class AssemblerVisSource {
     void readSync(ValueInput input) { pool.readSync(input); }
 
     private int[] requirements() {
-        var pattern = owner.craft.currentPattern();
+        int[] required = owner.craft.craftRequired();
+        return required.length == BlockEntityArcaneAssembler.PRIMALS.size()
+                ? required : requiredOf(owner.craft.currentPattern());
+    }
+
+    static int[] requiredOf(com.beiwu.thaumicenergistics_ce.recipe.arcane.ThEArcanePattern pattern) {
         if (pattern == null) return null;
         int[] required = new int[BlockEntityArcaneAssembler.PRIMALS.size()];
         for (AspectInstance crystal : pattern.primalCrystals().entries()) {

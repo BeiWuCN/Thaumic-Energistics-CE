@@ -10,6 +10,7 @@
     "BusRecoveryItemMixin",
     "ExportBusOperationMixin",
     "StorageBusUpgradeSlotsMixin",
+    "StorageBusCraftPullMixin",
     "TerminalVisibilityMixin",
     "PatternProviderEssentiaMixin",
     "PatternProviderMenuEssentiaMixin",

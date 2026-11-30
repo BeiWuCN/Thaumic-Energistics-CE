@@ -97,7 +97,7 @@ final class AssemblerCraftJob {
     }
 
     boolean beginCraft(ThEArcanePattern pattern) {
-        owner.craft.begin(pattern, craftCost(pattern), crystalStacksOf(pattern));
+        owner.craft.begin(pattern, craftCost(pattern), crystalStacksOf(pattern), AssemblerVisSource.requiredOf(pattern));
         owner.displaySync.refreshDisplaySlots(pattern.result().copy(), pattern.grid());
         owner.setChanged();
         owner.displaySync.markForUpdate();

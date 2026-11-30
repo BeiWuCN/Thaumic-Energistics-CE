@@ -2,6 +2,7 @@ package com.beiwu.thaumicenergistics_ce.client.gui;
 
 import appeng.client.gui.me.common.MEStorageScreen;
 import appeng.client.gui.me.common.RepoSlot;
+import appeng.helpers.InventoryAction;
 import appeng.client.gui.style.ScreenStyle;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -52,6 +53,18 @@ public abstract class ScreenEssentiaTerminalBase<M extends MenuEssentiaTerminalB
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        for (Slot slot : menu.slots) {
+            if (slot instanceof RepoSlot repoSlot && isHovering(slot.x, slot.y, 16, 16, event.x(), event.y())) {
+                var entry = repoSlot.getEntry();
+                if (event.button() == 0 && menu.getCarried().isEmpty() && entry != null
+                        && entry.getWhat() instanceof AEssentiaKey && entry.isCraftable()
+                        && (isViewOnlyCraftable() || entry.getStoredAmount() == 0)) {
+                    menu.handleInteraction(entry.getSerial(), InventoryAction.AUTO_CRAFT);
+                    return true;
+                }
+                break;
+            }
+        }
         if (!essentiaGesturesAtAll()) {
             return super.mouseClicked(event, doubleClick);
         }

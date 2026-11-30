@@ -1,3 +1,25 @@
+# Unreleased / Minecraft 26.1.2 / NeoForge
+
+## English
+
+- Add the ME Essentia Level Emitter threshold, redstone and crafting modes, and aspect filters from containers or JEI.
+- Update NeoForge and development dependencies while targeting Thaumaturge 1.1.0.
+- Fix world loading with Lightning Tech 2.1.0 and restore Mystic Crystal Catalyzer recipes with its current ingredient format.
+- Allow storage buses to deliver essentia to crafting jobs waiting for it.
+- Start autocrafting when clicking a craftable-only essentia entry, and expose Forge Energy charging for both wireless terminals.
+- Preserve the Alchemy Provider's essentia buffer across chunk reloads. Prevent the vibration chamber from mixing fuel aspects and refund partial Flux Transfer Interface fuel pulls.
+- Fix read-only slot extraction in the Distillation Encoder and preserve cell partitions when swapping cells in keep-on-remove mode.
+
+## 中文
+
+- ME源质发信器支持阈值、红石和合成模式，可用源质容器或从JEI拖入要素设置过滤。
+- 更新NeoForge与开发依赖，适配Thaumaturge 1.1.0。
+- 更新闪电科技2.1.0的过载处理和水晶催化配方格式，修复数据包加载失败及联动配方丢失。
+- 存储总线可将源质送入正在等待该要素的合成任务。
+- 点击仅可合成的源质条目时发起自动合成。两个无线终端支持通过Forge Energy接口充电。
+- 炼金供应器的源质缓冲可跨区块重载保留。源质振动仓不会混用不同要素，通量传输接口取料不足时退还已抽出的源质。
+- 修复蒸馏编码台只读槽可被取出的问题。源质元件工作台在保留模式下换元件时保留分区设置。
+
 # Thaumic Energistics CE 2.7.5.5 / Minecraft 26.1.2 / NeoForge
 
 ## 中文
@@ -28,6 +50,7 @@
 
 ## English
 
+- Add the ME Essentia Level Emitter threshold, redstone and crafting modes, and aspect filters from containers or JEI.
 - Pattern provider screens reuse an existing upgrade panel, preventing duplicate registration when Applied Flux is installed. (#8)
 - Arcane Crafting Terminals match smaller shaped recipes and consume ingredients from the correct grid positions. They retain cost information when payment is unavailable, show why crafting was refused, and refresh the result when linked relay Vis changes.
 - JEI highlights missing ingredients for arcane recipes. Required primal Vis Crystals in Thaumic Energistics CE recipes are listed from the top without gaps. The Arcane Crafting Terminal also accepts ordinary crafting recipes from JEI and crafts them without spending Vis.

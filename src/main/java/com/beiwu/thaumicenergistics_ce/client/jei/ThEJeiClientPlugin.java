@@ -32,6 +32,8 @@ public class ThEJeiClientPlugin implements IModPlugin {
                 ScreenDistillationEncoder.class, new DistillationEncoderGhostIngredientHandler());
         registration.addGhostIngredientHandler(
                 IOBusScreen.class, new EssentiaBusGhostIngredientHandler<IOBusScreen>());
+        registration.addGhostIngredientHandler(com.beiwu.thaumicenergistics_ce.client.gui.ScreenEssentiaLevelEmitter.class,
+                new EssentiaLevelEmitterGhostIngredientHandler());
         registration.addGhostIngredientHandler(
                 StorageBusScreen.class, new EssentiaBusGhostIngredientHandler<StorageBusScreen>());
     }

@@ -43,6 +43,9 @@ public final class TerminalCrystalPayment {
             return;
         }
         int perCrystal = TcArcanePayment.centivisPerCrystal();
+        if (perCrystal <= 0) {
+            return;
+        }
         Map<ResourceKey<IAspect>, Integer> totalCost = new LinkedHashMap<>(cost.wandCentivis());
         for (AspectInstance entry : cost.crystalsNeeded().entries()) {
             ResourceKey<IAspect> key = entry.aspect().unwrapKey().orElseThrow();
