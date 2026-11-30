@@ -1,3 +1,15 @@
+# Unreleased / Minecraft 26.1.2 / NeoForge
+
+## English
+
+- Allow JEI aspect drag-and-drop into the configuration slots of ME Interfaces fitted with an Essentia Access Card.
+- Align the ME Arcane Crafting Terminal and Thaumic Processor research titles with their item names. Remove extra spaces between Chinese characters and Latin letters or digits in research text.
+
+## 中文
+
+- 装有源质访问卡的ME接口支持从JEI拖入要素设置配置槽。
+- 统一ME奥术合成终端和神秘水晶处理器的研究标题与物品名称。去掉中文研究文案中汉字与英文字母、数字之间的多余空格。
+
 # Thaumic Energistics CE 2.7.6.3 / Minecraft 26.1.2 / NeoForge
 
 ## English

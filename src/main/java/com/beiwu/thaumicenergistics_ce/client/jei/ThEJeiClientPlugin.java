@@ -1,6 +1,7 @@
 package com.beiwu.thaumicenergistics_ce.client.jei;
 
 import appeng.client.gui.implementations.IOBusScreen;
+import appeng.client.gui.implementations.InterfaceScreen;
 import appeng.client.gui.implementations.StorageBusScreen;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
@@ -30,6 +31,7 @@ public class ThEJeiClientPlugin implements IModPlugin {
                 ScreenEssentiaCellWorkbench.class, new CellWorkbenchGhostIngredientHandler());
         registration.addGhostIngredientHandler(
                 ScreenDistillationEncoder.class, new DistillationEncoderGhostIngredientHandler());
+        registration.addGhostIngredientHandler(InterfaceScreen.class, new EssentiaBusGhostIngredientHandler<>());
         registration.addGhostIngredientHandler(
                 IOBusScreen.class, new EssentiaBusGhostIngredientHandler<IOBusScreen>());
         registration.addGhostIngredientHandler(com.beiwu.thaumicenergistics_ce.client.gui.ScreenEssentiaLevelEmitter.class,

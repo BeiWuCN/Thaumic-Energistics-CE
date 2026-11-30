@@ -4,6 +4,7 @@ import appeng.api.stacks.GenericStack;
 import appeng.helpers.IConfigInvHost;
 import appeng.menu.SlotSemantics;
 import appeng.menu.implementations.IOBusMenu;
+import appeng.menu.implementations.InterfaceMenu;
 import appeng.menu.implementations.StorageBusMenu;
 import appeng.menu.implementations.UpgradeableMenu;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -32,6 +33,10 @@ public record EssentiaBusConfigPayload(int containerId, int index, Identifier as
     }
 
     public static boolean supports(UpgradeableMenu<?> menu) {
+        if (menu instanceof InterfaceMenu iface) {
+            return iface.getUpgrades().isInstalled(
+                    com.beiwu.thaumicenergistics_ce.registry.TECEItems.ESSENTIA_ACCESS_CARD.get());
+        }
         return (menu instanceof IOBusMenu || menu instanceof StorageBusMenu)
                 && EssentiaBusAccess.hasCard(menu.getHost());
     }
