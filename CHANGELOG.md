@@ -2,27 +2,33 @@
 
 ## English
 
-- Add both wireless terminals to the AE2WTLib Universal Terminal and keep standalone terminals available without AE2WTLib.
-- Align Essentia Terminal container gestures and keep craftable-only entries on the autocrafting path.
-- Add the ME Essentia Level Emitter threshold, redstone and crafting modes, and aspect filters from containers or JEI.
-- Update NeoForge and development dependencies while targeting Thaumaturge 1.1.0.
-- Fix world loading with Lightning Tech 2.1.0 and restore Mystic Crystal Catalyzer recipes with its current ingredient format.
-- Allow storage buses to deliver essentia to crafting jobs waiting for it.
-- Start autocrafting when clicking a craftable-only essentia entry, and expose Forge Energy charging for both wireless terminals.
-- Preserve the Alchemy Provider's essentia buffer across chunk reloads. Prevent the vibration chamber from mixing fuel aspects and refund partial Flux Transfer Interface fuel pulls.
-- Fix read-only slot extraction in the Distillation Encoder and preserve cell partitions when swapping cells in keep-on-remove mode.
+- Add the Wireless Essentia Terminal and Wireless Arcane Crafting Terminal to AE2WTLib's Universal Terminal. Standalone terminals support Energy Cards, and both wireless terminals accept Forge Energy from compatible item chargers.
+- In the Essentia Terminal, left-click to fill a held container or take a filled phial from network stock with an empty cursor. Right-click to empty a filled container or store an empty one. Click a craftable-only aspect to request autocrafting.
+- Use the pointer position at click time to identify essentia slots. Recognize containers through Thaumaturge's capability, excluding void jars, essentia crystals and mana beans.
+- Add a threshold, a redstone mode toggle and Crafting Card modes to the ME Essentia Level Emitter. Set the filter with a filled container or drag an aspect from JEI. Storage buses can pull essentia from attached containers to fulfill waiting crafting jobs.
+- Preserve Arcane Assembly Chamber Vis requirements and inputs across chunk unloads. Correct leftover Vis when paying from the aura and guard crystal payment against a non-positive conversion rate.
+- Prevent quick-moving items out of read-only slots in the Arcane Assembly Chamber and Distillation Encoder. Preserve essentia cell partitions when swapping cells in keep-on-remove mode and match AE2's disabled slot styling.
+- Preserve Alchemy Provider buffers on chunk unload, prevent the Essentia Vibration Chamber from mixing aspects, refund partial pulls in the Flux Transfer Interface, and prevent Infusion Providers from accepting essentia they cannot store.
+- Skip zero-amount entries in pattern-provider return storage. Handle unavailable return inventories and hosts in the Lightning Tech Pigmee integration.
+- Consume the block used to reskin a Golem Wireless Backpack in survival, restore the Box of Probability Aggregator to the creative tab, and fix the Arcane Assembly Chamber's fallback-layout tooltip.
+- Add an in-game config screen. Essentia access in arcane terminals and hiding essentia in ordinary terminals default to on. The access card and upgrade panel explain when arcane terminal essentia access is disabled.
+- Update NeoForge to 26.1.2.122 and update AE2, GuideME, JEI, Jade and Lithostitched. Thaumaturge remains on 1.1.0.
+- Update Lightning Tech 2.1.0 overload-processing and Crystal Catalyzer recipes to the current ingredient format, fixing a world-loading failure and restoring the catalyzer recipes.
 
 ## 中文
 
-- 两个无线终端可合入AE2WTLib通用终端，未安装AE2WTLib时可独立使用。
-- 同步源质终端的容器手势，点击仅可合成的要素时仍发起自动合成。
-- ME源质发信器支持阈值、红石和合成模式，可用源质容器或从JEI拖入要素设置过滤。
-- 更新NeoForge与开发依赖，适配Thaumaturge 1.1.0。
-- 更新闪电科技2.1.0的过载处理和水晶催化配方格式，修复数据包加载失败及联动配方丢失。
-- 存储总线可将源质送入正在等待该要素的合成任务。
-- 点击仅可合成的源质条目时发起自动合成。两个无线终端支持通过Forge Energy接口充电。
-- 炼金供应器的源质缓冲可跨区块重载保留。源质振动仓不会混用不同要素，通量传输接口取料不足时退还已抽出的源质。
-- 修复蒸馏编码台只读槽可被取出的问题。源质元件工作台在保留模式下换元件时保留分区设置。
+- 无线源质终端和无线奥术合成终端可加入AE2WTLib通用终端。独立无线终端支持能量卡，两种终端均可通过兼容的FE物品充能设备充电。
+- 源质终端左键装填手持容器，空手左键可从网络取一瓶源质。右键倒空满容器或存入空容器。点击仅可合成的要素可发起自动合成。
+- 按点击时的鼠标位置判断源质槽。通过Thaumaturge的源质能力识别容器，虚空罐、要素水晶和魔力豆不参与操作。
+- ME源质发信器支持阈值、红石模式和合成卡模式，可用装有源质的容器设置过滤，也可从JEI拖入要素。存储总线可从相邻容器抽取源质，交给正在等待该要素的合成任务。
+- 奥术装配室跨区块卸载保存Vis需求和原料，修正从灵气付款后的剩余Vis。水晶替代步骤在转换常量非正时停止换算。
+- 修复奥术装配室与蒸馏编码台的只读槽可被快速取出的问题。源质元件工作台在保留分区模式下换元件时保留分区，禁用槽采用AE2样式。
+- 炼金供应器跨区块卸载保留源质缓冲。源质谐振仓不混用要素，咒波传输接口抽取不足时退还已抽出的源质，注魔供应器拒收无法保存的源质。
+- 样板供应器读取回流库存时跳过零数量的源质条目。闪电科技Pigmee联动处理回流库存或菜单宿主不可用的情况。
+- 生存模式下傀儡无线背包换外观会消耗方块。补上概率之箱聚合器的创造栏条目，修复奥术装配室兜底布局的提示框问题。
+- 增加游戏内配置界面。奥术终端源质访问和普通终端隐藏源质默认开启。关闭奥术终端源质访问时，访问卡与升级面板会显示原因。
+- NeoForge升级至26.1.2.122，同时更新AE2、GuideME、JEI、Jade和Lithostitched。Thaumaturge仍以1.1.0为准。
+- 更新闪电科技2.1.0的过载处理和水晶催化配方格式，修复世界加载失败及催化配方丢失。
 
 # Thaumic Energistics CE 2.7.5.5 / Minecraft 26.1.2 / NeoForge
 
