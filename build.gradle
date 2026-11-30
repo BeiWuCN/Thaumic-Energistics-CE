@@ -30,6 +30,7 @@ sourceSets.test.compileClasspath += sourceSets.main.output + sourceSets.main.com
 sourceSets.test.runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
 
 repositories {
+    maven { url = 'https://modmaven.dev'; content { includeGroup 'de.mari_023' } }
     // The mod dependencies are ordinary maven coordinates, pinned to exact versions in
     // gradle.properties. Scoped by group so this repository can never answer for anything else.
     maven {
@@ -248,6 +249,7 @@ dependencies {
         runtimeOnly fileTree(dir: 'build/compat-test-mods', include: '*.jar')
     }
     compileOnly("maven.modrinth:advancedae:26.1.7") { transitive = false }
+    compileOnly('de.mari_023:ae2wtlib_api:26.1.1-beta') { transitive = false }
     compileOnly "org.jspecify:jspecify:1.0.0"
 
     // ---- Mod dependencies -------------------------------------------------

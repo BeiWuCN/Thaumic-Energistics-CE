@@ -19,6 +19,25 @@ public abstract class MenuEssentiaTerminalBase extends MEStorageMenu implements 
             appeng.menu.SlotSemantics.register("THAUMICENERGISTICS_QUANTUM_SINGULARITY", true);
 
     private void addQuantumSlot(ITerminalHost host) {
+        var wtSemantic = com.beiwu.thaumicenergistics_ce.integration.ae2wtlib.AE2WTIntegration.singularitySlotSemantic();
+        if (wtSemantic != null && host instanceof appeng.api.inventories.ISegmentedInventory segmented) {
+            var inventory = segmented.getSubInventory(Identifier.fromNamespaceAndPath("ae2wtlib", "singularity"));
+            if (inventory != null && inventory.size() == 1) {
+                var slot = new appeng.menu.slot.AppEngSlot(inventory, 0) {
+                    @Override
+                    public boolean mayPlace(ItemStack stack) {
+                        return host.getUpgrades().isInstalled(com.beiwu.thaumicenergistics_ce.item.QuantumTerminalSupport.card())
+                                && com.beiwu.thaumicenergistics_ce.item.QuantumTerminalSupport.validSingularity(stack)
+                                && super.mayPlace(stack);
+                    }
+                    @Override
+                    public int getMaxStackSize() { return 1; }
+                };
+                slot.setIcon(appeng.util.Icon.BACKGROUND_SINGULARITY);
+                addSlot(slot, wtSemantic);
+                return;
+            }
+        }
         if (!com.beiwu.thaumicenergistics_ce.item.QuantumTerminalSupport.enabled()
                 || !(host instanceof com.beiwu.thaumicenergistics_ce.item.QuantumWirelessTerminalMenuHost<?> quantum)) return;
         var slot = new appeng.menu.slot.AppEngSlot(quantum.singularityInventory(), 0) {
@@ -38,38 +57,21 @@ public abstract class MenuEssentiaTerminalBase extends MEStorageMenu implements 
             MenuType<?> menuType, int id, Inventory playerInventory, ITerminalHost host) {
         super(menuType, id, playerInventory, host);
         addQuantumSlot(host);
-        updateWirelessEssentiaUpgradeSlots();
     }
 
     protected MenuEssentiaTerminalBase(MenuType<?> menuType, int id, Inventory playerInventory,
             ITerminalHost host, boolean bindInventory) {
         super(menuType, id, playerInventory, host, bindInventory);
         addQuantumSlot(host);
-        updateWirelessEssentiaUpgradeSlots();
-    }
-
-    public void updateWirelessEssentiaUpgradeSlots() {
-        if (!(getHost() instanceof com.beiwu.thaumicenergistics_ce.item.WirelessEssentiaTerminalMenuHost)) return;
-        var slots = getSlots(appeng.menu.SlotSemantics.UPGRADE);
-        int remaining = com.beiwu.thaumicenergistics_ce.item.QuantumTerminalSupport.enabled() ? 1 : 0;
-        for (var slot : slots) {
-            if (slot.hasItem()) remaining--;
-        }
-        for (var slot : slots) {
-            boolean visible = slot.hasItem() || remaining-- > 0;
-            ((appeng.menu.slot.AppEngSlot) slot).setSlotEnabled(visible);
-        }
-    }
-
-    @Override
-    public void broadcastChanges() {
-        updateWirelessEssentiaUpgradeSlots();
-        super.broadcastChanges();
     }
 
     @Override
     protected int transferStackToMenu(ItemStack stack) {
         var slots = getSlots(QUANTUM_SINGULARITY);
+        if (slots.isEmpty()) {
+            var wtSemantic = com.beiwu.thaumicenergistics_ce.integration.ae2wtlib.AE2WTIntegration.singularitySlotSemantic();
+            if (wtSemantic != null) slots = getSlots(wtSemantic);
+        }
         if (!slots.isEmpty() && com.beiwu.thaumicenergistics_ce.item.QuantumTerminalSupport.validSingularity(stack)) {
             var remaining = stack.copy();
             for (var slot : slots) {
@@ -87,6 +89,10 @@ public abstract class MenuEssentiaTerminalBase extends MEStorageMenu implements 
     @Override
     public int containerId() {
         return this.containerId;
+    }
+
+    public final boolean essentiaInteractionAllowed() {
+        return essentiaAccessGranted();
     }
 
     protected boolean essentiaAccessGranted() {
@@ -121,6 +127,18 @@ public abstract class MenuEssentiaTerminalBase extends MEStorageMenu implements 
             broadcastChanges();
         }
         return moved;
+    }
+
+    @Override
+    public void takeFilledPhial(Player player, Identifier aspectId) {
+        if (!isClientSide() && getCarried().isEmpty() && essentiaAccessGranted()) {
+            ItemStack result = EssentiaFillHelper.takeFilledPhial(
+                    player.level(), storage, getActionSource(), player, aspectId);
+            if (result != null) {
+                setCarried(result);
+                broadcastChanges();
+            }
+        }
     }
 
     @Override

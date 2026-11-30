@@ -8,7 +8,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import com.beiwu.thaumicenergistics_ce.integration.ae2.essentia.EssentiaFillHelper;
@@ -17,6 +16,7 @@ import com.beiwu.thaumicenergistics_ce.menu.MenuEssentiaTerminalBase;
 import com.beiwu.thaumicenergistics_ce.menu.slot.ContainerSlot;
 import com.beiwu.thaumicenergistics_ce.network.EssentiaDepositPayload;
 import com.beiwu.thaumicenergistics_ce.network.EssentiaFillPayload;
+import com.beiwu.thaumicenergistics_ce.network.EssentiaPhialTakePayload;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 public abstract class ScreenEssentiaTerminalBase<M extends MenuEssentiaTerminalBase>
@@ -29,7 +29,6 @@ public abstract class ScreenEssentiaTerminalBase<M extends MenuEssentiaTerminalB
 
     @Override
     protected void updateBeforeRender() {
-        menu.updateWirelessEssentiaUpgradeSlots();
         if (menu instanceof com.beiwu.thaumicenergistics_ce.menu.MenuArcaneCraftingTerminal arcane) {
             arcane.updateUpgradeSlotVisibility();
         }
@@ -53,38 +52,58 @@ public abstract class ScreenEssentiaTerminalBase<M extends MenuEssentiaTerminalB
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        Slot hit = null;
         for (Slot slot : menu.slots) {
-            if (slot instanceof RepoSlot repoSlot && isHovering(slot.x, slot.y, 16, 16, event.x(), event.y())) {
-                var entry = repoSlot.getEntry();
-                if (event.button() == 0 && menu.getCarried().isEmpty() && entry != null
-                        && entry.getWhat() instanceof AEssentiaKey && entry.isCraftable()
-                        && (isViewOnlyCraftable() || entry.getStoredAmount() == 0)) {
-                    menu.handleInteraction(entry.getSerial(), InventoryAction.AUTO_CRAFT);
-                    return true;
-                }
+            if (slot.isActive() && isHovering(slot.x, slot.y, 16, 16, event.x(), event.y())) {
+                hit = slot;
                 break;
             }
         }
-        if (!essentiaGesturesAtAll()) {
-            return super.mouseClicked(event, doubleClick);
-        }
-        boolean shift = event.hasShiftDown();
-        if (event.button() == 0 && handleLeftClick(shift)) {
+        var entry = hit instanceof RepoSlot repoSlot ? repoSlot.getEntry() : null;
+        boolean essentia = entry != null && entry.getWhat() instanceof AEssentiaKey;
+        ItemStack container = heldContainer();
+        int button = event.button();
+        if (button == 0 && menu.getCarried().isEmpty() && container == null && essentia && entry.isCraftable()
+                && (isViewOnlyCraftable() || entry.getStoredAmount() == 0)) {
+            menu.handleInteraction(entry.getSerial(), InventoryAction.AUTO_CRAFT);
             return true;
         }
-        if (event.button() == 1 && handleRightClick(shift)) {
+        if (!essentiaGesturesAtAll()) {
+            if (essentia && container != null) {
+                showGestureHint("needs_access_card");
+                return true;
+            }
+            return super.mouseClicked(event, doubleClick);
+        }
+        if (button == 0 && hit instanceof RepoSlot) {
+            if (essentia && container == null && menu.getCarried().isEmpty()) {
+                var key = (AEssentiaKey) entry.getWhat();
+                ClientPacketDistributor.sendToServer(new EssentiaPhialTakePayload(menu.containerId, key.getId()));
+                return true;
+            }
+            if (container != null) {
+                if (!essentia) {
+                    if (!cursorIsContainer()) return super.mouseClicked(event, doubleClick);
+                    showGestureHint("store_with_right_click");
+                } else if (EssentiaFillHelper.isContainerEmpty(container)) {
+                    var key = (AEssentiaKey) entry.getWhat();
+                    ClientPacketDistributor.sendToServer(new EssentiaFillPayload(
+                            menu.containerId, key.getId(), whereHeld(), container, event.hasShiftDown()));
+                } else {
+                    showGestureHint("empty_with_right_click");
+                }
+                return true;
+            }
+        }
+        if (button == 1 && handleRightClick(hit, container, event.hasShiftDown())) {
             return true;
         }
         return super.mouseClicked(event, doubleClick);
     }
 
-    @Override
-    protected void slotClicked(Slot slot, int slotId, int mouseButton, ContainerInput type) {
-        if (essentiaGesturesAtAll() && slot instanceof RepoSlot && cursorIsContainer()
-                && type != ContainerInput.QUICK_MOVE) {
-            return;
-        }
-        super.slotClicked(slot, slotId, mouseButton, type);
+    private void showGestureHint(String key) {
+        menu.getPlayerInventory().player.sendOverlayMessage(
+                Component.translatable("thaumicenergistics_ce.gui.essentia." + key));
     }
 
     @Override
@@ -98,46 +117,16 @@ public abstract class ScreenEssentiaTerminalBase<M extends MenuEssentiaTerminalB
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
-    private boolean handleRightClick(boolean shift) {
-        if (shift && hoveredSlot != null && menu.isPlayerSideSlot(hoveredSlot)) {
-            ItemStack inSlot = hoveredSlot.getItem();
-            if (EssentiaFillHelper.isSupportedContainer(inSlot)) {
-                ClientPacketDistributor.sendToServer(new EssentiaDepositPayload(
-                        menu.containerId, menu.slots.indexOf(hoveredSlot)));
-                return true;
-            }
+    private boolean handleRightClick(Slot hit, ItemStack container, boolean shift) {
+        if (shift && hit != null && menu.isPlayerSideSlot(hit)
+                && EssentiaFillHelper.isSupportedContainer(hit.getItem())) {
+            ClientPacketDistributor.sendToServer(new EssentiaDepositPayload(menu.containerId, menu.slots.indexOf(hit)));
+            return true;
+        }
+        if (!(hit instanceof RepoSlot) || container == null || EssentiaFillHelper.isContainerEmpty(container)) {
             return false;
         }
-
-        ItemStack container = heldContainer();
-        if (container == null) {
-            return false;
-        }
-        if (!(hoveredSlot instanceof RepoSlot)) {
-            return false;
-        }
-        if (EssentiaFillHelper.isContainerEmpty(container)) {
-            return false;
-        }
-        ClientPacketDistributor.sendToServer(new EssentiaDepositPayload(
-                menu.containerId, whereHeld()));
-        return true;
-    }
-
-    private boolean handleLeftClick(boolean shift) {
-        ItemStack container = heldContainer();
-        if (container == null || !(hoveredSlot instanceof RepoSlot repoSlot)) {
-            return false;
-        }
-        if (!EssentiaFillHelper.isContainerEmpty(container)) {
-            return false;
-        }
-        var entry = repoSlot.getEntry();
-        if (entry == null || !(entry.getWhat() instanceof AEssentiaKey key)) {
-            return false;
-        }
-        ClientPacketDistributor.sendToServer(new EssentiaFillPayload(
-                menu.containerId, key.getId(), whereHeld(), container, shift));
+        ClientPacketDistributor.sendToServer(new EssentiaDepositPayload(menu.containerId, whereHeld()));
         return true;
     }
 

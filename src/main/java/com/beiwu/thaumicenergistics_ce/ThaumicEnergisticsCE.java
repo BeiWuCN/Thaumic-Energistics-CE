@@ -50,6 +50,7 @@ public final class ThaumicEnergisticsCE {
             com.beiwu.thaumicenergistics_ce.client.ThEConfigScreens.register(container);
         }
         ThELog.LOG.info("ThaumicEnergisticsCE loading");
+        com.beiwu.thaumicenergistics_ce.integration.ae2wtlib.AE2WTIntegration.registerTerminals();
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER,
                 ThEConfig.SPEC, "thaumicenergistics_ce-server.toml");
 
@@ -194,7 +195,12 @@ public final class ThaumicEnergisticsCE {
                     WirelessTerminalItem.LINKABLE_HANDLER);
             registerUpgrades();
             com.beiwu.thaumicenergistics_ce.integration.ae2.EssentiaContainerStrategy.register();
-            com.beiwu.thaumicenergistics_ce.item.QuantumTerminalSupport.registerUpgrades();
+            if (com.beiwu.thaumicenergistics_ce.integration.ae2wtlib.AE2WTIntegration.enabled()) {
+                com.beiwu.thaumicenergistics_ce.integration.ae2wtlib.AE2WTIntegration.registerUniversalTerminalUpgrades();
+            } else {
+                Upgrades.add(AEItems.ENERGY_CARD, TECEItems.WIRELESS_ESSENTIA_TERMINAL.get(), 2);
+                Upgrades.add(AEItems.ENERGY_CARD, TECEItems.WIRELESS_ARCANE_CRAFTING_TERMINAL.get(), 2);
+            }
             EssentiaBusStrategies.register();
             ThELog.LOG.info("ThaumicEnergisticsCE common setup complete");
             com.beiwu.thaumicenergistics_ce.recipe.arcane.TerminalWorkbenchVis.register();

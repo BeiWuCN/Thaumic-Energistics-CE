@@ -58,6 +58,13 @@ ordering = "AFTER"
 side = "BOTH"
 
 [[dependencies."${mod_id}"]]
+modId = "ae2wtlib_api"
+type = "optional"
+versionRange = "[26.1.1-beta,)"
+ordering = "BEFORE"
+side = "BOTH"
+
+[[dependencies."${mod_id}"]]
 modId = "extendedae"
 type = "optional"
 versionRange = "*"

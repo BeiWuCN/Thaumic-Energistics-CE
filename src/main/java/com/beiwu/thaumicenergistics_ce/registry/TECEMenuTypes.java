@@ -67,21 +67,22 @@ public final class TECEMenuTypes {
                             .withMenuTitle(host -> Component.translatable("gui.thaumicenergistics_ce.essentia_terminal"))
                             .buildUnregistered(ThEIds.id("essentia_terminal")));
 
+    public static final MenuType<MenuEssentiaTerminal> WIRELESS_ESSENTIA_TERMINAL_TYPE =
+            MenuTypeBuilder.create(MenuEssentiaTerminal::new, IPortableTerminal.class)
+                    .withMenuTitle(host -> Component.translatable("gui.thaumicenergistics_ce.wireless_essentia_terminal"))
+                    .buildUnregistered(ThEIds.id("wireless_essentia_terminal"));
+
     public static final DeferredHolder<MenuType<?>, MenuType<MenuEssentiaTerminal>> WIRELESS_ESSENTIA_TERMINAL =
-            REGISTRY.register(
-                    "wireless_essentia_terminal",
-                    () -> MenuTypeBuilder.create(MenuEssentiaTerminal::new, IPortableTerminal.class)
-                            .withMenuTitle(host ->
-                                    Component.translatable("gui.thaumicenergistics_ce.wireless_essentia_terminal"))
-                            .buildUnregistered(ThEIds.id("wireless_essentia_terminal")));
+            REGISTRY.register("wireless_essentia_terminal", () -> WIRELESS_ESSENTIA_TERMINAL_TYPE);
+
+    public static final MenuType<MenuArcaneCraftingTerminal> WIRELESS_ARCANE_CRAFTING_TERMINAL_TYPE =
+            MenuTypeBuilder.create(MenuArcaneCraftingTerminal::new, IPortableTerminal.class)
+                    .withMenuTitle(host -> Component.translatable("gui.thaumicenergistics_ce.wireless_arcane_crafting_terminal"))
+                    .buildUnregistered(ThEIds.id("wireless_arcane_crafting_terminal"));
 
     public static final DeferredHolder<MenuType<?>, MenuType<MenuArcaneCraftingTerminal>>
-            WIRELESS_ARCANE_CRAFTING_TERMINAL = REGISTRY.register(
-                    "wireless_arcane_crafting_terminal",
-                    () -> MenuTypeBuilder.create(MenuArcaneCraftingTerminal::new, IPortableTerminal.class)
-                            .withMenuTitle(host -> Component.translatable(
-                                    "gui.thaumicenergistics_ce.wireless_arcane_crafting_terminal"))
-                            .buildUnregistered(ThEIds.id("wireless_arcane_crafting_terminal")));
+            WIRELESS_ARCANE_CRAFTING_TERMINAL =
+            REGISTRY.register("wireless_arcane_crafting_terminal", () -> WIRELESS_ARCANE_CRAFTING_TERMINAL_TYPE);
 
     public static final DeferredHolder<MenuType<?>, MenuType<MenuEssentiaLevelEmitter>> ESSENTIA_LEVEL_EMITTER =
             REGISTRY.register(

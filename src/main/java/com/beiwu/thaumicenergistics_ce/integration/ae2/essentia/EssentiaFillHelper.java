@@ -5,6 +5,8 @@ import appeng.api.config.PowerMultiplier;
 import appeng.api.networking.energy.IEnergySource;
 import appeng.api.networking.security.IActionSource;
 import appeng.api.storage.MEStorage;
+import appeng.api.stacks.AEItemKey;
+import net.minecraft.network.chat.Component;
 import appeng.api.storage.StorageHelper;
 import com.leclowndu93150.thaumaturge.api.aspect.AspectInstance;
 import com.leclowndu93150.thaumaturge.api.aspect.AspectList;
@@ -33,6 +35,62 @@ public final class EssentiaFillHelper {
 
     public static boolean isSupportedContainer(ItemStack stack) {
         return TcRegistry.isEssentiaContainer(stack);
+    }
+
+    public static @Nullable ItemStack takeFilledPhial(
+            Level level, MEStorage storage, IActionSource source, Player player, Identifier aspectId) {
+        if (aspectId == null) {
+            return null;
+        }
+        AEssentiaKey key = AEssentiaKey.of(aspectId);
+        Holder<IAspect> aspect = AEssentiaKeyType.aspectOf(level, aspectId);
+        if (key == null || aspect == null) {
+            log("take {} refused: the id resolves to no aspect in this level", aspectId);
+            tell(player, "thaumicenergistics_ce.gui.essentia.no_aspect", aspectId);
+            return null;
+        }
+
+        long available = storage.extract(key, Long.MAX_VALUE, Actionable.SIMULATE, source);
+        if (available < PHIAL_CAPACITY) {
+            log("take {} refused: a phial needs {} and the network holds {}", aspectId,
+                    PHIAL_CAPACITY, available);
+            tell(player, "thaumicenergistics_ce.gui.essentia.phial_needs", PHIAL_CAPACITY, available);
+            return null;
+        }
+
+        AEItemKey emptyPhial = AEItemKey.of(TcRegistry.emptyPhials(1));
+        if (storage.extract(emptyPhial, 1, Actionable.SIMULATE, source) < 1) {
+            log("take {} refused: the network holds no empty phial", aspectId);
+            tell(player, "thaumicenergistics_ce.gui.essentia.no_empty_phial");
+            return null;
+        }
+
+        if (storage.extract(emptyPhial, 1, Actionable.MODULATE, source) < 1) {
+            // 模拟之后又抽不到：网络变了。此刻一点源质都还没扣，直接退出。
+            log("take {} refused: the empty phial vanished between the check and the take", aspectId);
+            tell(player, "thaumicenergistics_ce.gui.essentia.no_empty_phial");
+            return null;
+        }
+        long taken = storage.extract(key, PHIAL_CAPACITY, Actionable.MODULATE, source);
+        if (taken < PHIAL_CAPACITY) {
+            // 先抽后模拟取不平：把空瓶和已抽的源质都放回去，不让部分抽取销毁东西。
+            // 回滚本身失败只能靠日志留痕：这里已经没有更稳的补偿手段。
+            if (storage.insert(emptyPhial, 1, Actionable.MODULATE, source) < 1) {
+                log("take {} rollback lost an empty phial", aspectId);
+            }
+            if (taken > 0 && storage.insert(key, taken, Actionable.MODULATE, source) < taken) {
+                log("take {} rollback lost {} of the {} essentia taken", aspectId, taken, PHIAL_CAPACITY);
+            }
+            log("take {} refused: the network gave {} of the {}", aspectId, taken, PHIAL_CAPACITY);
+            tell(player, "thaumicenergistics_ce.gui.essentia.network_empty", key.getId());
+            return null;
+        }
+        log("take {} ok: {} into a phial", aspectId, PHIAL_CAPACITY);
+        return TcRegistry.filledPhial(aspect, PHIAL_CAPACITY);
+    }
+
+    private static void tell(Player player, String key, Object... args) {
+        player.sendOverlayMessage(Component.translatable(key, args));
     }
 
     public static boolean isContainerEmpty(ItemStack stack) {
@@ -77,6 +135,7 @@ public final class EssentiaFillHelper {
             if (available < PHIAL_CAPACITY) {
                 log("fill {} refused: a phial needs {} and the network holds {}", aspectId,
                         PHIAL_CAPACITY, available);
+                tell(player, "thaumicenergistics_ce.gui.essentia.phial_needs", PHIAL_CAPACITY, available);
                 return false;
             }
             long taken = storage.extract(key, PHIAL_CAPACITY, Actionable.MODULATE, source);
@@ -95,7 +154,8 @@ public final class EssentiaFillHelper {
         if (carried.getCapability(EssentiaCapabilities.CONTAINER) == null) {
             return false;
         }
-        long wanted = Math.min(available, JAR_CAPACITY);
+        long wanted = Math.min(available, TcRegistry.capacityOf(carried));
+        if (wanted <= 0) return false;
         long taken = storage.extract(key, wanted, Actionable.MODULATE, source);
         if (taken <= 0) {
             return false;

@@ -2,6 +2,8 @@
 
 ## English
 
+- Add both wireless terminals to the AE2WTLib Universal Terminal and keep standalone terminals available without AE2WTLib.
+- Align Essentia Terminal container gestures and keep craftable-only entries on the autocrafting path.
 - Add the ME Essentia Level Emitter threshold, redstone and crafting modes, and aspect filters from containers or JEI.
 - Update NeoForge and development dependencies while targeting Thaumaturge 1.1.0.
 - Fix world loading with Lightning Tech 2.1.0 and restore Mystic Crystal Catalyzer recipes with its current ingredient format.
@@ -12,6 +14,8 @@
 
 ## 中文
 
+- 两个无线终端可合入AE2WTLib通用终端，未安装AE2WTLib时可独立使用。
+- 同步源质终端的容器手势，点击仅可合成的要素时仍发起自动合成。
 - ME源质发信器支持阈值、红石和合成模式，可用源质容器或从JEI拖入要素设置过滤。
 - 更新NeoForge与开发依赖，适配Thaumaturge 1.1.0。
 - 更新闪电科技2.1.0的过载处理和水晶催化配方格式，修复数据包加载失败及联动配方丢失。
@@ -50,6 +54,8 @@
 
 ## English
 
+- Add both wireless terminals to the AE2WTLib Universal Terminal and keep standalone terminals available without AE2WTLib.
+- Align Essentia Terminal container gestures and keep craftable-only entries on the autocrafting path.
 - Add the ME Essentia Level Emitter threshold, redstone and crafting modes, and aspect filters from containers or JEI.
 - Pattern provider screens reuse an existing upgrade panel, preventing duplicate registration when Applied Flux is installed. (#8)
 - Arcane Crafting Terminals match smaller shaped recipes and consume ingredients from the correct grid positions. They retain cost information when payment is unavailable, show why crafting was refused, and refresh the result when linked relay Vis changes.

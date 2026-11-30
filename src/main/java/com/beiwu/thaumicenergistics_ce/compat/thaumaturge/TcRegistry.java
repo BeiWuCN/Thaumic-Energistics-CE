@@ -3,7 +3,6 @@ package com.beiwu.thaumicenergistics_ce.compat.thaumaturge;
 import com.leclowndu93150.thaumaturge.api.aspect.AspectInstance;
 import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.content.essentia.jar.BlockEntityJar;
-import com.leclowndu93150.thaumaturge.content.essentia.jar.JarItem;
 import com.leclowndu93150.thaumaturge.content.item.PhialItem;
 import com.leclowndu93150.thaumaturge.content.taint.item.EssentiaCrystalFactory;
 import com.leclowndu93150.thaumaturge.content.taint.item.ItemEssentiaCrystal;
@@ -44,7 +43,21 @@ public final class TcRegistry {
 
     public static boolean isEssentiaContainer(ItemStack stack) {
         return !stack.isEmpty()
-                && (stack.getItem() instanceof JarItem || stack.getItem() instanceof PhialItem);
+                && !stack.is(TTItems.JAR_VOID.get())
+                && !stack.is(TTItems.ESSENTIA_CRYSTAL.get())
+                && !stack.is(TTItems.MANA_BEAN.get())
+                && stack.getCapability(com.leclowndu93150.thaumaturge.api.essentia.EssentiaCapabilities.CONTAINER) != null;
+    }
+
+    public static int capacityOf(ItemStack stack) {
+        if (isPhial(stack)) {
+            return phialCapacity();
+        }
+        if (stack.getItem() instanceof net.minecraft.world.item.BlockItem blockItem
+                && blockItem.getBlock() instanceof com.leclowndu93150.thaumaturge.api.essentia.IEssentiaJar jar) {
+            return jar.jarCapacity();
+        }
+        return 0;
     }
 
     public static boolean isPhial(ItemStack stack) {

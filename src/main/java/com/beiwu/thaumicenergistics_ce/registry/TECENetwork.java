@@ -10,6 +10,7 @@ import com.beiwu.thaumicenergistics_ce.network.EncoderActionPayload;
 import com.beiwu.thaumicenergistics_ce.network.EncoderSourcePayload;
 import com.beiwu.thaumicenergistics_ce.network.EssentiaDepositPayload;
 import com.beiwu.thaumicenergistics_ce.network.EssentiaFillPayload;
+import com.beiwu.thaumicenergistics_ce.network.EssentiaPhialTakePayload;
 import com.beiwu.thaumicenergistics_ce.network.EssentiaBusConfigPayload;
 import com.beiwu.thaumicenergistics_ce.network.GolemBackpackPayload;
 import com.beiwu.thaumicenergistics_ce.network.InscriberGridFillPayload;
@@ -44,6 +45,10 @@ public final class TECENetwork {
         registrar.playToServer(
                 EssentiaDepositPayload.TYPE,
                 EssentiaDepositPayload.CODEC,
+                (payload, context) -> payload.handle(context.player()));
+        registrar.playToServer(
+                EssentiaPhialTakePayload.TYPE,
+                EssentiaPhialTakePayload.CODEC,
                 (payload, context) -> payload.handle(context.player()));
         registrar.playToServer(
                 EssentiaFillPayload.TYPE,

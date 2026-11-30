@@ -162,22 +162,26 @@ public final class ClientSetup {
                                 inventory,
                                 title,
                                 StyleManager.loadStyleDoc("/screens/arcane_crafting_terminal.json")));
-        event.register(
-                TECEMenuTypes.WIRELESS_ESSENTIA_TERMINAL.get(),
-                (MenuEssentiaTerminal menu, Inventory inventory, Component title) ->
-                        new ScreenEssentiaTerminal(
-                                menu,
-                                inventory,
-                                title,
-                                StyleManager.loadStyleDoc("/screens/wireless_essentia_terminal.json")));
-        event.register(
-                TECEMenuTypes.WIRELESS_ARCANE_CRAFTING_TERMINAL.get(),
-                (MenuArcaneCraftingTerminal menu, Inventory inventory, Component title) ->
-                        new ScreenArcaneCraftingTerminal(
-                                menu,
-                                inventory,
-                                title,
-                                StyleManager.loadStyleDoc("/screens/wireless_arcane_crafting_terminal.json")));
+        if (com.beiwu.thaumicenergistics_ce.client.integration.ae2wtlib.AE2WTClientIntegration.enabled()) {
+            com.beiwu.thaumicenergistics_ce.client.integration.ae2wtlib.AE2WTClientIntegration.registerScreens(event);
+        } else {
+            event.register(
+                    TECEMenuTypes.WIRELESS_ESSENTIA_TERMINAL.get(),
+                    (MenuEssentiaTerminal menu, Inventory inventory, Component title) ->
+                            new ScreenEssentiaTerminal(
+                                    menu,
+                                    inventory,
+                                    title,
+                                    StyleManager.loadStyleDoc("/screens/wireless_essentia_terminal.json")));
+            event.register(
+                    TECEMenuTypes.WIRELESS_ARCANE_CRAFTING_TERMINAL.get(),
+                    (MenuArcaneCraftingTerminal menu, Inventory inventory, Component title) ->
+                            new ScreenArcaneCraftingTerminal(
+                                    menu,
+                                    inventory,
+                                    title,
+                                    StyleManager.loadStyleDoc("/screens/wireless_arcane_crafting_terminal.json")));
+        }
         event.register(
                 TECEMenuTypes.ESSENTIA_LEVEL_EMITTER.get(),
                 (MenuEssentiaLevelEmitter menu, Inventory inventory, Component title) ->
