@@ -143,6 +143,8 @@ def thaumaturgeDependency = providers.gradleProperty('thaumaturge_jar').isPresen
 dependencies {
     compileOnly('de.mari_023:ae2wtlib_api:19.5.1') { transitive = false }
     compileOnly "org.jspecify:jspecify:1.0.0"
+    // Optional at runtime: only the IngredientConverter API is referenced, behind a loaded-mod check.
+    compileOnly("curse.maven:ae2-jei-integration-1074338:${ae2jei_cf_file_id}") { transitive = false }
 
     // Pinned in gradle.properties. Thaumaturge's and AE2's own signatures name GuideME, Curios and Jade
     // types, so all of these are needed to compile at all, not just to run.

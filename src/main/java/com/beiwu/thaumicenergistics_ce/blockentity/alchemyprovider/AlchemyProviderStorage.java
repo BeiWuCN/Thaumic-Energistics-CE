@@ -9,12 +9,12 @@ import appeng.api.storage.MEStorage;
 import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import com.beiwu.thaumicenergistics_ce.integration.ae2.AEssentiaKey;
 
 /**
- * 把供应器当 ME 物品栏看：网格交出来的东西，供外界取走。源质放在缓冲里，
- * 故这里的一切询问都转问缓冲；抽取被拒，缓冲里的源质正在往外走，不会再回来。
+ * 把供应器当 ME 物品栏看：网格往里塞的东西，由供应器交给外界。
+ * 塞进来的源质落在缓冲里，正往外走，网络既取不回也不该把它算作库存；
+ * 因此这里只接受插入，任何形式的"有多少"都答空。
  */
 final class AlchemyProviderStorage implements MEStorage {
 
@@ -49,15 +49,13 @@ final class AlchemyProviderStorage implements MEStorage {
         return 0;
     }
 
+    /**
+     * 缓冲里的源质正在送往邻居，网络取不走；报成可提取量只会让终端显示一个取不到的库存，
+     * 自动化据此判断"网络有料"后空转。故对外恒为空。
+     */
     @Override
     public void getAvailableStacks(KeyCounter out) {
-        var contents = provider.contents();
-        for (var entry : contents.entries()) {
-            ResourceLocation id = entry.aspect().unwrapKey().map(k -> k.location()).orElse(null);
-            if (id != null && entry.amount() > 0) {
-                out.add(AEssentiaKey.of(id), entry.amount());
-            }
-        }
+        // 缓冲是中转点，不是存储。
     }
 
     @Override

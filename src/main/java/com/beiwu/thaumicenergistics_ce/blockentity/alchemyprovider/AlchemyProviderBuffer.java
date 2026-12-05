@@ -5,6 +5,7 @@ import com.leclowndu93150.thaumaturge.api.aspect.AspectList;
 import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.api.essentia.IEssentiaStorage;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -25,6 +26,9 @@ final class AlchemyProviderBuffer {
 
     private final Map<Holder<IAspect>, Integer> buffer = new HashMap<>();
     private final Map<Holder<IAspect>, Integer> pendingDelivery = new HashMap<>();
+
+    /** 上一轮真正走通的方向及其源质；只给渲染层看，逻辑不读。 */
+    private final Map<Direction, Holder<IAspect>> movedFaces = new EnumMap<>(Direction.class);
 
     private final CachedEssentiaNeighbours neighbours;
 
@@ -54,6 +58,11 @@ final class AlchemyProviderBuffer {
     AspectList pendingContents() {
         return AspectList.ofEntries(pendingDelivery.entrySet().stream()
                 .map(entry -> new AspectInstance(entry.getKey(), entry.getValue())).toList());
+    }
+
+    /** 上一轮走通的方向及对应源质，供粒子流取色与定向。 */
+    Map<Direction, Holder<IAspect>> lastMovedFaces() {
+        return movedFaces;
     }
 
     void restorePending(AspectList saved) {
@@ -135,6 +144,7 @@ final class AlchemyProviderBuffer {
         if (provider.getLevel() == null) {
             return false;
         }
+        movedFaces.clear();
         boolean movedAnything = false;
 
         var aspects = new ArrayList<>(buffer.keySet());
@@ -152,6 +162,7 @@ final class AlchemyProviderBuffer {
                 if (accepted > 0) {
                     remaining -= accepted;
                     movedAnything = true;
+                    movedFaces.put(side, aspect);
                 }
             }
             if (remaining <= 0) {
@@ -199,7 +210,7 @@ final class AlchemyProviderBuffer {
             if (buffered(wanted) > 0) {
                 continue;
             }
-            int room = machine.roomFor(wanted, BlockEntityAlchemyProvider.BUFFER_PER_ASPECT);
+            int room = machine.roomFor(wanted, BlockEntityAlchemyProvider.MAX_BATCH);
             if (room <= 0) {
                 continue;
             }
@@ -210,6 +221,9 @@ final class AlchemyProviderBuffer {
                 continue;
             }
             int accepted = machine.accept(wanted, Math.min(room, available));
+            if (accepted > 0) {
+                movedFaces.put(side, wanted);
+            }
             int remaining = available - accepted;
             if (remaining > 0) {
                 pendingDelivery.put(wanted, remaining);

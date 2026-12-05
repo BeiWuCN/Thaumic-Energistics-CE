@@ -38,6 +38,7 @@ import com.beiwu.thaumicenergistics_ce.registry.capability.CachedEssentiaNeighbo
  */
 public class BlockEntityAlchemyProviderConnection extends ThEBaseBlockEntity implements IEssentiaStorage {
 
+    /** 每要素在途缓冲的容量上限；不是单次搬运步长，步长由容器自报的可给量决定。 */
     public static final int TRANSFER_LIMIT = 16;
 
     private static final int TICK_INTERVAL = 10;
@@ -153,16 +154,32 @@ public class BlockEntityAlchemyProviderConnection extends ThEBaseBlockEntity imp
         if (provider == null) {
             return;
         }
-        pushBufferToProvider(provider);
-        drawFromNeighbours();
-        feedSuctionMachines(provider);
+        boolean pushed = pushBufferToProvider(provider);
+        boolean drawn = drawFromNeighbours();
+        boolean fed = feedSuctionMachines(provider);
+        if (pushed || drawn || fed) {
+            emitFlow(provider);
+        }
+    }
+
+    /** 有料在动时补一段「供应器 → 连接器」的源质流，纯视觉。 */
+    private void emitFlow(BlockEntityAlchemyProvider provider) {
+        Holder<IAspect> aspect = null;
+        if (!buffer.isEmpty()) {
+            aspect = buffer.keySet().iterator().next();
+        } else if (!pendingDelivery.isEmpty()) {
+            aspect = pendingDelivery.keySet().iterator().next();
+        }
+        if (aspect != null) {
+            EssentiaDeliveryFx.spawnSupplyToInput(provider, this, aspect);
+        }
     }
 
     /**
      * 从供应器的网格给接收端旁的机器供料。
      * 抽吸型机器没有容器面，容器路径会让它一直等；先取出再交付。
      */
-    private void feedSuctionMachines(BlockEntityAlchemyProvider provider) {
+    private boolean feedSuctionMachines(BlockEntityAlchemyProvider provider) {
         boolean changed = false;
         var requested = new HashSet<Holder<IAspect>>();
         boolean currentOrigin = deliveryOrigin == null || deliveryOrigin.equals(providerPos);
@@ -179,7 +196,7 @@ public class BlockEntityAlchemyProviderConnection extends ThEBaseBlockEntity imp
                 continue;
             }
             requested.add(wanted);
-            int room = machine.roomFor(wanted, TRANSFER_LIMIT);
+            int room = machine.roomFor(wanted, BlockEntityAlchemyProvider.MAX_BATCH);
             if (room <= 0) {
                 continue;
             }
@@ -205,6 +222,7 @@ public class BlockEntityAlchemyProviderConnection extends ThEBaseBlockEntity imp
         if (changed) {
             setChanged();
         }
+        return changed;
     }
 
     private boolean refundPendingDelivery(Set<Holder<IAspect>> requested) {
@@ -223,9 +241,9 @@ public class BlockEntityAlchemyProviderConnection extends ThEBaseBlockEntity imp
         return changed;
     }
 
-    private void pushBufferToProvider(BlockEntityAlchemyProvider provider) {
+    private boolean pushBufferToProvider(BlockEntityAlchemyProvider provider) {
         if (buffer.isEmpty()) {
-            return;
+            return false;
         }
         boolean moved = false;
         for (var aspect : new ArrayList<>(buffer.keySet())) {
@@ -249,15 +267,16 @@ public class BlockEntityAlchemyProviderConnection extends ThEBaseBlockEntity imp
             revision++;
             setChanged();
         }
+        return moved;
     }
 
     /**
      * 从相邻容器取走源质，只在链路已绑定时做。
      * 没有供应器就无处可去，硬取只会把缓冲撑大。
      */
-    private void drawFromNeighbours() {
+    private boolean drawFromNeighbours() {
         if (level == null) {
-            return;
+            return false;
         }
         boolean moved = false;
         for (Direction side : Direction.values()) {
@@ -275,9 +294,9 @@ public class BlockEntityAlchemyProviderConnection extends ThEBaseBlockEntity imp
                 if (space <= 0) {
                     continue;
                 }
-                // 容器一次只给一份内容快照，一次要多于 1 就是透支。
-                // 每次取 1 个单位，与供应器自身的取用一致。
-                int taken = source.extract(aspect, 1, false);
+                // 每个容器每轮只问一次，按它自报的可给量收；返回值再截到剩余空间，
+                // 容器自报多于剩余空间时不会把缓冲撑过上限。
+                int taken = Math.min(source.extract(aspect, space, false), space);
                 if (taken > 0) {
                     buffer.put(aspect, held + taken);
                     revision++;
@@ -289,6 +308,7 @@ public class BlockEntityAlchemyProviderConnection extends ThEBaseBlockEntity imp
         if (moved) {
             setChanged();
         }
+        return moved;
     }
 
 
@@ -324,7 +344,7 @@ public class BlockEntityAlchemyProviderConnection extends ThEBaseBlockEntity imp
         if (provider == null) {
             return 0;
         }
-        return provider.takeForLink(aspect, Math.min(amount, TRANSFER_LIMIT), simulate);
+        return provider.takeForLink(aspect, Math.min(amount, BlockEntityAlchemyProvider.MAX_BATCH), simulate);
     }
 
     @Override

@@ -42,7 +42,13 @@ final class SuctionTarget {
 
     /** 交付源质：机器留下当前工作要的量，多出来的拒收。 */
     int roomFor(Holder<IAspect> aspect, int limit) {
-        return Math.clamp(transport.roomFor(aspect, face), 0, limit);
+        int room = transport.roomFor(aspect, face);
+        // 没实现容量上限的设备报 MAX_VALUE，那种答复当不了差额：按一次一个慢慢送，
+        // 否则会把上限整批灌进去，又回到「预取过量、余量滞留」的老毛病。
+        if (room >= Integer.MAX_VALUE) {
+            return 1;
+        }
+        return Math.clamp(room, 0, limit);
     }
 
     int accept(Holder<IAspect> aspect, int amount) {
