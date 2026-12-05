@@ -1,0 +1,22 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "neoecoae"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "thaumicenergistics_ce:storage_casing"
+    },
+    {
+      "item": "neoecoae:eco_item_cell_housing"
+    }
+  ],
+  "result": {
+    "id": "thaumicenergistics_ce:eco_essentia_matrix_housing",
+    "count": 1
+  }
+}

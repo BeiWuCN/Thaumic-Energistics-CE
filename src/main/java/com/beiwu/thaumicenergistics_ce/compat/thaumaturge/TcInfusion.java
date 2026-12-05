@@ -1,5 +1,6 @@
 package com.beiwu.thaumicenergistics_ce.compat.thaumaturge;
 
+import com.beiwu.thaumicenergistics_ce.mixin.InfusionMatrixJobAccessor;
 import com.leclowndu93150.thaumaturge.api.aspect.AspectList;
 import com.leclowndu93150.thaumaturge.content.infusion.BlockEntityInfusionMatrix;
 import com.leclowndu93150.thaumaturge.content.infusion.BlockEntityPedestal;
@@ -26,12 +27,16 @@ public final class TcInfusion {
     // -- 祭坛 -----------------------------------------------------------
 
     /** 祭坛的实时数值，在读取处冻结。 */
-    public record Altar(boolean crafting, float stability, @Nullable AspectList remaining) {}
+    public record Altar(boolean crafting, float stability, @Nullable AspectList remaining,
+            @Nullable AspectList totalCost, ItemStack result) {}
 
     /** {@code pos} 处的祭坛，该方块不是祭坛则为 null。 */
     public static @Nullable Altar altarAt(Level level, BlockPos pos) {
         if (level.getBlockEntity(pos) instanceof BlockEntityInfusionMatrix matrix) {
-            return new Altar(matrix.isCrafting(), matrix.stability(), matrix.remainingEssentia());
+            var job = ((InfusionMatrixJobAccessor) (Object) matrix).tece$getJob();
+            return new Altar(matrix.isCrafting(), matrix.stability(), matrix.remainingEssentia(),
+                    job == null ? null : job.cost(),
+                    job == null ? ItemStack.EMPTY : job.result().copy());
         }
         return null;
     }

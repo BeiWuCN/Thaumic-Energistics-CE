@@ -84,3 +84,10 @@ type = "optional"
 versionRange = "*"
 ordering = "AFTER"
 side = "BOTH"
+
+[[dependencies."${mod_id}"]]
+modId="neoecoae"
+type="optional"
+versionRange="[21.3.0,)"
+ordering="AFTER"
+side="BOTH"

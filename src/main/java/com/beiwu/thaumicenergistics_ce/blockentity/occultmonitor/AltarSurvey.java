@@ -131,10 +131,9 @@ final class AltarSurvey {
         boolean shortages = crafting && reach.shortOf(pos, remaining);
         risk = new InfusionRisk(readBaseInstability(pos), problems.size(), shortages, stability);
 
-        Recipe recipe = crafting ? recipeFor(pedestalItem(pos)) : null;
-        craftDisplay = crafting ? craftName(pedestalItem(pos), recipe) : ItemStack.EMPTY;
+        craftDisplay = altar.result();
         if (crafting) {
-            reach.read(remaining, recipe);
+            reach.read(remaining, altar.totalCost());
         } else {
             reach.clear();
         }
@@ -174,14 +173,6 @@ final class AltarSurvey {
         cachedRecipe = recipe;
         cachedRecipeAt = now;
         return recipe;
-    }
-
-    private ItemStack craftName(ItemStack catalyst, @Nullable Recipe recipe) {
-        if (catalyst.isEmpty()) {
-            return ItemStack.EMPTY;
-        }
-        // 每次读取都复制：配方每次调用都交出新的结果物品堆。
-        return recipe == null ? catalyst : recipe.result().copy();
     }
 
     private ItemStack pedestalItem(BlockPos pos) {

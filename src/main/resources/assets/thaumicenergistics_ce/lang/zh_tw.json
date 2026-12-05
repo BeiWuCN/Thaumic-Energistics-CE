@@ -1,4 +1,5 @@
 {
+  "thaumicenergistics_ce.guide.open": "開啟指南",
   "thaumicenergistics_ce.gui.essentia.store_with_right_click": "左鍵不存安瓿：右鍵一次把源質倒入網絡，再右鍵一次存入空瓶",
   "thaumicenergistics_ce.gui.essentia.empty_with_right_click": "這瓶已經滿了。右鍵（或 Shift+右鍵）可以把裡面倒回網路。",
   "thaumicenergistics_ce.gui.essentia.needs_access_card": "需要先在升級槽裡裝上源質訪問卡，才能存取源質。",
@@ -156,7 +157,7 @@
   "tc.research_name.VISINTERFACE": "魔力中繼介面",
   "tc.research_name.WIRELESSESSENTIATERMINAL": "無線源質終端",
   "tc.research_text.ARCANEASSEMBLER": "材料會自己擺好，魔力會依照記錄注入，成品也會回到網絡。<BR>若這幾步真能接起來，我就可以坐在旁邊，看它替我做出下一件研究所需的零件了。",
-  "tc.research_text.ARCANEASSEMBLER.stage.1": "分子裝配室把材料擺得端端正正，法杖卻毫無反應。多接一點電力也沒用，我差點把供電線全換了一遍。<BR>它缺少的也許是引導魔力的部分。銀樹權杖能夠承擔這件事，只須通過注魔讓它成為結構的一部分。<BR>我把權杖放上臺座，回頭看了一眼記錄儀。接下來能不能省心，就看前面的筆記有沒有寫錯了。",
+  "tc.research_text.ARCANEASSEMBLER.stage.1": "分子裝配室能擺放材料，但還需要引導魔力的部件。將元始杖芯與裝配室一起注魔，讓杖芯成為機器的一部分。<BR>先完成奧術合成終端、神秘水晶處理器和知識記錄儀的研究。",
   "tc.research_text.ARCANEASSEMBLER.stage.2": "它做出來了。第一次沒有我的手碰材料，成品就這樣落進網絡。<BR>知識核心保存配方，魔力中繼提供聯繫，裝配室依記錄執行。缺材料或缺魔力時，它都會停下；加速卡則能縮短操作間隔，最多四張。帶有魔力減免效果的護甲也可放入裝備槽。<BR>我本想省下時間，結果又站在那裡看了好幾輪。直到它又交出一件成品，我才想起水壺還放在爐邊。",
   "tc.research_text.ARCANECRAFTINGTERMINAL": "工作臺上的材料剛好夠，缺少的那一件偏偏在網絡裡。<BR>第不知道多少次轉身之後，我決定把兩張臺子接到一起。",
   "tc.research_text.ARCANECRAFTINGTERMINAL.stage.1": "ME終端、工作臺與神秘金屬構成主體，水晶電路負責連接。最後一件材料擺好時，法杖真的響應了配方。<BR>成品就在手邊，餘料也能隨手存回網絡。我本以為只是少走幾步，一口氣做完幾件，剛才想到的改法居然還清清楚楚地留在腦子裡。",

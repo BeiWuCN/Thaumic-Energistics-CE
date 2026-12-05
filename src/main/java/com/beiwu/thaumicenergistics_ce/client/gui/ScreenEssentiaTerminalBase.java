@@ -11,6 +11,7 @@ import net.minecraft.world.inventory.Slot;
 import org.jspecify.annotations.Nullable;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
+import com.beiwu.thaumicenergistics_ce.compat.thaumaturge.TcRegistry;
 import com.beiwu.thaumicenergistics_ce.integration.ae2.essentia.EssentiaFillHelper;
 import com.beiwu.thaumicenergistics_ce.integration.ae2.AEssentiaKey;
 import com.beiwu.thaumicenergistics_ce.menu.MenuEssentiaTerminalBase;
@@ -176,18 +177,15 @@ public abstract class ScreenEssentiaTerminalBase<M extends MenuEssentiaTerminalB
         // 用 heldContainer() 而不是 getCarried()：光标空时回退到主手，
         // 否则主手那瓶永远倒不了（AE2 自己的 emptying 也只看光标）。
         ItemStack container = heldContainer();
-        if (hit instanceof RepoSlot
-                && container != null
-                && !EssentiaFillHelper.isContainerEmpty(container)) {
-            log("deposit requested: {} from {}", container.getHoverName().getString(), heldName());
-            PacketDistributor.sendToServer(new EssentiaDepositPayload(menu.containerId, whereHeld()));
-            return true;
+        if (hit instanceof RepoSlot && container != null) {
+            if (!EssentiaFillHelper.isContainerEmpty(container)) {
+                log("deposit requested: {} from {}", container.getHoverName().getString(), heldName());
+                PacketDistributor.sendToServer(new EssentiaDepositPayload(menu.containerId, whereHeld()));
+                return true;
+            }
+            return !TcRegistry.isPhial(container);
         }
 
-        // 剩下的全归 AE2，而它自己就能排好次序：
-        // 空安瓿报不出可倒的东西（getEmptyingAction 返回 null），
-        // 动作于是落到 SPLIT_OR_PLACE_SINGLE，存 1 个进网络。
-        // 先倒、再存，正好是想要的顺序，不需要在客户端拦任何东西。
         return false;
     }
 

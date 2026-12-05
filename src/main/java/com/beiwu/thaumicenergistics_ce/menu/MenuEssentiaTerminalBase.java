@@ -244,9 +244,10 @@ public abstract class MenuEssentiaTerminalBase extends MEStorageMenu implements 
             if (!EssentiaFillHelper.isSupportedContainer(inSlot)) {
                 return;
             }
-            ItemStack left = emptyIntoNetwork(player, inSlot);
+            EssentiaFillHelper.DepositResult left = emptyIntoNetwork(player, inSlot);
             if (left != null) {
-                target.set(left);
+                target.set(left.remaining());
+                giveOverflow(player, left);
                 // 容器在点击之下变了，客户端对该槽位的副本已过时。
                 broadcastChanges();
             }
@@ -257,23 +258,32 @@ public abstract class MenuEssentiaTerminalBase extends MEStorageMenu implements 
         if (container == null || !EssentiaFillHelper.isSupportedContainer(container)) {
             return;
         }
-        ItemStack left = emptyIntoNetwork(player, container);
+        EssentiaFillHelper.DepositResult left = emptyIntoNetwork(player, container);
         if (left == null) {
             return;
         }
         if (where == ContainerSlot.CURSOR) {
-            setCarried(left);
+            setCarried(left.remaining());
         } else {
-            player.setItemInHand(InteractionHand.MAIN_HAND, left);
+            player.setItemInHand(InteractionHand.MAIN_HAND, left.remaining());
         }
+        giveOverflow(player, left);
         broadcastChanges();
     }
 
-    public ItemStack emptyIntoNetwork(Player player, ItemStack stack) {
+    private EssentiaFillHelper.DepositResult emptyIntoNetwork(Player player, ItemStack stack) {
         if (isClientSide()) {
             return null;
         }
         return EssentiaFillHelper.emptyIntoNetwork(storage, energySource, getActionSource(), player, stack);
+    }
+
+    private static void giveOverflow(Player player, EssentiaFillHelper.DepositResult result) {
+        for (ItemStack stack : result.overflow()) {
+            if (!player.getInventory().add(stack)) {
+                player.drop(stack, false);
+            }
+        }
     }
 
     private @Nullable ItemStack containerAt(Player player, int where) {

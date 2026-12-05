@@ -6,6 +6,7 @@ import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.api.essentia.IEssentiaStorage;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -14,7 +15,7 @@ import com.beiwu.thaumicenergistics_ce.registry.capability.CachedEssentiaNeighbo
 
 /**
  * 供应器的缓冲：源质送往外界途中的暂存，一次一个 tick。
- * 它只是中转点，不保存东西，重载后从空开始。
+ * 重载后继续交付已从网络取出的源质。
  * 没接东西的供应器拒绝一切；机器的抽吸量从网格取。
  * 每次改动递增 revision，容器的缓存只需要这个数。
  */
@@ -23,6 +24,7 @@ final class AlchemyProviderBuffer {
     private final BlockEntityAlchemyProvider provider;
 
     private final Map<Holder<IAspect>, Integer> buffer = new HashMap<>();
+    private final Map<Holder<IAspect>, Integer> pendingDelivery = new HashMap<>();
 
     private final CachedEssentiaNeighbours neighbours;
 
@@ -45,8 +47,24 @@ final class AlchemyProviderBuffer {
         return buffer.isEmpty();
     }
 
-    void clear() {
+    boolean hasPendingDelivery() {
+        return !pendingDelivery.isEmpty();
+    }
+
+    AspectList pendingContents() {
+        return AspectList.ofEntries(pendingDelivery.entrySet().stream()
+                .map(entry -> new AspectInstance(entry.getKey(), entry.getValue())).toList());
+    }
+
+    void restorePending(AspectList saved) {
+        pendingDelivery.clear();
+        saved.entries().forEach(entry -> pendingDelivery.put(entry.aspect(), entry.amount()));
+    }
+
+    void restore(AspectList saved) {
         buffer.clear();
+        saved.entries().forEach(entry -> buffer.put(entry.aspect(), entry.amount()));
+        revision++;
     }
 
     int insert(Holder<IAspect> aspect, int amount, boolean simulate) {
@@ -92,7 +110,7 @@ final class AlchemyProviderBuffer {
 
     /** 有活干时为 true：有源质等着送出，或有机器在索要。 */
     boolean hasWork() {
-        if (!buffer.isEmpty()) {
+        if (!buffer.isEmpty() || hasPendingDelivery()) {
             return true;
         }
         for (Direction side : Direction.values()) {
@@ -117,7 +135,7 @@ final class AlchemyProviderBuffer {
         if (provider.getLevel() == null) {
             return false;
         }
-        boolean movedAnything = topUpFromNetwork();
+        boolean movedAnything = false;
 
         var aspects = new ArrayList<>(buffer.keySet());
         for (Holder<IAspect> aspect : aspects) {
@@ -143,6 +161,7 @@ final class AlchemyProviderBuffer {
             }
         }
 
+        movedAnything |= fulfillMachineRequests();
         if (movedAnything) {
             revision++;
             provider.setChanged();
@@ -154,7 +173,7 @@ final class AlchemyProviderBuffer {
     private int hand(Direction side, Holder<IAspect> aspect, int amount) {
         IEssentiaStorage target = neighbours.storage(side);
         if (target != null) {
-            return target.insert(aspect, amount, false);
+            return Math.clamp(target.insert(aspect, amount, false), 0, amount);
         }
         SuctionTarget machine = SuctionTarget.on(neighbours, side);
         return machine == null ? 0 : machine.accept(aspect, amount);
@@ -164,23 +183,41 @@ final class AlchemyProviderBuffer {
      * 取抽吸机器要的量：来源是网格，缓冲只是中转点。
      * 旁边没有容器的机器否则会一直等一个永远不来的插入。
      */
-    private boolean topUpFromNetwork() {
-        boolean fetched = false;
+    private boolean fulfillMachineRequests() {
+        boolean changed = false;
+        var requested = new HashSet<Holder<IAspect>>();
         for (Direction side : Direction.values()) {
             SuctionTarget machine = machine(side);
             if (machine == null) {
                 continue;
             }
             Holder<IAspect> wanted = machine.wants();
-            if (wanted == null || buffer.getOrDefault(wanted, 0) > 0) {
+            if (wanted == null) {
                 continue;
             }
-            int taken = provider.takeForLink(wanted, BlockEntityAlchemyProvider.BUFFER_PER_ASPECT, false);
-            if (taken > 0) {
-                buffer.put(wanted, taken);
-                fetched = true;
+            requested.add(wanted);
+            if (buffered(wanted) > 0) {
+                continue;
             }
+            int room = machine.roomFor(wanted, BlockEntityAlchemyProvider.BUFFER_PER_ASPECT);
+            if (room <= 0) {
+                continue;
+            }
+            int held = pendingDelivery.getOrDefault(wanted, 0);
+            int taken = held == 0 ? provider.takeForLink(wanted, room, false) : 0;
+            int available = held + taken;
+            if (available <= 0) {
+                continue;
+            }
+            int accepted = machine.accept(wanted, Math.min(room, available));
+            int remaining = available - accepted;
+            if (remaining > 0) {
+                pendingDelivery.put(wanted, remaining);
+            } else {
+                pendingDelivery.remove(wanted);
+            }
+            changed |= taken > 0 || accepted > 0;
         }
-        return fetched;
+        return provider.refundUndelivered(pendingDelivery, requested) || changed;
     }
 }

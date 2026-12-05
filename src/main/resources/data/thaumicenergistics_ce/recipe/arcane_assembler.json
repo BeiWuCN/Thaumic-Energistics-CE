@@ -30,15 +30,7 @@
       "item": "thaumaturge:salis_mundus"
     },
     {
-      "items": "thaumaturge:wand",
-      "components": {
-        "thaumaturge:wand_parts": {
-          "cap": "thaumaturge:thaumium",
-          "rod": "thaumaturge:silverwood",
-          "sceptre": true
-        }
-      },
-      "type": "neoforge:components"
+      "item": "thaumaturge:staff_rod_primal"
     }
   ],
   "instability": 4,

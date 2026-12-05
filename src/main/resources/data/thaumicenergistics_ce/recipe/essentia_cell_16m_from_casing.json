@@ -6,7 +6,6 @@
       "modid": "megacells"
     }
   ],
-  "category": "misc",
   "ingredients": [
     {
       "item": "thaumicenergistics_ce:advanced_storage_casing"
@@ -18,5 +17,6 @@
   "result": {
     "id": "thaumicenergistics_ce:essentia_cell_16m",
     "count": 1
-  }
+  },
+  "category": "misc"
 }

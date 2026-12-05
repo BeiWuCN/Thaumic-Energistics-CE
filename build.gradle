@@ -147,6 +147,7 @@ dependencies {
     // Pinned in gradle.properties. Thaumaturge's and AE2's own signatures name GuideME, Curios and Jade
     // types, so all of these are needed to compile at all, not just to run.
     implementation "maven.modrinth:ae2:${ae2_version}"
+    compileOnly("maven.modrinth:neoecoae:21.3.0") { transitive = false }
     implementation "maven.modrinth:guideme:${guideme_version}"
     implementation "maven.modrinth:jei:${jei_version}"
     implementation "maven.modrinth:jade:${jade_version}"

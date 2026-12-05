@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shapeless",
-  "category": "misc",
   "ingredients": [
     {
       "item": "thaumicenergistics_ce:storage_casing"
@@ -12,5 +11,6 @@
   "result": {
     "id": "thaumicenergistics_ce:essentia_cell_256k",
     "count": 1
-  }
+  },
+  "category": "misc"
 }

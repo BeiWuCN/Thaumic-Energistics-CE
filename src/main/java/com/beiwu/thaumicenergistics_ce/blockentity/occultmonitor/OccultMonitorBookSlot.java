@@ -75,7 +75,7 @@ final class OccultMonitorBookSlot {
         if (level == null || level.isClientSide()) {
             return;
         }
-        BlockState state = monitor.getBlockState();
+        BlockState state = level.getBlockState(monitor.getBlockPos());
         if (!state.hasProperty(BlockOccultMonitor.BOOK)) {
             return;
         }
@@ -90,7 +90,7 @@ final class OccultMonitorBookSlot {
         if (level == null || level.isClientSide()) {
             return;
         }
-        BlockState state = monitor.getBlockState();
+        BlockState state = level.getBlockState(monitor.getBlockPos());
         if (!state.hasProperty(BlockOccultMonitor.NETWORK)) {
             return;
         }
@@ -115,11 +115,10 @@ final class OccultMonitorBookSlot {
         if (level == null) {
             return;
         }
-        ItemStack book = container.getItem(BlockEntityOccultMonitor.BOOK_SLOT);
+        ItemStack book = container.removeItemNoUpdate(BlockEntityOccultMonitor.BOOK_SLOT);
         if (!book.isEmpty()) {
             Containers.dropItemStack(level, monitor.getBlockPos().getX() + 0.5,
                     monitor.getBlockPos().getY() + 0.5, monitor.getBlockPos().getZ() + 0.5, book);
-            container.setItem(BlockEntityOccultMonitor.BOOK_SLOT, ItemStack.EMPTY);
         }
     }
 }

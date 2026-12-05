@@ -1,7 +1,7 @@
 package com.beiwu.thaumicenergistics_ce.blockentity.alchemyprovider;
 
 import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
-import com.leclowndu93150.thaumaturge.api.essentia.IEssentiaTransport;
+import com.leclowndu93150.thaumaturge.api.essentia.IEssentiaConduit;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import org.jspecify.annotations.Nullable;
@@ -14,33 +14,38 @@ import com.beiwu.thaumicenergistics_ce.registry.capability.CachedEssentiaNeighbo
  */
 final class SuctionTarget {
 
-    private final IEssentiaTransport transport;
+    private final IEssentiaConduit transport;
 
     /** 机器自己的面：在它北边的所有者对应它的 [SOUTH] 面。 */
     private final Direction face;
 
-    private SuctionTarget(IEssentiaTransport transport, Direction face) {
+    private SuctionTarget(IEssentiaConduit transport, Direction face) {
         this.transport = transport;
         this.face = face;
     }
 
     /** 所有者这一侧的机器；该邻居不从它取东西时是 null。 */
     static @Nullable SuctionTarget on(CachedEssentiaNeighbours neighbours, Direction side) {
-        IEssentiaTransport transport = neighbours.transport(side);
+        IEssentiaConduit transport = neighbours.conduit(side);
         if (transport == null) {
             return null;
         }
         Direction face = side.getOpposite();
-        return transport.isConnectable(face) ? new SuctionTarget(transport, face) : null;
+        return transport.connectsOn(face) && transport.receivesOn(face) ? new SuctionTarget(transport, face) : null;
     }
 
     /** 机器索取的要素；机器没活干时是 null。 */
     @Nullable Holder<IAspect> wants() {
-        return transport.getSuctionAmount(face) <= 0 ? null : transport.getSuctionType(face);
+        var pull = transport.pull(face);
+        return pull.isActive() ? pull.aspect() : null;
     }
 
     /** 交付源质：机器留下当前工作要的量，多出来的拒收。 */
+    int roomFor(Holder<IAspect> aspect, int limit) {
+        return Math.clamp(transport.roomFor(aspect, face), 0, limit);
+    }
+
     int accept(Holder<IAspect> aspect, int amount) {
-        return transport.addEssentia(aspect, amount, face);
+        return Math.clamp(transport.insert(aspect, amount, face, false), 0, amount);
     }
 }

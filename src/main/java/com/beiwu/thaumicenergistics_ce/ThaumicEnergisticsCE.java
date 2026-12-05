@@ -8,6 +8,7 @@ import appeng.api.networking.IInWorldGridNodeHost;
 import appeng.api.parts.PartModels;
 import appeng.api.parts.RegisterPartCapabilitiesEvent;
 import appeng.api.stacks.AEKeyType;
+import com.beiwu.thaumicenergistics_ce.integration.eco.EcoEssentiaMatrices;
 import appeng.api.stacks.AEKeyTypes;
 import appeng.api.upgrades.Upgrades;
 import appeng.core.definitions.AEBlocks;
@@ -72,6 +73,9 @@ public final class ThaumicEnergisticsCE {
 
         TECEBlocks.register(modBus);
         TECEItems.register(modBus);
+        if (net.neoforged.fml.ModList.get().isLoaded("neoecoae")) {
+            EcoEssentiaMatrices.register(modBus);
+        }
         com.beiwu.thaumicenergistics_ce.integration.megacells.MegaEssentiaCells.register(modBus);
         com.beiwu.thaumicenergistics_ce.item.WirelessTerminalShortcuts.register();
         com.beiwu.thaumicenergistics_ce.registry.TECEDataComponents.register(modBus);
@@ -213,6 +217,9 @@ public final class ThaumicEnergisticsCE {
 
     private void commonSetup(FMLCommonSetupEvent event) {
         event.enqueueWork(() -> {
+            if (net.neoforged.fml.ModList.get().isLoaded("neoecoae")) {
+                EcoEssentiaMatrices.registerUpgrades();
+            }
             // 跳过会静默破坏内存卡绑定；要在物品注册之后跑。
             GridLinkables.register(
                     TECEItems.GOLEM_WIFI_BACKPACK.get(), ItemGolemWirelessBackpack.LINKABLE_HANDLER);

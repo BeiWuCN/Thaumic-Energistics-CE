@@ -11,7 +11,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 import com.beiwu.thaumicenergistics_ce.blockentity.occultmonitor.BlockEntityOccultMonitor.EssentiaLine;
-import com.beiwu.thaumicenergistics_ce.compat.thaumaturge.TcInfusion.Recipe;
 
 /**
  * 房间能不能为仪式付账：祭坛周围的容器，以及每个仪式要素的进展。
@@ -95,9 +94,9 @@ final class EssentiaReach {
 
     /** 每个仪式要素进展到哪一步：两个数字都取自任务本身，不取自房间扫描
      * （扫描会随仪式进行被抽干）。未知配方报 0 / n。 */
-    void read(AspectList remaining, @Nullable Recipe recipe) {
+    void read(@Nullable AspectList remaining, @Nullable AspectList totalCost) {
         essentia.clear();
-        AspectList total = recipe == null ? remaining : recipe.aspects();
+        AspectList total = totalCost == null || totalCost.isEmpty() ? remaining : totalCost;
         if (total == null || total.isEmpty()) {
             return;
         }

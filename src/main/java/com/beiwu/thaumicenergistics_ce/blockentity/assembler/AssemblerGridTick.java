@@ -19,6 +19,9 @@ final class AssemblerGridTick {
         if (machine.getLevel() == null || machine.getLevel().isClientSide()) {
             return TickRateModulation.SLEEP;
         }
+        if (machine.craftRunner().cancelIfRequested()) {
+            return TickRateModulation.SLEEP;
+        }
         if (machine.patternCache.isStale()) {
             // 读取成功才结算；还没有 level 的重建会重试，见 refresh()。
             machine.patternCache.refresh();

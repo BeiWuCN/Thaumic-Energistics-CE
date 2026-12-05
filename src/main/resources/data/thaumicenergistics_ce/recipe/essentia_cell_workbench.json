@@ -1,6 +1,5 @@
 {
-  "type": "minecraft:crafting_shapeless",
-  "category": "misc",
+  "type": "thaumaturge:arcane_workbench_shapeless",
   "ingredients": [
     {
       "item": "ae2:cell_workbench"
@@ -18,5 +17,10 @@
   "result": {
     "id": "thaumicenergistics_ce:essentia_cell_workbench",
     "count": 1
+  },
+  "vis": 1,
+  "crystals": [],
+  "research": {
+    "entry": "thaumicenergistics_ce:essentia_cell_workbench"
   }
 }

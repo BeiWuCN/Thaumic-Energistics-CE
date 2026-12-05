@@ -29,7 +29,9 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
+import java.util.UUID;
 import net.minecraft.world.level.Level;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 import com.beiwu.thaumicenergistics_ce.recipe.arcane.ThEArcanePattern;
@@ -171,9 +173,19 @@ public class BlockEntityArcaneAssembler extends ThEBaseBlockEntity
         return patternCache.patterns();
     }
 
+    @Nullable UUID cpuRequest;
+
+    private boolean trackAcceptedCraft(boolean accepted) {
+        if (accepted && getLevel() instanceof ServerLevel server) {
+            cpuRequest = AssemblerCraftRequests.accepted(server);
+            setChanged();
+        }
+        return accepted;
+    }
+
     @Override
     public boolean pushPattern(IPatternDetails patternDetails, KeyCounter[] inputHolder) {
-        return craftJob().accept(patternDetails, inputHolder);
+        return trackAcceptedCraft(craftJob().accept(patternDetails, inputHolder));
     }
 
     @Override
@@ -187,7 +199,7 @@ public class BlockEntityArcaneAssembler extends ThEBaseBlockEntity
 
     @Override
     public boolean pushPattern(IPatternDetails patternDetails, KeyCounter[] inputs, Direction ejectionDirection) {
-        return craftJob().acceptFromMachine(patternDetails);
+        return trackAcceptedCraft(craftJob().acceptFromMachine(patternDetails, inputs));
     }
 
     private void onInventoryChanged() {
@@ -198,6 +210,7 @@ public class BlockEntityArcaneAssembler extends ThEBaseBlockEntity
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         AssemblerPersistence.load(this, tag, registries);
+        cpuRequest = tag.hasUUID("CpuRequest") ? tag.getUUID("CpuRequest") : null;
     }
 
     public static int visBufferTarget() { return AssemblerVisPool.IDLE_TARGET; }
@@ -216,6 +229,9 @@ public class BlockEntityArcaneAssembler extends ThEBaseBlockEntity
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         AssemblerPersistence.save(this, tag, registries);
+        if (cpuRequest != null) {
+            tag.putUUID("CpuRequest", cpuRequest);
+        }
     }
 
     @Override
@@ -248,6 +264,6 @@ public class BlockEntityArcaneAssembler extends ThEBaseBlockEntity
 
     public static void serverTick(
             Level level, BlockPos pos, BlockState state, BlockEntityArcaneAssembler assembler) {
-        // 有意留空：AE2 网格 tick 是这台机器唯一的时钟。
+        assembler.craftRunner().cancelIfRequested();
     }
 }

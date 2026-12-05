@@ -1,10 +1,14 @@
 package com.beiwu.thaumicenergistics_ce.blockentity.alchemyprovider;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.LongTag;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.HolderLookup;
 
+import appeng.api.config.AccessRestriction;
 import appeng.api.config.Actionable;
+import appeng.api.networking.energy.IAEPowerStorage;
+import com.beiwu.thaumicenergistics_ce.integration.ae2.EssentiaRefundSource;
 import appeng.api.config.PowerMultiplier;
 import appeng.api.networking.IGrid;
 import appeng.api.networking.IGridNode;
@@ -24,6 +28,8 @@ import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.api.essentia.IEssentiaStorage;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.block.Block;
@@ -36,10 +42,10 @@ import com.beiwu.thaumicenergistics_ce.integration.ae2.AEssentiaKey;
 /**
  * 炼金供应器：ME 网络把要送出去的源质放这儿，是输入总线的另一半，
  * 把源质交给碰到的容器或机器。缓冲只当中转点，不做存储：插入的源质下一 tick 推给邻居，
- * 不落盘。没接东西的供应器拒收一切；要源质的机器走网格，经一份网格持续补满的预留供给。
+ * 待交付的源质随方块存档。没接东西的供应器拒收一切。
  */
 public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
-        implements IStorageProvider, IGridTickable, IEssentiaStorage {
+        implements IStorageProvider, IGridTickable, IEssentiaStorage, IAEPowerStorage {
 
     public static final int BUFFER_PER_ASPECT = 16;
 
@@ -52,7 +58,7 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
     public static final double AE_PER_ESSENTIA = 10.0;
 
     /** 链路花的那份预留，由网格补满；[Jade] tooltip 报的就是这个数。 */
-    public static final double AE_CACHE = 40.0;
+    public static final double AE_CACHE = 1_600.0;
 
     private static final int TICK_RATE_ACTIVE = 10;
     private static final int TICK_RATE_IDLE = 40;
@@ -66,6 +72,7 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
 
     private final IActionSource actionSource =
             IActionSource.ofMachine(this);
+    private final IActionSource refundSource = new EssentiaRefundSource(actionSource);
 
     public BlockEntityAlchemyProvider(BlockPos pos, BlockState state) {
         super(TECEBlockEntities.ALCHEMY_PROVIDER.get(), pos, state);
@@ -132,7 +139,7 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
 
     @Override
     public int insert(Holder<IAspect> aspect, int amount, boolean simulate) {
-        return buffer.insert(aspect, amount, simulate);
+        return canTransfer() ? buffer.insert(aspect, amount, simulate) : 0;
     }
 
     /**
@@ -233,9 +240,34 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
         return (int) Math.min(moved, Integer.MAX_VALUE);
     }
 
-    /** 预留的水位，[Jade] tooltip 报这个数。 */
-    public int cachedAE() {
-        return (int) Math.floor(cacheAE);
+    @Override
+    public double getAECurrentPower() {
+        return cacheAE;
+    }
+
+    @Override
+    public double getAEMaxPower() {
+        return AE_CACHE;
+    }
+
+    @Override
+    public boolean isAEPublicPowerStorage() {
+        return false;
+    }
+
+    @Override
+    public AccessRestriction getPowerFlow() {
+        return AccessRestriction.NO_ACCESS;
+    }
+
+    @Override
+    public double injectAEPower(double amount, Actionable mode) {
+        return amount;
+    }
+
+    @Override
+    public double extractAEPower(double amount, Actionable mode, PowerMultiplier multiplier) {
+        return 0;
     }
 
     /** 从网格把预留补满：网格付得起是满的，付不起是空的。 */
@@ -274,9 +306,44 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
         return paid;
     }
 
+    boolean canTransfer() {
+        return getMainNode().isActive();
+    }
+
     private @Nullable IGrid networkGrid() {
         IGridNode node = getMainNode().getNode();
         return node == null ? null : node.getGrid();
+    }
+
+    boolean refundUndelivered(Map<Holder<IAspect>, Integer> pending, Set<Holder<IAspect>> requested) {
+        if (pending.isEmpty() || !getMainNode().isActive()) {
+            return false;
+        }
+        MEStorage storage = networkStorage();
+        if (storage == null) {
+            return false;
+        }
+        boolean changed = false;
+        var entries = pending.entrySet().iterator();
+        while (entries.hasNext()) {
+            var entry = entries.next();
+            if (requested.contains(entry.getKey())) {
+                continue;
+            }
+            AEssentiaKey key = AEssentiaKey.of(entry.getKey());
+            if (key == null) {
+                continue;
+            }
+            int amount = entry.getValue();
+            long accepted = storage.insert(key, amount, Actionable.MODULATE, refundSource);
+            if (accepted == amount) {
+                entries.remove();
+            } else if (accepted > 0) {
+                entry.setValue(amount - (int) accepted);
+            }
+            changed |= accepted > 0;
+        }
+        return changed;
     }
 
     private @Nullable MEStorage networkStorage() {
@@ -305,6 +372,14 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
         }
         tag.put("LinkedReceivers", receivers);
         tag.putDouble("CacheAE", cacheAE);
+        if (buffer.hasPendingDelivery()) {
+            AspectList.CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), buffer.pendingContents())
+                    .result().ifPresent(saved -> tag.put("PendingDelivery", saved));
+        }
+        if (!buffer.isEmpty()) {
+            AspectList.CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), buffer.contents())
+                    .result().ifPresent(saved -> tag.put("Buffer", saved));
+        }
     }
 
     @Override
@@ -320,6 +395,13 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
         links.replace(positions);
         links.updateIdlePower();
         cacheAE = tag.getDouble("CacheAE");
-        buffer.clear();
+        buffer.restorePending(tag.contains("PendingDelivery")
+                ? AspectList.CODEC.parse(registries.createSerializationContext(NbtOps.INSTANCE), tag.get("PendingDelivery"))
+                        .result().orElse(AspectList.EMPTY)
+                : AspectList.EMPTY);
+        buffer.restore(tag.contains("Buffer")
+                ? AspectList.CODEC.parse(registries.createSerializationContext(NbtOps.INSTANCE), tag.get("Buffer"))
+                        .result().orElse(AspectList.EMPTY)
+                : AspectList.EMPTY);
     }
 }

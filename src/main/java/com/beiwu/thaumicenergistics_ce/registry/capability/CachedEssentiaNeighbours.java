@@ -1,6 +1,8 @@
 package com.beiwu.thaumicenergistics_ce.registry.capability;
 
 import com.leclowndu93150.thaumaturge.api.essentia.EssentiaCapabilities;
+import com.leclowndu93150.thaumaturge.api.essentia.EssentiaAccess;
+import com.leclowndu93150.thaumaturge.api.essentia.IEssentiaConduit;
 import com.leclowndu93150.thaumaturge.api.essentia.IEssentiaStorage;
 import com.leclowndu93150.thaumaturge.api.essentia.IEssentiaTransport;
 import net.minecraft.core.Direction;
@@ -36,6 +38,14 @@ public final class CachedEssentiaNeighbours {
         return caches;
     }
 
+    public @Nullable IEssentiaConduit conduit(Direction face) {
+        if (!(owner.getLevel() instanceof ServerLevel server)) {
+            return null;
+        }
+        return EssentiaAccess.conduit(
+                server, owner.getBlockPos().relative(face), face.getOpposite());
+    }
+
     /** 那面的容器，那面没有则为 null。每 tick 问一次很便宜。 */
     public @Nullable IEssentiaStorage storage(Direction face) {
         return at(storageCaches, EssentiaCapabilities.STORAGE, face);
@@ -44,7 +54,7 @@ public final class CachedEssentiaNeighbours {
     public @Nullable IEssentiaTransport transport(Direction face) {
         var transport = at(transportCaches, EssentiaCapabilities.TRANSPORT, face);
         if (transport != null || !(owner.getLevel() instanceof ServerLevel server)) return transport;
-        return com.leclowndu93150.thaumaturge.api.essentia.EssentiaAccess.transport(
+        return EssentiaAccess.transport(
                 server, owner.getBlockPos().relative(face), face.getOpposite());
     }
 

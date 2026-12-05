@@ -30,6 +30,8 @@ public class OccultMonitorBubbleRenderer implements BlockEntityRenderer<BlockEnt
     private static final double HEIGHT = 1.7;
 
     private static final float SCALE = 0.0125F;
+    // Positive local Z brings the textured quad toward the camera, clear of the translucent panel.
+    private static final float CHIP_Z = 0.5F;
 
     private static final float PADDING_X = 5.0F;
     private static final float PADDING_Y = 4.0F;
@@ -157,14 +159,15 @@ public class OccultMonitorBubbleRenderer implements BlockEntityRenderer<BlockEnt
                 // 纵向取负缩放：面板姿态是 (x, -y)，纹理会翻。
                 float size = BubbleCells.CHIP;
                 pose.pushPose();
-                pose.translate(x + size / 2.0F, rowTop + size / 2.0F, 0.0F);
+                pose.translate(x + size / 2.0F, rowTop + size / 2.0F, CHIP_Z);
                 pose.scale(size, -size, 1.0F);
                 var knowledge = AspectKnowledgeAccess.of(chip.aspect());
                 AspectRendering.renderQuad(
-                        pose,
+                        pose.last(),
                         buffers.getBuffer(AspectRendering.renderType(
                                 chip.aspect(), knowledge, AspectRendering.BlendMode.ALPHA)),
                         chip.aspect(),
+                        knowledge,
                         1.0F,
                         false,
                         LightTexture.FULL_BRIGHT);

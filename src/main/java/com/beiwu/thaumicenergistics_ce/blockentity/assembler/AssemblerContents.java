@@ -14,6 +14,7 @@ final class AssemblerContents {
         }
         // 在方块消失前，把网络已经付过款的原料还回去。
         machine.craftRunner().returnHeldInputs();
+        machine.craftRunner().releaseCpuRequest();
         machine.suppressNotify = true;
         try {
             for (int slot = 0; slot < BlockEntityArcaneAssembler.SLOT_COUNT; slot++) {

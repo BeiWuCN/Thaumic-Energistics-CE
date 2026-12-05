@@ -15,13 +15,6 @@
   "stages": [
     {
       "text": "tc.research_text.ESSENTIA_STORAGE_16M.stage.1",
-      "required_knowledge": [
-        {
-          "type": "theory",
-          "category": "thaumicenergistics_ce:thaumicenergistics_ce",
-          "amount": 1
-        }
-      ],
       "obtain": [
         {
           "items": [

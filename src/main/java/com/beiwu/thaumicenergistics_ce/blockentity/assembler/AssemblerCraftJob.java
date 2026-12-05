@@ -197,6 +197,11 @@ final class AssemblerCraftJob {
             return false;
         }
         // [AE2] 刚抽走的物品。本机器用 vis 和晶体付账，这些只为归还而留。
+        rememberInputs(inputHolder);
+        return beginCraft(details.pattern());
+    }
+
+    private void rememberInputs(KeyCounter[] inputHolder) {
         owner.craft.heldInputs().clear();
         for (KeyCounter counter : inputHolder) {
             for (var entry : counter) {
@@ -206,11 +211,10 @@ final class AssemblerCraftJob {
                 }
             }
         }
-        return beginCraft(details.pattern());
     }
 
     /** 接收同位置样板供应器推来的任务；投入物在这之前已被抽走。 */
-    boolean acceptFromMachine(IPatternDetails patternDetails) {
+    boolean acceptFromMachine(IPatternDetails patternDetails, KeyCounter[] inputs) {
         Component refusal = refusalFor();
         if (refusal != null) {
             noteRefusal(refusal);
@@ -221,6 +225,7 @@ final class AssemblerCraftJob {
                 noteRefusal(cannotPay(craftCost(details.pattern())));
                 return false;
             }
+            rememberInputs(inputs);
             return beginCraft(details.pattern());
         }
         ThEArcanePattern resolved = resolveExternal(patternDetails);
@@ -233,6 +238,7 @@ final class AssemblerCraftJob {
             noteRefusal(cannotPay(craftCost(resolved)));
             return false;
         }
+        rememberInputs(inputs);
         return beginCraft(resolved);
     }
 }

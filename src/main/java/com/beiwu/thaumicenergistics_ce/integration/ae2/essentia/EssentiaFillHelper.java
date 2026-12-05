@@ -2,6 +2,7 @@ package com.beiwu.thaumicenergistics_ce.integration.ae2.essentia;
 
 import appeng.api.stacks.AEItemKey;
 import appeng.api.config.Actionable;
+import appeng.api.config.PowerMultiplier;
 import appeng.api.networking.energy.IEnergySource;
 import appeng.api.networking.security.IActionSource;
 import appeng.api.storage.MEStorage;
@@ -243,32 +244,37 @@ public final class EssentiaFillHelper {
         log("  network holds {} aspects, and {} keys in all", aspects, total);
     }
 
-    /**
-     * 整堆倒进网络。先模拟：一堆罐子共用一个 [contents] 标签，
-     * 整堆算一个数量，一处被拒就什么都不动。
-     * @return 放在该容器位置上的物品堆；它不是容器时为 {@code null}
-     */
-    public static @Nullable ItemStack emptyIntoNetwork(
+    public record DepositResult(ItemStack remaining, List<ItemStack> overflow) {
+        private static DepositResult unchanged(ItemStack stack) {
+            return new DepositResult(stack, List.of());
+        }
+    }
+
+    public static @Nullable DepositResult emptyIntoNetwork(
             MEStorage storage,
             IEnergySource energy,
             IActionSource source,
             Player player,
             ItemStack stack) {
         if (!isSupportedContainer(stack)) {
+            log("deposit refused: {} is not a jar or a phial", stack.getItem());
             return null;
         }
         IItemEssentia container = stack.getCapability(EssentiaCapabilities.CONTAINER);
         if (container == null) {
+            log("deposit refused: {} carries no essentia container capability", stack.getItem());
             return null;
         }
         int count = stack.getCount();
         if (count <= 0) {
-            return stack;
+            return DepositResult.unchanged(stack);
         }
         AspectList aspects = container.getAspects();
         if (aspects == null || aspects.isEmpty()) {
-            return stack;
+            log("deposit refused: {} x{} reports no aspects at all ({})", stack.getItem(), count, aspects);
+            return DepositResult.unchanged(stack);
         }
+        log("deposit asked: {} x{} holds {}", stack.getItem(), count, aspects);
 
         List<AEssentiaKey> keys = new ArrayList<>(aspects.size());
         List<Long> totals = new ArrayList<>(aspects.size());
@@ -279,53 +285,93 @@ public final class EssentiaFillHelper {
             }
             ResourceLocation id = entry.aspect().unwrapKey().map(key -> key.location()).orElse(null);
             if (id == null) {
-                // 没有 id 就没法存，整个容器原样留着；跳过该条目还照倒，就是把它丢了。
-                log("store refused: an aspect of the held {} has no id", stack.getHoverName().getString());
-                return stack;
+                log("deposit refused: {} is not backed by the registry, so it has no id to store",
+                        entry.aspect());
+                return DepositResult.unchanged(stack);
             }
             long total = (long) perItem * count;
             long accepted = storage.insert(AEssentiaKey.of(id), total, Actionable.SIMULATE, source);
             if (accepted < total) {
-                // 装不下就整个不动，不倒一半。这是已满或被过滤的存储元件给出的拒绝，
-                // 以前这种拒绝是静默的。
-                log("store {} refused: the network can take {} of {}", id, accepted, total);
-                dumpEssentia(storage);
+                log("deposit refused: the network takes {} of the {} it was asked for {}", accepted, total, id);
                 tell(player, "thaumicenergistics_ce.gui.essentia.network_full");
-                return stack;
+                return DepositResult.unchanged(stack);
             }
             keys.add(AEssentiaKey.of(id));
             totals.add(total);
         }
         if (keys.isEmpty()) {
-            return stack;
+            return DepositResult.unchanged(stack);
         }
 
+        double power = energy.extractAEPower(1000, Actionable.SIMULATE, PowerMultiplier.CONFIG);
+        log("deposit: {} AE available, moving {} key(s)", power, keys.size());
+
+        long[] inserted = new long[keys.size()];
         for (int i = 0; i < keys.size(); i++) {
             long moved = StorageHelper.poweredInsert(energy, storage, keys.get(i), totals.get(i), source);
+            inserted[i] = moved;
             if (moved < totals.get(i)) {
-                // 电力中途耗尽：这一条连同它之前的全部放回去。
-                if (moved > 0) {
-                    storage.insert(keys.get(i), moved, Actionable.MODULATE, source);
+                log("deposit stopped: only {} of {} {} made it in", moved, totals.get(i), keys.get(i));
+                boolean restored = true;
+                for (int j = 0; j <= i; j++) {
+                    if (inserted[j] == 0) {
+                        continue;
+                    }
+                    long withdrawn = storage.extract(keys.get(j), inserted[j], Actionable.MODULATE, source);
+                    inserted[j] -= Math.clamp(withdrawn, 0L, inserted[j]);
+                    restored &= inserted[j] == 0;
                 }
-                for (int j = 0; j < i; j++) {
-                    storage.insert(keys.get(j), totals.get(j), Actionable.MODULATE, source);
-                }
-                log("store {} refused: the powered insert moved {} of {}", keys.get(i), moved, totals.get(i));
-                dumpEssentia(storage);
                 tell(player, "thaumicenergistics_ce.gui.essentia.no_power");
-                return stack;
+                return restored ? DepositResult.unchanged(stack) : remainingContainers(stack, aspects, keys, inserted);
             }
         }
 
-        // 倒空了。罐子留成空罐子，瓶子被消耗，物品 id 与输入一样，
-        // 拿这份空副本当输出就行。
-        for (int i = 0; i < keys.size(); i++) {
-            log("store {} ok: {} into the network", keys.get(i), totals.get(i));
-        }
+        log("deposit ok: {} key(s) of {} x{} moved into the network", keys.size(), stack.getItem(), count);
         if (TcRegistry.isPhial(stack)) {
-            return TcRegistry.emptyPhials(count);
+            return new DepositResult(TcRegistry.emptyPhials(count), List.of());
         }
-        return new ItemStack(stack.getItem(), count);
+        ItemStack empty = stack.copy();
+        ItemStack labels = TcRegistry.detachJarLabels(empty);
+        empty.getCapability(EssentiaCapabilities.CONTAINER).setAspects(AspectList.EMPTY);
+        return new DepositResult(empty, labels.isEmpty() ? List.of() : List.of(labels));
+    }
+
+    private static DepositResult remainingContainers(
+            ItemStack original, AspectList contents, List<AEssentiaKey> keys, long[] inserted) {
+        List<AspectInstance> entries = contents.entries().stream().filter(entry -> entry.amount() > 0).toList();
+        long[] remaining = new long[keys.size()];
+        for (int i = 0; i < remaining.length; i++) {
+            remaining[i] = (long) entries.get(i).amount() * original.getCount() - inserted[i];
+        }
+        List<ItemStack> containers = new ArrayList<>();
+        int labels = 0;
+        for (int item = 0; item < original.getCount(); item++) {
+            AspectList left = AspectList.EMPTY;
+            for (int i = 0; i < remaining.length; i++) {
+                int amount = (int) Math.min(entries.get(i).amount(), remaining[i]);
+                if (amount > 0) {
+                    left = left.add(entries.get(i).aspect(), amount);
+                    remaining[i] -= amount;
+                }
+            }
+            ItemStack container = original.copyWithCount(1);
+            if (left.isEmpty()) {
+                labels += TcRegistry.detachJarLabels(container).getCount();
+            }
+            container.getCapability(EssentiaCapabilities.CONTAINER).setAspects(left);
+            ItemStack previous = containers.isEmpty() ? ItemStack.EMPTY : containers.getLast();
+            if (!previous.isEmpty() && ItemStack.isSameItemSameComponents(previous, container)
+                    && previous.getCount() < previous.getMaxStackSize()) {
+                previous.grow(1);
+            } else {
+                containers.add(container);
+            }
+        }
+        ItemStack first = containers.removeFirst();
+        if (labels > 0) {
+            containers.add(TcRegistry.jarLabels(labels));
+        }
+        return new DepositResult(first, List.copyOf(containers));
     }
 
     private static @Nullable AspectList contents(ItemStack stack) {
