@@ -49,6 +49,12 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
 
     public static final int BUFFER_PER_ASPECT = 16;
 
+    /**
+     * 单次向机器备料/交付的上限。仅用于限制一 tick 内的扣费循环长度，不是速率设计；
+     * 实际搬多少由机器自报的空余量决定。
+     */
+    public static final int MAX_BATCH = 512;
+
     /** 一个供应器服务几个接收方。每多一个，供应器多花一份待机电力。 */
     public static final int MAX_LINKED_RECEIVERS = 8;
 
@@ -131,8 +137,16 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
         }
 
         boolean moved = buffer.push();
+        if (moved) {
+            emitFlow();
+        }
         // 缓冲里还剩东西，说明邻居全满了，早一点再看也清不掉。
         return moved ? TickRateModulation.URGENT : TickRateModulation.SLOWER;
+    }
+
+    /** 按上一轮走通的方向补一段源质流，纯视觉，不参与任何状态判定。 */
+    private void emitFlow() {
+        buffer.lastMovedFaces().forEach((side, aspect) -> EssentiaDeliveryFx.spawn(this, side, aspect));
     }
 
     // [IEssentiaStorage] 网络看到的这个缓冲
@@ -310,6 +324,18 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
         return getMainNode().isActive();
     }
 
+    /**
+     * 链路已按单位收过费、料却没送到，把那份预留退回来。
+     * 退到自持缓存而非网格：下一次补满时网格会自然接管差额，总量不会算重。
+     */
+    void refundLink(int units) {
+        if (units <= 0) {
+            return;
+        }
+        cacheAE = Math.min(AE_CACHE, cacheAE + units * AE_PER_ESSENTIA);
+        setChanged();
+    }
+
     private @Nullable IGrid networkGrid() {
         IGridNode node = getMainNode().getNode();
         return node == null ? null : node.getGrid();
@@ -341,6 +367,10 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
             } else if (accepted > 0) {
                 entry.setValue(amount - (int) accepted);
             }
+            if (accepted > 0) {
+                // 这份料取走时已按单位扣过费，退回网络就把那份预留还回去，一单位只收一次。
+                refundLink((int) accepted);
+            }
             changed |= accepted > 0;
         }
         return changed;
@@ -361,7 +391,7 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
         return grid == null ? null : grid.getService(IEnergyService.class);
     }
 
-    // 只存链路。缓冲是中转点，不入档。
+    // 链路、缓存电量和在途源质都要落盘：区块卸载时料已经在手里，丢了就是凭空消失。
 
     @Override
     public void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
