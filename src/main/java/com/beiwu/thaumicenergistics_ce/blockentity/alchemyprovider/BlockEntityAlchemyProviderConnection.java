@@ -8,6 +8,8 @@ import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.api.essentia.IEssentiaStorage;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -35,8 +37,10 @@ public class BlockEntityAlchemyProviderConnection extends ThEBaseBlockEntity
     private static final int TICK_INTERVAL = 10;
 
     private @Nullable BlockPos providerPos;
+    private @Nullable BlockPos deliveryOrigin;
 
     private final Map<Holder<IAspect>, Integer> buffer = new HashMap<>();
+    private final Map<Holder<IAspect>, Integer> pendingDelivery = new HashMap<>();
 
     private final CachedEssentiaNeighbours neighbours = new CachedEssentiaNeighbours(this);
 
@@ -107,13 +111,15 @@ public class BlockEntityAlchemyProviderConnection extends ThEBaseBlockEntity
             provider.removeLinkedReceiver(worldPosition);
         }
         providerPos = null;
-        buffer.clear();
         setChanged();
         updateConnectedState();
     }
 
     public @Nullable BlockEntityAlchemyProvider resolveProvider() {
         if (level == null || level.isClientSide() || providerPos == null) {
+            return null;
+        }
+        if (!level.hasChunkAt(providerPos)) {
             return null;
         }
         if (level.getBlockEntity(providerPos) instanceof BlockEntityAlchemyProvider provider) {
@@ -126,6 +132,11 @@ public class BlockEntityAlchemyProviderConnection extends ThEBaseBlockEntity
         setChanged();
         updateConnectedState();
         return null;
+    }
+
+    private @Nullable BlockEntityAlchemyProvider connectedProvider() {
+        BlockEntityAlchemyProvider provider = resolveProvider();
+        return provider != null && provider.canTransfer() ? provider : null;
     }
 
     public void updateConnectedState() {
@@ -152,23 +163,20 @@ public class BlockEntityAlchemyProviderConnection extends ThEBaseBlockEntity
         }
         tickCounter = 0;
 
-        pushBufferToProvider();
-        if (isLinked()) {
-            drawFromNeighbours();
-            feedSuctionMachines();
-        }
-    }
-
-    private void feedSuctionMachines() {
-        BlockEntityAlchemyProvider provider = resolveProvider();
+        BlockEntityAlchemyProvider provider = connectedProvider();
         if (provider == null) {
             return;
         }
-        boolean fetched = false;
+        pushBufferToProvider(provider);
+        drawFromNeighbours();
+        feedSuctionMachines(provider);
+    }
+
+    private void feedSuctionMachines(BlockEntityAlchemyProvider provider) {
+        boolean changed = false;
+        var requested = new HashSet<Holder<IAspect>>();
+        boolean currentOrigin = deliveryOrigin == null || deliveryOrigin.equals(providerPos);
         for (Direction side : Direction.values()) {
-            if (neighbours.storage(side) != null) {
-                continue;
-            }
             SuctionTarget machine = SuctionTarget.on(neighbours, side);
             if (machine == null) {
                 continue;
@@ -177,33 +185,57 @@ public class BlockEntityAlchemyProviderConnection extends ThEBaseBlockEntity
             if (wanted == null) {
                 continue;
             }
-            int room = TRANSFER_LIMIT - buffer.getOrDefault(wanted, 0);
+            if (!currentOrigin) {
+                continue;
+            }
+            requested.add(wanted);
+            int room = machine.roomFor(wanted, TRANSFER_LIMIT);
             if (room <= 0) {
                 continue;
             }
-            int taken = ThETransaction.apply(transaction -> provider.takeForLink(wanted, room, transaction));
-            if (taken <= 0) {
+            int held = pendingDelivery.getOrDefault(wanted, 0);
+            int taken = held == 0
+                    ? ThETransaction.apply(transaction -> provider.takeForLink(wanted, room, transaction)) : 0;
+            if (taken > 0) {
+                deliveryOrigin = providerPos;
+            }
+            int available = held + taken;
+            if (available <= 0) {
                 continue;
             }
-            fetched = true;
-            int accepted = machine.accept(wanted, taken);
-            int left = taken - accepted;
-            if (left > 0) {
-                buffer.put(wanted, buffer.getOrDefault(wanted, 0) + left);
-                revision++;
+            int accepted = machine.accept(wanted, Math.min(available, room));
+            int remaining = available - accepted;
+            if (remaining > 0) {
+                pendingDelivery.put(wanted, remaining);
+            } else {
+                pendingDelivery.remove(wanted);
             }
+            changed |= taken > 0 || accepted > 0;
         }
-        if (fetched) {
+        changed |= refundPendingDelivery(requested);
+        if (changed) {
             setChanged();
         }
     }
 
-    private void pushBufferToProvider() {
-        if (buffer.isEmpty()) {
-            return;
+    private boolean refundPendingDelivery(Set<Holder<IAspect>> requested) {
+        if (pendingDelivery.isEmpty()) {
+            deliveryOrigin = null;
+            return false;
         }
-        BlockEntityAlchemyProvider provider = resolveProvider();
-        if (provider == null) {
+        if (level == null || deliveryOrigin == null || !level.hasChunkAt(deliveryOrigin)
+                || !(level.getBlockEntity(deliveryOrigin) instanceof BlockEntityAlchemyProvider origin)) {
+            return false;
+        }
+        boolean changed = origin.refundUndelivered(pendingDelivery, requested);
+        if (pendingDelivery.isEmpty()) {
+            deliveryOrigin = null;
+        }
+        return changed;
+    }
+
+    private void pushBufferToProvider(BlockEntityAlchemyProvider provider) {
+        if (buffer.isEmpty()) {
             return;
         }
         boolean moved = false;
@@ -278,7 +310,7 @@ public class BlockEntityAlchemyProviderConnection extends ThEBaseBlockEntity
 
     @Override
     public int previewInsert(Holder<IAspect> aspect, int amount) {
-        if (aspect == null || amount <= 0 || !isLinked()) {
+        if (aspect == null || amount <= 0 || connectedProvider() == null) {
             return 0;
         }
         int space = TRANSFER_LIMIT - buffer.getOrDefault(aspect, 0);
@@ -337,12 +369,24 @@ public class BlockEntityAlchemyProviderConnection extends ThEBaseBlockEntity
         if (!buffer.isEmpty()) {
             output.store("Buffer", AspectList.CODEC, contents());
         }
+        if (deliveryOrigin != null) {
+            output.putLong("DeliveryOrigin", deliveryOrigin.asLong());
+        }
+        if (!pendingDelivery.isEmpty()) {
+            var pending = AspectList.ofEntries(pendingDelivery.entrySet().stream()
+                    .map(entry -> new AspectInstance(entry.getKey(), entry.getValue())).toList());
+            output.store("PendingDelivery", AspectList.CODEC, pending);
+        }
     }
 
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         providerPos = input.getLong("ProviderPos").map(BlockPos::of).orElse(null);
+        deliveryOrigin = input.getLong("DeliveryOrigin").map(BlockPos::of).orElse(providerPos);
+        pendingDelivery.clear();
+        input.read("PendingDelivery", AspectList.CODEC).orElse(AspectList.EMPTY).entries()
+                .forEach(entry -> pendingDelivery.put(entry.aspect(), entry.amount()));
         buffer.clear();
         input.read("Buffer", AspectList.CODEC).orElse(AspectList.EMPTY).entries()
                 .forEach(entry -> buffer.put(entry.aspect(), entry.amount()));

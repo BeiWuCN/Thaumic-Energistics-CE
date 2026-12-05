@@ -42,10 +42,10 @@ public class ArcaneCraftingResultSlot extends CraftingTermSlot {
             IEnergySource energySource,
             MEStorage storage,
             InternalInventory craftingGrid,
-            InternalInventory resultInventory,
             com.beiwu.thaumicenergistics_ce.menu.MenuArcaneCraftingTerminal ownerMenu,
             @Nullable PartArcaneCraftingTerminal part) {
-        super(player, actionSource, energySource, storage, craftingGrid, resultInventory, ownerMenu);
+        // AE2 writes replacement ingredients back into the crafting grid after a vanilla craft.
+        super(player, actionSource, energySource, storage, craftingGrid, craftingGrid, ownerMenu);
         this.serverPlayer = player instanceof ServerPlayer server ? server : null;
         this.part = part;
         this.ownerMenu = ownerMenu;

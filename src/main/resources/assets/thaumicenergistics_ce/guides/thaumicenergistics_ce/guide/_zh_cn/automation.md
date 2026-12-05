@@ -5,7 +5,6 @@ navigation:
   parent: thaumicenergistics_ce:index.md
   icon: thaumicenergistics_ce:alchemy_provider
 item_ids:
-- thaumicenergistics_ce:alchemy_provider
 - thaumicenergistics_ce:arcane_assembler
 - thaumicenergistics_ce:knowledge_core
 - thaumicenergistics_ce:knowledge_inscriber
@@ -21,7 +20,7 @@ item_ids:
 
 ## 炼金
 
-<ItemLink id="thaumicenergistics_ce:alchemy_provider" /> 按相邻炼金设备的请求供给源质。它能随配方调整供料，无需像输出总线那样逐项设定。设备卡在某项请求时，先去源质终端核对该要素的库存。
+[炼金塔自动化](alchemy-automation.md)演示多方块结构、ME 供料、催化剂投放和产物收集。
 
 ## 奥术装配
 

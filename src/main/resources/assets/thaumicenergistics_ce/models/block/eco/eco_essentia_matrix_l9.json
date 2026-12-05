@@ -1,0 +1,8 @@
+{
+  "parent": "neoecoae:block/cell/storage_cell_l9_item",
+  "textures": {
+    "base": "thaumicenergistics_ce:block/eco/essentia_matrix_installed",
+    "particle": "thaumicenergistics_ce:block/eco/essentia_matrix_installed",
+    "type": "thaumicenergistics_ce:block/eco/essentia_matrix_installed"
+  }
+}

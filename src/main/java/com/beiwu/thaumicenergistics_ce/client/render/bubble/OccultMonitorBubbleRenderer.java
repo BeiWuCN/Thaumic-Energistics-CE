@@ -26,6 +26,8 @@ public class OccultMonitorBubbleRenderer
     private static final double HEIGHT = 1.7;
 
     private static final float SCALE = 0.0125F;
+    // Positive local Z brings the textured quad toward the camera, clear of the translucent panel.
+    private static final float CHIP_Z = 0.5F;
 
     private static final float PADDING_X = 5.0F;
     private static final float PADDING_Y = 4.0F;
@@ -145,7 +147,7 @@ public class OccultMonitorBubbleRenderer
             case ChipCell chip -> {
                 float size = BubbleCells.CHIP;
                 pose.pushPose();
-                pose.translate(x + size / 2.0F, rowTop + size / 2.0F, 0.0F);
+                pose.translate(x + size / 2.0F, rowTop + size / 2.0F, CHIP_Z);
                 pose.scale(size, -size, 1.0F);
                 var knowledge = AspectKnowledgeAccess.of(chip.aspect());
                 collector.submitCustomGeometry(

@@ -1,6 +1,5 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "category": "misc",
+  "type": "thaumaturge:arcane_workbench_shaped",
   "pattern": [
     "CTC",
     "CIC",
@@ -14,5 +13,10 @@
   "result": {
     "id": "thaumicenergistics_ce:thaumic_upgrade_smithing_template",
     "count": 2
+  },
+  "vis": 1,
+  "crystals": [],
+  "research": {
+    "entry": "thaumicenergistics_ce:thaumic_crystal_tools"
   }
 }

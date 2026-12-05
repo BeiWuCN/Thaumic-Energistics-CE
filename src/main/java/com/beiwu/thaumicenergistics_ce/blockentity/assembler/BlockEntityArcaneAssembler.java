@@ -33,7 +33,9 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
+import java.util.UUID;
 import net.minecraft.world.level.Level;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 import com.beiwu.thaumicenergistics_ce.recipe.arcane.ThEArcanePattern;
@@ -157,9 +159,19 @@ public class BlockEntityArcaneAssembler extends ThEBaseBlockEntity
         return patternCache.patterns();
     }
 
+    @Nullable UUID cpuRequest;
+
+    private boolean trackAcceptedCraft(boolean accepted) {
+        if (accepted && getLevel() instanceof ServerLevel server) {
+            cpuRequest = AssemblerCraftRequests.accepted(server);
+            setChanged();
+        }
+        return accepted;
+    }
+
     @Override
     public boolean pushPattern(IPatternDetails patternDetails, KeyCounter[] inputHolder) {
-        return craftJob().accept(patternDetails, inputHolder);
+        return trackAcceptedCraft(craftJob().accept(patternDetails, inputHolder));
     }
 
     @Override
@@ -173,7 +185,7 @@ public class BlockEntityArcaneAssembler extends ThEBaseBlockEntity
 
     @Override
     public boolean pushPattern(IPatternDetails patternDetails, KeyCounter[] inputs, Direction ejectionDirection) {
-        return craftJob().acceptFromMachine(patternDetails);
+        return trackAcceptedCraft(craftJob().acceptFromMachine(patternDetails, inputs));
     }
 
     private void onInventoryChanged() {
@@ -184,6 +196,7 @@ public class BlockEntityArcaneAssembler extends ThEBaseBlockEntity
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         AssemblerPersistence.load(this, input);
+        cpuRequest = input.read("CpuRequest", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
     }
 
     public static int visBufferTarget() { return AssemblerVisPool.IDLE_TARGET; }
@@ -202,6 +215,9 @@ public class BlockEntityArcaneAssembler extends ThEBaseBlockEntity
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         AssemblerPersistence.save(this, output);
+        if (cpuRequest != null) {
+            output.store("CpuRequest", net.minecraft.core.UUIDUtil.CODEC, cpuRequest);
+        }
     }
 
     @Override
@@ -231,6 +247,7 @@ public class BlockEntityArcaneAssembler extends ThEBaseBlockEntity
 
     public static void serverTick(
             Level level, BlockPos pos, BlockState state, BlockEntityArcaneAssembler assembler) {
+        assembler.craftRunner().cancelIfRequested();
     }
     @Override
     public void preRemoveSideEffects(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {

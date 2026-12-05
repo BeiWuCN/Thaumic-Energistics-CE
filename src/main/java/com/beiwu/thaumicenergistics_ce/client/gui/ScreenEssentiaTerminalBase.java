@@ -10,6 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import com.beiwu.thaumicenergistics_ce.compat.thaumaturge.TcRegistry;
 import com.beiwu.thaumicenergistics_ce.integration.ae2.essentia.EssentiaFillHelper;
 import com.beiwu.thaumicenergistics_ce.integration.ae2.AEssentiaKey;
 import com.beiwu.thaumicenergistics_ce.menu.MenuEssentiaTerminalBase;
@@ -123,8 +124,11 @@ public abstract class ScreenEssentiaTerminalBase<M extends MenuEssentiaTerminalB
             ClientPacketDistributor.sendToServer(new EssentiaDepositPayload(menu.containerId, menu.slots.indexOf(hit)));
             return true;
         }
-        if (!(hit instanceof RepoSlot) || container == null || EssentiaFillHelper.isContainerEmpty(container)) {
+        if (!(hit instanceof RepoSlot) || container == null) {
             return false;
+        }
+        if (EssentiaFillHelper.isContainerEmpty(container)) {
+            return !TcRegistry.isPhial(container);
         }
         ClientPacketDistributor.sendToServer(new EssentiaDepositPayload(menu.containerId, whereHeld()));
         return true;

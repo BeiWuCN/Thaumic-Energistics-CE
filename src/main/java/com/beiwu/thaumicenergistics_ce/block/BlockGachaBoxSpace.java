@@ -25,6 +25,15 @@ public final class BlockGachaBoxSpace extends Block {
     protected MapCodec<? extends BlockGachaBoxSpace> codec() { return CODEC; }
 
     @Override
+    protected float getDestroyProgress(BlockState state, Player player, net.minecraft.world.level.BlockGetter level,
+            BlockPos pos) {
+        BlockState base = level.getBlockState(pos.below());
+        return base.is(TECEBlocks.GACHA_BOX.get())
+                ? base.getDestroyProgress(player, level, pos.below())
+                : super.getDestroyProgress(state, player, level, pos);
+    }
+
+    @Override
     protected RenderShape getRenderShape(BlockState state) { return RenderShape.INVISIBLE; }
 
     @Override

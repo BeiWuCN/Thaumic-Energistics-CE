@@ -5,6 +5,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
@@ -27,6 +31,41 @@ public class BlockAlchemyProviderConnection extends ThEBaseEntityBlock {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
 
     public static final BooleanProperty CONNECTED = BooleanProperty.create("connected");
+
+    // The unrotated model is attached to the south boundary and projects north.
+    private static final VoxelShape[] SHAPES = new VoxelShape[Direction.values().length];
+
+    static {
+        for (Direction facing : Direction.values()) {
+            SHAPES[facing.ordinal()] = Shapes.or(
+                    mountedBox(facing, 5, 11, 0, 2),
+                    mountedBox(facing, 6, 10, 2, 4.5),
+                    mountedBox(facing, 6.9, 9.1, 4.5, 7));
+        }
+    }
+
+    private static VoxelShape mountedBox(Direction facing, double min, double max,
+            double near, double far) {
+        return switch (facing) {
+            case UP -> box(min, near, min, max, far, max);
+            case DOWN -> box(min, 16 - far, min, max, 16 - near, max);
+            case NORTH -> box(min, min, 16 - far, max, max, 16 - near);
+            case SOUTH -> box(min, min, near, max, max, far);
+            case EAST -> box(near, min, min, far, max, max);
+            case WEST -> box(16 - far, min, min, 16 - near, max, max);
+        };
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return SHAPES[state.getValue(FACING).ordinal()];
+    }
+
+    @Override
+    protected VoxelShape getCollisionShape(
+            BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return getShape(state, level, pos, context);
+    }
 
     public BlockAlchemyProviderConnection(Properties properties) {
         super(properties);

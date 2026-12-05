@@ -19,6 +19,9 @@ public final class TECECreativeTab {
                     .title(Component.translatable("itemGroup.thaumicenergistics_ce"))
                     .icon(() -> com.beiwu.thaumicenergistics_ce.item.ItemFocusAEWrench.assembledStack())
                     .displayItems((parameters, output) -> {
+                        if (net.neoforged.fml.ModList.get().isLoaded("neoecoae")) {
+                            com.beiwu.thaumicenergistics_ce.integration.eco.EcoEssentiaMatrices.display(output);
+                        }
                         output.accept(TECEItems.MYSTIC_CRYSTAL.get());
                         output.accept(TECEItems.MYSTIC_CRYSTAL_DUST.get());
                         output.accept(TECEItems.MYSTIC_CIRCUIT_BOARD.get());
@@ -84,7 +87,6 @@ public final class TECECreativeTab {
                         output.accept(com.beiwu.thaumicenergistics_ce.item.ItemFocusAEWrench.assembledStack());
                         output.accept(TECEItems.GOLEM_WIFI_BACKPACK.get());
                         output.accept(TECEItems.GACHA_BOX.get());
-                        output.accept(TECEItems.GACHA_BOX_AGGREGATOR.get());
                     })
                     .build());
 

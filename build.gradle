@@ -262,6 +262,7 @@ dependencies {
     }
 
     implementation "maven.modrinth:ae2:${ae2_version}"
+    compileOnly("maven.modrinth:neoecoae:26.2.17") { transitive = false }
     implementation "maven.modrinth:guideme:${guideme_version}"
     // JEI is the one dependency here that does NOT come from the Modrinth maven repository: its
     // Modrinth version numbers carry no loader suffix, so the bare number resolves to the Fabric

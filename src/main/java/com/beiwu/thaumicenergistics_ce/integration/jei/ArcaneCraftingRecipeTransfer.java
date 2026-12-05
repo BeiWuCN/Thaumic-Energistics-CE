@@ -6,8 +6,11 @@ import appeng.menu.SlotSemantics;
 import appeng.menu.me.common.GridInventoryEntry;
 import appeng.menu.me.common.IClientRepo;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.ingredient.IRecipeSlotView;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.recipe.types.IRecipeType;
@@ -16,6 +19,8 @@ import mezz.jei.api.recipe.transfer.IRecipeTransferError;
 import mezz.jei.api.recipe.transfer.IRecipeTransferHandler;
 import mezz.jei.api.recipe.transfer.IRecipeTransferHandlerHelper;
 import mezz.jei.api.recipe.transfer.IRecipeTransferInfo;
+import net.minecraft.client.Minecraft;
+import org.lwjgl.glfw.GLFW;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import com.leclowndu93150.thaumaturge.registry.TTItems;
@@ -96,9 +101,29 @@ public class ArcaneCraftingRecipeTransfer
         IClientRepo repo = menu.getClientRepo();
         NonNullList<ItemStack> templates = NonNullList.withSize(PartArcaneCraftingTerminal.GRID_SIZE, ItemStack.EMPTY);
         List<Integer> missingCells = new ArrayList<>();
+        List<Integer> craftableCells = new ArrayList<>();
+        Map<AEItemKey, Long> reserved = new HashMap<>();
+        List<Slot> grid = getRecipeSlots(menu, holder);
         for (int cell = 0; cell < PartArcaneCraftingTerminal.GRID_SIZE; cell++) {
             List<ItemStack> variants = cell < cells.size() ? cells.get(cell) : List.of();
-            templates.set(cell, pickSuppliable(variants, repo, player));
+            ItemStack current = grid.get(cell).getItem();
+            var candidates = expandCrystalVariants(variants, repo, player, current);
+            ItemStack template;
+            if (!current.isEmpty() && candidates.stream()
+                    .anyMatch(candidate -> ItemStack.isSameItemSameComponents(candidate, current))) {
+                template = current.copyWithCount(1);
+            } else {
+                template = pickSuppliable(candidates, repo, player, reserved);
+                if (!template.isEmpty()) {
+                    reserved.merge(AEItemKey.of(template), 1L, Long::sum);
+                } else {
+                    template = pickCraftable(candidates, repo);
+                    if (!template.isEmpty()) {
+                        craftableCells.add(cell);
+                    }
+                }
+            }
+            templates.set(cell, template);
             if (templates.get(cell).isEmpty() && asksForSomething(variants)) {
                 missingCells.add(cell);
             }
@@ -120,30 +145,33 @@ public class ArcaneCraftingRecipeTransfer
                     ? helper.createUserErrorWithTooltip(message)
                     : helper.createUserErrorForMissingSlots(message, highlight);
         }
-        if (!doTransfer) {
-            return null;
+        boolean craftMissing = !craftableCells.isEmpty() && controlDown();
+        if (!doTransfer || (!craftableCells.isEmpty() && !craftMissing)) {
+            return craftableCells.isEmpty() ? null : new CraftableIngredients();
         }
 
         // 不传配方 id：配方不在原版管理器里，只能走数据包的模板路径。
-        ClientPacketDistributor.sendToServer(new FillCraftingGridFromRecipePacket(null, templates, false));
-        if (maxTransfer) {
-            menu.fillRecipeMax(holder.id().toString());
-        } else {
-            menu.fillRecipeCrystals(holder.id().toString());
+        ClientPacketDistributor.sendToServer(new FillCraftingGridFromRecipePacket(null, templates, craftMissing));
+        if (!craftMissing) {
+            if (maxTransfer) {
+                menu.fillRecipeMax(holder.id().toString());
+            } else {
+                menu.fillRecipeCrystals(holder.id().toString());
+            }
         }
         return null;
     }
 
 
-    private static ItemStack pickSuppliable(
-            List<ItemStack> variants, @Nullable IClientRepo repo, Player player) {
+    private static ItemStack pickSuppliable(List<ItemStack> variants, @Nullable IClientRepo repo,
+            Player player, Map<AEItemKey, Long> reserved) {
         ItemStack best = ItemStack.EMPTY;
         long bestSupply = 0;
-        for (ItemStack variant : expandCrystalVariants(variants, repo, player)) {
+        for (ItemStack variant : variants) {
             if (variant.isEmpty()) {
                 continue;
             }
-            long supply = supplyOf(variant, repo, player);
+            long supply = supplyOf(variant, repo, player) - reserved.getOrDefault(AEItemKey.of(variant), 0L);
             if (supply > bestSupply) {
                 best = variant.copyWithCount(1);
                 bestSupply = supply;
@@ -152,13 +180,51 @@ public class ArcaneCraftingRecipeTransfer
         return best;
     }
 
+    static boolean controlDown() {
+        var window = Minecraft.getInstance().getWindow();
+        return GLFW.glfwGetKey(window.handle(), GLFW.GLFW_KEY_LEFT_CONTROL) == GLFW.GLFW_PRESS
+                || GLFW.glfwGetKey(window.handle(), GLFW.GLFW_KEY_RIGHT_CONTROL) == GLFW.GLFW_PRESS;
+    }
+
+    record CraftableIngredients() implements IRecipeTransferError {
+        @Override
+        public Type getType() {
+            return Type.COSMETIC;
+        }
+
+        @Override
+        public int getButtonHighlightColor() {
+            return 0xFF5555FF;
+        }
+
+        @Override
+        public void getTooltip(ITooltipBuilder tooltip) {
+            tooltip.add(Component.translatable("thaumicenergistics_ce.jei.transfer.craft_missing"));
+        }
+    }
+
+    private static ItemStack pickCraftable(List<ItemStack> variants, @Nullable IClientRepo repo) {
+        if (repo != null) {
+            for (ItemStack variant : variants) {
+                if (!variant.isEmpty() && repo.getByIngredient(Ingredient.of(variant.getItem())).stream()
+                        .anyMatch(entry -> entry.isCraftable() && entry.getWhat().equals(AEItemKey.of(variant)))) {
+                    return variant.copyWithCount(1);
+                }
+            }
+        }
+        return ItemStack.EMPTY;
+    }
+
     private static List<ItemStack> expandCrystalVariants(
-            List<ItemStack> variants, @Nullable IClientRepo repo, Player player) {
+            List<ItemStack> variants, @Nullable IClientRepo repo, Player player, ItemStack current) {
         if (variants.stream().noneMatch(stack -> stack.is(TTItems.ESSENTIA_CRYSTAL.get())
                 && !stack.has(TTDataComponents.CRYSTAL_ASPECT.get()))) {
             return variants;
         }
         var expanded = new ArrayList<>(variants);
+        if (current.is(TTItems.ESSENTIA_CRYSTAL.get()) && current.has(TTDataComponents.CRYSTAL_ASPECT.get())) {
+            expanded.add(current);
+        }
         Ingredient crystal = Ingredient.of(TTItems.ESSENTIA_CRYSTAL.get());
         if (repo != null) {
             for (GridInventoryEntry entry : repo.getByIngredient(crystal)) {

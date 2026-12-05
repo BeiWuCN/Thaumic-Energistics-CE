@@ -1,11 +1,10 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "key": {
     "a": "#thaumicenergistics_ce:essentia_cell_glass",
     "b": "minecraft:redstone",
     "c": "thaumicenergistics_ce:storage_component_16k",
-    "d": "thaumaturge:ingot_thaumium"
+    "d": "thaumaturge:plate_thaumium"
   },
   "pattern": [
     "aba",
@@ -15,5 +14,6 @@
   "result": {
     "id": "thaumicenergistics_ce:essentia_cell_16k",
     "count": 1
-  }
+  },
+  "category": "misc"
 }

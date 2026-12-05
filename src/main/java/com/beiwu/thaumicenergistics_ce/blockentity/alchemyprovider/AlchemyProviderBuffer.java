@@ -6,6 +6,7 @@ import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.api.essentia.IEssentiaStorage;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -20,6 +21,7 @@ final class AlchemyProviderBuffer {
     private final BlockEntityAlchemyProvider provider;
 
     private final Map<Holder<IAspect>, Integer> buffer = new HashMap<>();
+    private final Map<Holder<IAspect>, Integer> pendingDelivery = new HashMap<>();
 
     private final CachedEssentiaNeighbours neighbours;
 
@@ -65,8 +67,24 @@ final class AlchemyProviderBuffer {
         return buffer.isEmpty();
     }
 
-    void clear() {
+    boolean hasPendingDelivery() {
+        return !pendingDelivery.isEmpty();
+    }
+
+    AspectList pendingContents() {
+        return AspectList.ofEntries(pendingDelivery.entrySet().stream()
+                .map(entry -> new AspectInstance(entry.getKey(), entry.getValue())).toList());
+    }
+
+    void restorePending(AspectList saved) {
+        pendingDelivery.clear();
+        saved.entries().forEach(entry -> pendingDelivery.put(entry.aspect(), entry.amount()));
+    }
+
+    void restore(AspectList saved) {
         buffer.clear();
+        saved.entries().forEach(entry -> buffer.put(entry.aspect(), entry.amount()));
+        revision++;
     }
 
     int insert(Holder<IAspect> aspect, int amount, TransactionContext transaction) {
@@ -111,7 +129,7 @@ final class AlchemyProviderBuffer {
     }
 
     boolean hasWork() {
-        if (!buffer.isEmpty()) {
+        if (!buffer.isEmpty() || hasPendingDelivery()) {
             return true;
         }
         for (Direction side : Direction.values()) {
@@ -134,7 +152,7 @@ final class AlchemyProviderBuffer {
         if (provider.getLevel() == null) {
             return false;
         }
-        boolean movedAnything = topUpFromNetwork();
+        boolean movedAnything = false;
 
         var aspects = new ArrayList<>(buffer.keySet());
         for (Holder<IAspect> aspect : aspects) {
@@ -160,6 +178,7 @@ final class AlchemyProviderBuffer {
             }
         }
 
+        movedAnything |= fulfillMachineRequests();
         if (movedAnything) {
             revision++;
             provider.setChanged();
@@ -170,36 +189,48 @@ final class AlchemyProviderBuffer {
     private int hand(Direction side, Holder<IAspect> aspect, int amount) {
         IEssentiaStorage target = neighbours.storage(side);
         if (target != null) {
-            return ThETransaction.apply(transaction -> target.insert(aspect, amount, transaction));
+            return Math.clamp(ThETransaction.apply(transaction -> target.insert(aspect, amount, transaction)),
+                    0, amount);
         }
         SuctionTarget machine = SuctionTarget.on(neighbours, side);
         return machine == null ? 0 : machine.accept(aspect, amount);
     }
 
-    private boolean topUpFromNetwork() {
-        boolean fetched = false;
+    private boolean fulfillMachineRequests() {
+        boolean changed = false;
+        var requested = new HashSet<Holder<IAspect>>();
         for (Direction side : Direction.values()) {
             SuctionTarget machine = machine(side);
             if (machine == null) {
                 continue;
             }
             Holder<IAspect> wanted = machine.wants();
-            if (wanted == null || buffer.getOrDefault(wanted, 0) > 0) {
+            if (wanted == null) {
                 continue;
             }
-            int taken = ThETransaction.apply(transaction -> {
-                int got = provider.takeForLink(wanted, BlockEntityAlchemyProvider.BUFFER_PER_ASPECT, transaction);
-                if (got > 0) {
-                    journal.updateSnapshots(transaction);
-                    buffer.put(wanted, got);
-                    revision++;
-                }
-                return got;
-            });
-            if (taken > 0) {
-                fetched = true;
+            requested.add(wanted);
+            if (buffered(wanted) > 0) {
+                continue;
             }
+            int room = machine.roomFor(wanted, BlockEntityAlchemyProvider.BUFFER_PER_ASPECT);
+            if (room <= 0) {
+                continue;
+            }
+            int held = pendingDelivery.getOrDefault(wanted, 0);
+            int taken = held == 0 ? ThETransaction.apply(transaction -> provider.takeForLink(wanted, room, transaction)) : 0;
+            int available = held + taken;
+            if (available <= 0) {
+                continue;
+            }
+            int accepted = machine.accept(wanted, Math.min(room, available));
+            int remaining = available - accepted;
+            if (remaining > 0) {
+                pendingDelivery.put(wanted, remaining);
+            } else {
+                pendingDelivery.remove(wanted);
+            }
+            changed |= taken > 0 || accepted > 0;
         }
-        return fetched;
+        return provider.refundUndelivered(pendingDelivery, requested) || changed;
     }
 }

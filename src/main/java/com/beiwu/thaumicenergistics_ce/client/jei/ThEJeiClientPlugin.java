@@ -14,6 +14,13 @@ import com.beiwu.thaumicenergistics_ce.client.gui.ScreenKnowledgeInscriber;
 
 @JeiPlugin
 public class ThEJeiClientPlugin implements IModPlugin {
+    @Override
+    public void onRuntimeAvailable(mezz.jei.api.runtime.IJeiRuntime runtime) {
+        runtime.getIngredientManager().removeIngredientsAtRuntime(
+                mezz.jei.api.constants.VanillaTypes.ITEM_STACK,
+                java.util.List.of(com.beiwu.thaumicenergistics_ce.registry.TECEItems.GACHA_BOX_AGGREGATOR.get().getDefaultInstance()));
+    }
+
 
     private static final Identifier UID =
             Identifier.fromNamespaceAndPath(ThEIds.MODID, "jei_client_plugin");

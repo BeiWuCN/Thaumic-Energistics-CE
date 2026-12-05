@@ -276,9 +276,13 @@ public final class EssentiaFillHelper {
         }
 
         log("deposit ok: {} key(s) of {} x{} moved into the network", keys.size(), stack.getItem(), count);
+        if (TcRegistry.isPhial(stack)) {
+            return new DepositResult(TcRegistry.emptyPhials(count), List.of());
+        }
         ItemStack empty = stack.copy();
+        ItemStack labels = TcRegistry.detachJarLabels(empty);
         empty.getCapability(EssentiaCapabilities.CONTAINER).setAspects(AspectList.EMPTY);
-        return new DepositResult(empty, List.of());
+        return new DepositResult(empty, labels.isEmpty() ? List.of() : List.of(labels));
     }
 
     private static DepositResult remainingContainers(
@@ -289,6 +293,7 @@ public final class EssentiaFillHelper {
             remaining[i] = (long) entries.get(i).amount() * original.getCount() - inserted[i];
         }
         List<ItemStack> containers = new ArrayList<>();
+        int labels = 0;
         for (int item = 0; item < original.getCount(); item++) {
             AspectList left = AspectList.EMPTY;
             for (int i = 0; i < remaining.length; i++) {
@@ -299,6 +304,9 @@ public final class EssentiaFillHelper {
                 }
             }
             ItemStack container = original.copyWithCount(1);
+            if (left.isEmpty()) {
+                labels += TcRegistry.detachJarLabels(container).getCount();
+            }
             container.getCapability(EssentiaCapabilities.CONTAINER).setAspects(left);
             ItemStack previous = containers.isEmpty() ? ItemStack.EMPTY : containers.getLast();
             if (!previous.isEmpty() && ItemStack.isSameItemSameComponents(previous, container)
@@ -308,7 +316,11 @@ public final class EssentiaFillHelper {
                 containers.add(container);
             }
         }
-        return new DepositResult(containers.removeFirst(), List.copyOf(containers));
+        ItemStack first = containers.removeFirst();
+        if (labels > 0) {
+            containers.add(TcRegistry.jarLabels(labels));
+        }
+        return new DepositResult(first, List.copyOf(containers));
     }
 
     private static @Nullable AspectList contents(ItemStack stack) {

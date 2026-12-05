@@ -11,6 +11,7 @@ import appeng.api.networking.storage.IStorageService;
 import appeng.api.networking.ticking.TickRateModulation;
 import appeng.api.stacks.AEItemKey;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
@@ -72,6 +73,7 @@ final class AssemblerCraftRunner {
         ItemStack output = owner.inventory.getItem(BlockEntityArcaneAssembler.TARGET_SLOT).copy();
         AEItemKey outputKey = AEItemKey.of(output);
         if (outputKey == null) {
+            returnHeldInputs();
             finishCraft();
             return TickRateModulation.IDLE;
         }
@@ -167,7 +169,25 @@ final class AssemblerCraftRunner {
         return owner.mainNode == null ? null : owner.mainNode.getGrid();
     }
 
+    boolean cancelIfRequested() {
+        if (owner.cpuRequest == null || !(owner.getLevel() instanceof ServerLevel level)
+                || !AssemblerCraftRequests.isCanceled(level, owner.cpuRequest)) {
+            return false;
+        }
+        returnHeldInputs();
+        finishCraft();
+        return true;
+    }
+
+    void releaseCpuRequest() {
+        if (owner.cpuRequest != null && owner.getLevel() instanceof ServerLevel level) {
+            AssemblerCraftRequests.released(level, owner.cpuRequest);
+            owner.cpuRequest = null;
+        }
+    }
+
     void finishCraft() {
+        releaseCpuRequest();
         owner.craft.reset();
         owner.displaySync.clearDisplay(false);
         owner.setChanged();

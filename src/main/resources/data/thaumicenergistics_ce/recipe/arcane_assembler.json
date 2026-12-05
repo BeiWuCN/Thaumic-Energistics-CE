@@ -15,17 +15,7 @@
     "thaumicenergistics_ce:diffusion_core",
     "thaumicenergistics_ce:mystic_circuit_board",
     "thaumaturge:salis_mundus",
-    {
-      "neoforge:ingredient_type": "neoforge:components",
-      "items": "thaumaturge:wand",
-      "components": {
-        "thaumaturge:wand_parts": {
-          "cap": "thaumaturge:thaumium",
-          "rod": "thaumaturge:silverwood",
-          "sceptre": true
-        }
-      }
-    }
+    "thaumaturge:staff_rod_primal"
   ],
   "instability": 4,
   "aspects": [

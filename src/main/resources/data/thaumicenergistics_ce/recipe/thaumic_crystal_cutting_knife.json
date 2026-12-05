@@ -1,6 +1,5 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "category": "misc",
+  "type": "thaumaturge:arcane_workbench_shaped",
   "pattern": [
     "  a",
     "ba ",
@@ -13,5 +12,10 @@
   },
   "result": {
     "id": "thaumicenergistics_ce:thaumic_crystal_cutting_knife"
+  },
+  "vis": 1,
+  "crystals": [],
+  "research": {
+    "entry": "thaumicenergistics_ce:thaumic_crystal_tools"
   }
 }

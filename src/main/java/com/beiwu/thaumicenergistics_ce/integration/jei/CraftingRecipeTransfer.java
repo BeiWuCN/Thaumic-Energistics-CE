@@ -1,8 +1,12 @@
 package com.beiwu.thaumicenergistics_ce.integration.jei;
 
+import appeng.api.stacks.AEKey;
 import appeng.core.network.serverbound.FillCraftingGridFromRecipePacket;
 import appeng.menu.SlotSemantics;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
@@ -98,14 +102,49 @@ public class CraftingRecipeTransfer
         if (getRecipeSlots(menu, holder).size() != PartArcaneCraftingTerminal.GRID_SIZE) {
             return helper.createInternalError();
         }
-        if (!doTransfer) {
-            return null;
+        boolean craftable = hasCraftableShortfall(menu, recipe);
+        boolean craftMissing = craftable && ArcaneCraftingRecipeTransfer.controlDown();
+        if (!doTransfer || (craftable && !craftMissing)) {
+            return craftable ? new ArcaneCraftingRecipeTransfer.CraftableIngredients() : null;
         }
 
         NonNullList<ItemStack> templates =
                 NonNullList.withSize(PartArcaneCraftingTerminal.GRID_SIZE, ItemStack.EMPTY);
         ClientPacketDistributor.sendToServer(
-                new FillCraftingGridFromRecipePacket(holder.id(), templates, false));
+                new FillCraftingGridFromRecipePacket(holder.id(), templates, craftMissing));
         return null;
+    }
+
+    private static boolean hasCraftableShortfall(MenuArcaneCraftingTerminal menu, CraftingRecipe recipe) {
+        var repo = menu.getClientRepo();
+        if (repo == null) {
+            return false;
+        }
+        var local = new ArrayList<ItemStack>();
+        for (var semantic : List.of(SlotSemantics.CRAFTING_GRID, SlotSemantics.PLAYER_INVENTORY,
+                SlotSemantics.PLAYER_HOTBAR)) {
+            for (var slot : menu.getSlots(semantic)) {
+                if (slot.hasItem()) {
+                    local.add(slot.getItem().copy());
+                }
+            }
+        }
+        Map<AEKey, Long> reserved = new HashMap<>();
+        for (var ingredient : recipe.placementInfo().ingredients()) {
+            var carried = local.stream().filter(stack -> !stack.isEmpty() && ingredient.test(stack)).findFirst();
+            if (carried.isPresent()) {
+                carried.get().shrink(1);
+                continue;
+            }
+            var entries = repo.getByIngredient(ingredient);
+            var stocked = entries.stream().filter(entry ->
+                    entry.getStoredAmount() > reserved.getOrDefault(entry.getWhat(), 0L)).findFirst();
+            if (stocked.isPresent()) {
+                reserved.merge(stocked.get().getWhat(), 1L, Long::sum);
+            } else if (entries.stream().anyMatch(entry -> entry.isCraftable())) {
+                return true;
+            }
+        }
+        return false;
     }
 }

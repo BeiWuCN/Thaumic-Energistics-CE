@@ -3,7 +3,10 @@ package com.beiwu.thaumicenergistics_ce.blockentity.alchemyprovider;
 import com.mojang.serialization.Codec;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
+import appeng.api.config.AccessRestriction;
 import appeng.api.config.Actionable;
+import appeng.api.networking.energy.IAEPowerStorage;
+import com.beiwu.thaumicenergistics_ce.integration.ae2.EssentiaRefundSource;
 import appeng.api.config.PowerMultiplier;
 import appeng.api.networking.IGrid;
 import appeng.api.networking.IGridNode;
@@ -22,6 +25,8 @@ import com.leclowndu93150.thaumaturge.api.aspect.AspectList;
 import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.api.essentia.IEssentiaStorage;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.core.Holder;
@@ -34,7 +39,7 @@ import com.beiwu.thaumicenergistics_ce.registry.TECEBlockEntities;
 import com.beiwu.thaumicenergistics_ce.integration.ae2.AEssentiaKey;
 
 public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
-        implements IStorageProvider, IGridTickable, IEssentiaStorage {
+        implements IStorageProvider, IGridTickable, IEssentiaStorage, IAEPowerStorage {
 
     public static final int BUFFER_PER_ASPECT = 16;
 
@@ -44,7 +49,7 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
 
     public static final double AE_PER_ESSENTIA = 10.0;
 
-    public static final double AE_CACHE = 40.0;
+    public static final double AE_CACHE = 1_600.0;
 
     private static final int TICK_RATE_ACTIVE = 10;
     private static final int TICK_RATE_IDLE = 40;
@@ -57,6 +62,7 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
 
     private final IActionSource actionSource =
             IActionSource.ofMachine(this);
+    private final IActionSource refundSource = new EssentiaRefundSource(actionSource);
 
     public BlockEntityAlchemyProvider(BlockPos pos, BlockState state) {
         super(TECEBlockEntities.ALCHEMY_PROVIDER.get(), pos, state);
@@ -119,11 +125,11 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
 
     @Override
     public int insert(Holder<IAspect> aspect, int amount, TransactionContext transaction) {
-        return buffer.insert(aspect, amount, transaction);
+        return canTransfer() ? buffer.insert(aspect, amount, transaction) : 0;
     }
 
     public int previewInsert(Holder<IAspect> aspect, int amount) {
-        return aspect == null ? 0 : buffer.previewInsert(aspect, amount);
+        return aspect == null || !canTransfer() ? 0 : buffer.previewInsert(aspect, amount);
     }
 
     public int insertFromLink(Holder<IAspect> aspect, int amount, TransactionContext transaction) {
@@ -139,7 +145,7 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
     }
 
     public int previewInsertFromLink(Holder<IAspect> aspect, int amount) {
-        return aspect == null ? 0 : buffer.previewInsert(aspect, amount);
+        return aspect == null || !canTransfer() ? 0 : buffer.previewInsert(aspect, amount);
     }
 
     @Override
@@ -229,8 +235,34 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
         return (int) Math.min(available, Integer.MAX_VALUE);
     }
 
-    public int cachedAE() {
-        return (int) Math.floor(cacheAE);
+    @Override
+    public double getAECurrentPower() {
+        return cacheAE;
+    }
+
+    @Override
+    public double getAEMaxPower() {
+        return AE_CACHE;
+    }
+
+    @Override
+    public boolean isAEPublicPowerStorage() {
+        return false;
+    }
+
+    @Override
+    public AccessRestriction getPowerFlow() {
+        return AccessRestriction.NO_ACCESS;
+    }
+
+    @Override
+    public double injectAEPower(double amount, Actionable mode) {
+        return amount;
+    }
+
+    @Override
+    public double extractAEPower(double amount, Actionable mode, PowerMultiplier multiplier) {
+        return 0;
     }
 
     private void fillCache() {
@@ -267,9 +299,44 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
         return paid;
     }
 
+    boolean canTransfer() {
+        return getMainNode().isActive();
+    }
+
     private @Nullable IGrid networkGrid() {
         IGridNode node = getMainNode().getNode();
         return node == null ? null : node.getGrid();
+    }
+
+    boolean refundUndelivered(Map<Holder<IAspect>, Integer> pending, Set<Holder<IAspect>> requested) {
+        if (pending.isEmpty() || !getMainNode().isActive()) {
+            return false;
+        }
+        MEStorage storage = networkStorage();
+        if (storage == null) {
+            return false;
+        }
+        boolean changed = false;
+        var entries = pending.entrySet().iterator();
+        while (entries.hasNext()) {
+            var entry = entries.next();
+            if (requested.contains(entry.getKey())) {
+                continue;
+            }
+            AEssentiaKey key = AEssentiaKey.of(entry.getKey());
+            if (key == null) {
+                continue;
+            }
+            int amount = entry.getValue();
+            long accepted = storage.insert(key, amount, Actionable.MODULATE, refundSource);
+            if (accepted == amount) {
+                entries.remove();
+            } else if (accepted > 0) {
+                entry.setValue(amount - (int) accepted);
+            }
+            changed |= accepted > 0;
+        }
+        return changed;
     }
 
     private @Nullable MEStorage networkStorage() {
@@ -294,6 +361,12 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
         output.store("LinkedReceivers", Codec.LONG.listOf(),
                 links.all().stream().map(BlockPos::asLong).toList());
         output.putDouble("CacheAE", cacheAE);
+        if (buffer.hasPendingDelivery()) {
+            output.store("PendingDelivery", AspectList.CODEC, buffer.pendingContents());
+        }
+        if (!buffer.isEmpty()) {
+            output.store("Buffer", AspectList.CODEC, buffer.contents());
+        }
     }
 
     @Override
@@ -304,6 +377,7 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
         links.replace(positions);
         links.updateIdlePower();
         cacheAE = input.getDoubleOr("CacheAE", 0.0D);
-        buffer.clear();
+        buffer.restorePending(input.read("PendingDelivery", AspectList.CODEC).orElse(AspectList.EMPTY));
+        buffer.restore(input.read("Buffer", AspectList.CODEC).orElse(AspectList.EMPTY));
     }
 }

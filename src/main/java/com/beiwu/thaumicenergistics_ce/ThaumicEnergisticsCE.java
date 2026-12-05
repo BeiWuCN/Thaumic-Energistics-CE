@@ -8,6 +8,7 @@ import appeng.api.networking.IInWorldGridNodeHost;
 
 import appeng.api.parts.RegisterPartCapabilitiesEvent;
 import appeng.api.stacks.AEKeyType;
+import com.beiwu.thaumicenergistics_ce.integration.eco.EcoEssentiaMatrices;
 import appeng.api.stacks.AEKeyTypes;
 import appeng.api.upgrades.Upgrades;
 import appeng.core.definitions.AEItems;
@@ -56,6 +57,9 @@ public final class ThaumicEnergisticsCE {
 
         TECEBlocks.register(modBus);
         TECEItems.register(modBus);
+        if (net.neoforged.fml.ModList.get().isLoaded("neoecoae")) {
+            EcoEssentiaMatrices.register(modBus);
+        }
         com.beiwu.thaumicenergistics_ce.registry.TECEDataComponents.register(modBus);
         com.beiwu.thaumicenergistics_ce.item.WirelessTerminalShortcuts.register();
         TECEBlockEntities.register(modBus);
@@ -185,6 +189,9 @@ public final class ThaumicEnergisticsCE {
         event.enqueueWork(() -> Upgrades.add(appeng.core.definitions.AEItems.CRAFTING_CARD,
                 TECEItems.ESSENTIA_LEVEL_EMITTER.get(), 1));
         event.enqueueWork(() -> {
+            if (net.neoforged.fml.ModList.get().isLoaded("neoecoae")) {
+                EcoEssentiaMatrices.registerUpgrades();
+            }
             GridLinkables.register(
                     TECEItems.GOLEM_WIFI_BACKPACK.get(), ItemGolemWirelessBackpack.LINKABLE_HANDLER);
             GridLinkables.register(

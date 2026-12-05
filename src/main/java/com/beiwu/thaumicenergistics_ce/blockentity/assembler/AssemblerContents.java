@@ -12,6 +12,7 @@ final class AssemblerContents {
             return;
         }
         machine.craftRunner().returnHeldInputs();
+        machine.craftRunner().releaseCpuRequest();
         machine.suppressNotify = true;
         try {
             for (int slot = 0; slot < BlockEntityArcaneAssembler.SLOT_COUNT; slot++) {

@@ -75,9 +75,6 @@ public class MenuArcaneCraftingTerminal extends MenuEssentiaTerminalBase
 
     private final @Nullable IEnergySource auraPayer;
 
-    private final AppEngInternalInventory resultInventory =
-            new AppEngInternalInventory(this, 1);
-
     private @Nullable ArcaneCraftingResultSlot resultSlot;
 
     private final ArcaneTerminalRuntime runtime = new ArcaneTerminalRuntime();
@@ -145,7 +142,6 @@ public class MenuArcaneCraftingTerminal extends MenuEssentiaTerminalBase
                 energySource,
                 storage,
                 craftingGrid,
-                resultInventory,
                 this,
                 part);
         addSlot(resultSlot, SlotSemantics.CRAFTING_RESULT);
@@ -169,6 +165,14 @@ public class MenuArcaneCraftingTerminal extends MenuEssentiaTerminalBase
     @Override
     public IGridNode getGridNode() {
         return getHost() instanceof IActionHost actionHost ? actionHost.getActionableNode() : null;
+    }
+
+    @Override
+    public void startAutoCrafting(List<AutoCraftEntry> entries) {
+        if (getPlayer() instanceof net.minecraft.server.level.ServerPlayer player && canCraft()) {
+            appeng.menu.me.crafting.CraftConfirmMenu.openWithCraftingList(
+                    getActionHost(), player, getLocator(), entries);
+        }
     }
 
     @Override

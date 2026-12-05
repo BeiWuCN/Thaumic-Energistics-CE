@@ -14,6 +14,9 @@ final class AssemblerGridTick {
         if (machine.getLevel() == null || machine.getLevel().isClientSide()) {
             return TickRateModulation.SLEEP;
         }
+        if (machine.craftRunner().cancelIfRequested()) {
+            return TickRateModulation.SLEEP;
+        }
         if (machine.patternCache.isStale()) {
             machine.patternCache.refresh();
             ICraftingProvider.requestUpdate(machine.mainNode);

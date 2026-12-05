@@ -1,6 +1,7 @@
 package com.beiwu.thaumicenergistics_ce.blockentity.alchemyprovider;
 
 import appeng.api.config.Actionable;
+import com.beiwu.thaumicenergistics_ce.integration.ae2.EssentiaRefundSource;
 import appeng.api.networking.security.IActionSource;
 import appeng.api.stacks.AEKey;
 import appeng.api.stacks.KeyCounter;
@@ -26,7 +27,7 @@ final class AlchemyProviderStorage implements MEStorage {
             long amount,
             Actionable mode,
             IActionSource source) {
-        if (!(what instanceof AEssentiaKey key) || amount <= 0) {
+        if (source instanceof EssentiaRefundSource || !(what instanceof AEssentiaKey key) || amount <= 0) {
             return 0;
         }
         Holder<IAspect> aspect = key.resolveAspect();

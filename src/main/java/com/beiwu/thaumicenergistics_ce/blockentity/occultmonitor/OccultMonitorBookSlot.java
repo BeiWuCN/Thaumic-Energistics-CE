@@ -68,7 +68,7 @@ final class OccultMonitorBookSlot {
         if (level == null || level.isClientSide()) {
             return;
         }
-        BlockState state = monitor.getBlockState();
+        BlockState state = level.getBlockState(monitor.getBlockPos());
         if (!state.hasProperty(BlockOccultMonitor.BOOK)) {
             return;
         }
@@ -83,7 +83,7 @@ final class OccultMonitorBookSlot {
         if (level == null || level.isClientSide()) {
             return;
         }
-        BlockState state = monitor.getBlockState();
+        BlockState state = level.getBlockState(monitor.getBlockPos());
         if (!state.hasProperty(BlockOccultMonitor.NETWORK)) {
             return;
         }

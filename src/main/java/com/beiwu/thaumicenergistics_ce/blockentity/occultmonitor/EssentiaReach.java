@@ -11,7 +11,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 import com.beiwu.thaumicenergistics_ce.blockentity.occultmonitor.BlockEntityOccultMonitor.EssentiaLine;
-import com.beiwu.thaumicenergistics_ce.compat.thaumaturge.TcInfusion.Recipe;
 
 final class EssentiaReach {
 
@@ -80,9 +79,9 @@ final class EssentiaReach {
         return sourceCache;
     }
 
-    void read(AspectList remaining, @Nullable Recipe recipe) {
+    void read(@Nullable AspectList remaining, @Nullable AspectList totalCost) {
         essentia.clear();
-        AspectList total = recipe == null ? remaining : recipe.aspects();
+        AspectList total = totalCost == null || totalCost.isEmpty() ? remaining : totalCost;
         if (total == null || total.isEmpty()) {
             return;
         }

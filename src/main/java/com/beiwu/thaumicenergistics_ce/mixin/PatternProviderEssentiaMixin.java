@@ -1,6 +1,14 @@
 package com.beiwu.thaumicenergistics_ce.mixin;
 
+import appeng.api.config.Actionable;
 import appeng.api.inventories.InternalInventory;
+import appeng.api.networking.IManagedGridNode;
+import appeng.api.stacks.GenericStack;
+import com.beiwu.thaumicenergistics_ce.blockentity.assembler.AssemblerCraftRequests;
+import com.beiwu.thaumicenergistics_ce.integration.ae2.EssentiaRefundSource;
+import java.util.UUID;
+import net.minecraft.server.level.ServerLevel;
+import org.jspecify.annotations.Nullable;
 import appeng.api.networking.security.IActionSource;
 import appeng.api.stacks.KeyCounter;
 import appeng.api.crafting.IPatternDetails;
@@ -30,6 +38,10 @@ import com.beiwu.thaumicenergistics_ce.registry.TECEItems;
 @Mixin(value = PatternProviderLogic.class, remap = false)
 public abstract class PatternProviderEssentiaMixin implements EssentiaPatternProvider {
     @Shadow @Final private PatternProviderLogicHost host;
+    @Shadow @Final private IManagedGridNode mainNode;
+    @Shadow @Final private List<GenericStack> sendList;
+    @Shadow private Direction sendDirection;
+    @Unique private @Nullable UUID tce$sendRequest;
     @Shadow @Final private IActionSource actionSource;
     @Shadow @Final private appeng.helpers.patternprovider.PatternProviderReturnInventory returnInv;
     @Unique private AppEngInternalInventory tce$card;
@@ -104,11 +116,15 @@ public abstract class PatternProviderEssentiaMixin implements EssentiaPatternPro
     @Inject(method = "writeToNBT", at = @At("TAIL"))
     private void tce$save(ValueOutput output, CallbackInfo ci) {
         ((AppEngInternalInventory) essentiaCardInventory()).writeToNBT(output, "tceEssentiaCard");
+        if (tce$sendRequest != null) {
+            output.store("teceSendRequest", net.minecraft.core.UUIDUtil.CODEC, tce$sendRequest);
+        }
     }
 
     @Inject(method = "readFromNBT", at = @At("TAIL"))
     private void tce$load(ValueInput input, CallbackInfo ci) {
         ((AppEngInternalInventory) essentiaCardInventory()).readFromNBT(input, "tceEssentiaCard");
+        tce$sendRequest = input.read("teceSendRequest", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
     }
 
     @Inject(method = "addDrops", at = @At("TAIL"))
@@ -118,7 +134,10 @@ public abstract class PatternProviderEssentiaMixin implements EssentiaPatternPro
     }
 
     @Inject(method = "clearContent", at = @At("TAIL"))
-    private void tce$clear(CallbackInfo ci) { essentiaCardInventory().clear(); }
+    private void tce$clear(CallbackInfo ci) {
+        tce$releaseSendRequest();
+        essentiaCardInventory().clear();
+    }
 
     @Inject(method = "pushPattern", at = @At("HEAD"), cancellable = true)
     private void tce$gate(IPatternDetails pattern, KeyCounter[] inputs, CallbackInfoReturnable<Boolean> cir) {
@@ -126,6 +145,77 @@ public abstract class PatternProviderEssentiaMixin implements EssentiaPatternPro
             for (var input : inputs) for (var entry : input) {
                 if (entry.getKey() instanceof AEssentiaKey) { cir.setReturnValue(false); return; }
             }
+        }
+    }
+
+    @Inject(method = "pushPattern", at = @At("RETURN"))
+    private void tce$trackSendRequest(IPatternDetails pattern, KeyCounter[] inputs,
+            CallbackInfoReturnable<Boolean> cir) {
+        if (!cir.getReturnValue() || sendList.isEmpty() || tce$sendRequest != null
+                || !(host.getBlockEntity().getLevel() instanceof ServerLevel level)) {
+            return;
+        }
+        for (var input : inputs) {
+            for (var entry : input) {
+                if (entry.getKey() instanceof AEssentiaKey) {
+                    tce$sendRequest = AssemblerCraftRequests.accepted(level);
+                    if (tce$sendRequest != null) {
+                        host.saveChanges();
+                    }
+                    return;
+                }
+            }
+        }
+    }
+
+    @Inject(method = "sendStacksOut", at = @At("HEAD"), cancellable = true)
+    private void tce$refundCanceledSend(CallbackInfoReturnable<Boolean> cir) {
+        if (tce$sendRequest == null || !(host.getBlockEntity().getLevel() instanceof ServerLevel level)
+                || !AssemblerCraftRequests.isCanceled(level, tce$sendRequest)) {
+            return;
+        }
+        var grid = mainNode.getGrid();
+        if (!mainNode.isActive() || grid == null) {
+            cir.setReturnValue(false);
+            return;
+        }
+        var storage = grid.getStorageService().getInventory();
+        var source = new EssentiaRefundSource(actionSource);
+        boolean moved = false;
+        var stacks = sendList.listIterator();
+        while (stacks.hasNext()) {
+            var stack = stacks.next();
+            long accepted = storage.insert(stack.what(), stack.amount(), Actionable.MODULATE, source);
+            if (accepted == stack.amount()) {
+                stacks.remove();
+            } else if (accepted > 0) {
+                stacks.set(new GenericStack(stack.what(), stack.amount() - accepted));
+            }
+            moved |= accepted > 0;
+        }
+        if (sendList.isEmpty()) {
+            sendDirection = null;
+            tce$releaseSendRequest();
+        }
+        if (moved) {
+            host.saveChanges();
+        }
+        cir.setReturnValue(moved);
+    }
+
+    @Inject(method = "sendStacksOut", at = @At("RETURN"))
+    private void tce$releaseDeliveredSend(CallbackInfoReturnable<Boolean> cir) {
+        if (tce$sendRequest != null && sendList.isEmpty()) {
+            tce$releaseSendRequest();
+            host.saveChanges();
+        }
+    }
+
+    @Unique
+    private void tce$releaseSendRequest() {
+        if (tce$sendRequest != null && host.getBlockEntity().getLevel() instanceof ServerLevel level) {
+            AssemblerCraftRequests.released(level, tce$sendRequest);
+            tce$sendRequest = null;
         }
     }
 

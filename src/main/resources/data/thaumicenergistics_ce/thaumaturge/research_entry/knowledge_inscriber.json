@@ -17,11 +17,6 @@
       "text": "tc.research_text.KNOWLEDGEINSCRIBER.stage.1",
       "required_knowledge": [
         {
-          "type": "theory",
-          "category": "thaumicenergistics_ce:thaumicenergistics_ce",
-          "amount": 1
-        },
-        {
           "type": "observation",
           "category": "thaumicenergistics_ce:thaumicenergistics_ce",
           "amount": 1
@@ -32,7 +27,7 @@
           "items": [
             "thaumicenergistics_ce:knowledge_core"
           ],
-          "amount": 2
+          "amount": 1
         }
       ]
     },

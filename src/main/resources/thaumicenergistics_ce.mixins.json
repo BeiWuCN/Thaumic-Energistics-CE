@@ -3,6 +3,13 @@
   "package": "com.beiwu.thaumicenergistics_ce.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "TECEWrenchHookMixin",
+    "ArcaneCrystalTransferMixin",
+    "ResearchInventoryCheckMixin",
+    "InfusionMatrixJobAccessor",
+    "AlchemyProviderTooltipRegistrationMixin",
+    "AssemblerCraftingCpuMixin",
+    "ExecutingCraftingJobAccessor",
     "StorageMonitorEssentiaMixin",
     "InterfaceLogicDropMixin",
     "IOBusUpgradeSlotsMixin",
@@ -14,6 +21,7 @@
     "TerminalVisibilityMixin",
     "PatternProviderEssentiaMixin",
     "PatternProviderMenuEssentiaMixin",
+    "PatternProviderSlotValidationMixin",
     "GenericStackInvEssentiaMixin",
     "PatternProviderReturnEssentiaMixin",
     "PatternProviderCardSlotMixin",
@@ -26,6 +34,8 @@
     "RechargePedestalToolsMixin"
   ],
   "client": [
+    "ResearchGuideLinkMixin",
+    "ArcaneJeiCrystalDisplayMixin",
     "ResearchMachineRecipeMixin",
     "TerminalScreenVisibilityMixin",
     "TerminalInventoryScanMixin",

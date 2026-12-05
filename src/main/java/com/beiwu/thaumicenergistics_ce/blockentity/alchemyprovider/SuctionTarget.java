@@ -24,14 +24,20 @@ final class SuctionTarget {
             return null;
         }
         Direction face = side.getOpposite();
-        return transport.isConnectable(face) ? new SuctionTarget(transport, face) : null;
+        return transport.isConnectable(face) && transport.canInputFrom(face) ? new SuctionTarget(transport, face) : null;
     }
 
     @Nullable Holder<IAspect> wants() {
         return transport.getSuctionAmount(face) <= 0 ? null : transport.getSuctionType(face);
     }
 
+    int roomFor(Holder<IAspect> aspect, int limit) {
+        int space = transport.spaceFor(aspect, face);
+        // Legacy sinks without a space query can reject a batch after accepting their last unit.
+        return space == Integer.MAX_VALUE ? Math.min(1, limit) : Math.clamp(space, 0, limit);
+    }
+
     int accept(Holder<IAspect> aspect, int amount) {
-        return transport.addEssentia(aspect, amount, face);
+        return Math.clamp(transport.addEssentia(aspect, amount, face), 0, amount);
     }
 }

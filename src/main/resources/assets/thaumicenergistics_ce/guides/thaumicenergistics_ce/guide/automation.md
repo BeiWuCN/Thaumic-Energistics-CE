@@ -5,7 +5,6 @@ navigation:
   parent: thaumicenergistics_ce:index.md
   icon: thaumicenergistics_ce:alchemy_provider
 item_ids:
-- thaumicenergistics_ce:alchemy_provider
 - thaumicenergistics_ce:arcane_assembler
 - thaumicenergistics_ce:knowledge_core
 - thaumicenergistics_ce:knowledge_inscriber
@@ -21,7 +20,7 @@ Start with the part of the process you want the network to take over.
 
 ## Alchemy
 
-An <ItemLink id="thaumicenergistics_ce:alchemy_provider" /> supplies the essentia requested by adjacent compatible alchemical equipment. Unlike an export bus, it follows the equipment's requests as recipes change. If a request stalls, check the matching aspect in the network first.
+[Thaumatorium Automation](alchemy-automation.md) shows the tower, ME supply, and catalyst and output routing.
 
 ## Arcane Assembly
 

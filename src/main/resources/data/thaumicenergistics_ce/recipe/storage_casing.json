@@ -1,10 +1,9 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "category": "misc",
+  "type": "thaumaturge:arcane_workbench_shaped",
   "key": {
     "W": "#thaumicenergistics_ce:essentia_cell_glass",
     "R": "minecraft:redstone",
-    "T": "thaumaturge:ingot_thaumium"
+    "T": "thaumaturge:plate_thaumium"
   },
   "pattern": [
     "WRW",
@@ -14,5 +13,10 @@
   "result": {
     "id": "thaumicenergistics_ce:storage_casing",
     "count": 1
+  },
+  "vis": 1,
+  "crystals": [],
+  "research": {
+    "entry": "thaumicenergistics_ce:essentia_storage_1k"
   }
 }

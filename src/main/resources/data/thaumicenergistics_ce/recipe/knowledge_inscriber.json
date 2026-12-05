@@ -17,7 +17,7 @@
     "G": "minecraft:gold_ingot",
     "P": "ae2:calculation_processor",
     "I": "minecraft:piston",
-    "C": "thaumicenergistics_ce:knowledge_core",
+    "C": "ae2:formation_core",
     "B": "ae2:quartz_glass",
     "Q": "thaumicenergistics_ce:mystic_circuit_board"
   },

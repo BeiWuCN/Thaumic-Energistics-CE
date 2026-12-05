@@ -159,6 +159,11 @@ final class AssemblerCraftJob {
             noteRefusal(cannotPay(craftCost(details.pattern())));
             return false;
         }
+        rememberInputs(inputHolder);
+        return beginCraft(details.pattern());
+    }
+
+    private void rememberInputs(KeyCounter[] inputHolder) {
         owner.craft.heldInputs().clear();
         for (KeyCounter counter : inputHolder) {
             for (var entry : counter) {
@@ -168,10 +173,9 @@ final class AssemblerCraftJob {
                 }
             }
         }
-        return beginCraft(details.pattern());
     }
 
-    boolean acceptFromMachine(IPatternDetails patternDetails) {
+    boolean acceptFromMachine(IPatternDetails patternDetails, KeyCounter[] inputs) {
         Component refusal = refusalFor();
         if (refusal != null) {
             noteRefusal(refusal);
@@ -182,6 +186,7 @@ final class AssemblerCraftJob {
                 noteRefusal(cannotPay(craftCost(details.pattern())));
                 return false;
             }
+            rememberInputs(inputs);
             return beginCraft(details.pattern());
         }
         ThEArcanePattern resolved = resolveExternal(patternDetails);
@@ -194,6 +199,7 @@ final class AssemblerCraftJob {
             noteRefusal(cannotPay(craftCost(resolved)));
             return false;
         }
+        rememberInputs(inputs);
         return beginCraft(resolved);
     }
 }
