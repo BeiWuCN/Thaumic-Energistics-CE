@@ -37,10 +37,15 @@ public class ScreenKnowledgeInscriber extends AbstractContainerScreen<MenuKnowle
     private static final int CLEAR_X = 71;
     private static final int CLEAR_Y = 89;
 
+    private static final int SUBSTITUTION_X = 81;
+    private static final int SUBSTITUTION_Y = 89;
+
 
     private InscriberButton saveButton;
 
     private InscriberClearButton clearButton;
+
+    private InscriberSubstitutionButton substitutionButton;
 
     private InscriberCostPayload recipeCost;
 
@@ -79,6 +84,16 @@ public class ScreenKnowledgeInscriber extends AbstractContainerScreen<MenuKnowle
                 button -> {
                     if (minecraft != null && minecraft.gameMode != null) {
                         minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 2);
+                    }
+                }));
+
+        substitutionButton = addRenderableWidget(new InscriberSubstitutionButton(
+                leftPos + SUBSTITUTION_X,
+                topPos + SUBSTITUTION_Y,
+                substitutionTooltip(menu.substitution()),
+                button -> {
+                    if (minecraft != null && minecraft.gameMode != null) {
+                        minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 3);
                     }
                 }));
         updateSaveButton();
@@ -159,6 +174,20 @@ public class ScreenKnowledgeInscriber extends AbstractContainerScreen<MenuKnowle
         if (clearButton != null) {
             clearButton.active = !menu.isGridEmpty();
         }
+        if (substitutionButton != null) {
+            substitutionButton.update(menu.substitution(), substitutionTooltip(menu.substitution()));
+        }
+    }
+
+    /** 提示语直接用 AE2 的那几条，免得同一个开关有两种说法。 */
+    private static Component substitutionTooltip(boolean enabled) {
+        return Component.translatable(enabled
+                        ? "gui.tooltips.ae2.SubstitutionsOn"
+                        : "gui.tooltips.ae2.SubstitutionsOff")
+                .append("\n")
+                .append(Component.translatable(enabled
+                        ? "gui.tooltips.ae2.SubstitutionsDescEnabled"
+                        : "gui.tooltips.ae2.SubstitutionsDescDisabled"));
     }
 
     private Component buttonLabel() {

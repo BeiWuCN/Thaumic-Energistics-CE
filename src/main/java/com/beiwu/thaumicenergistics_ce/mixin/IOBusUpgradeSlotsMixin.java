@@ -18,11 +18,14 @@ public abstract class IOBusUpgradeSlotsMixin {
     @Unique
     private boolean tce$hadAccessCard;
 
-    @Inject(method = "getUpgradeSlots", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "getUpgradeSlots", at = @At("RETURN"), cancellable = true)
     private void tce$accessCardSlot(CallbackInfoReturnable<Integer> callback) {
         Object self = this;
-        if (self instanceof ImportBusPart || self instanceof ExportBusPart) {
-            callback.setReturnValue(EssentiaBusAccess.SLOT_COUNT);
+        // AAE 的库存输出总线和进阶输入输出总线也继承这两类总线，它们不收这张卡，
+        // 所以按部件物品再收窄一次，别给它们长出装不进东西的槽位。
+        if ((self instanceof ImportBusPart || self instanceof ExportBusPart)
+                && EssentiaBusAccess.isBus(((appeng.api.parts.IPart) self).getPartItem())) {
+            callback.setReturnValue(Math.max(callback.getReturnValue(), EssentiaBusAccess.SLOT_COUNT));
         }
     }
 

@@ -233,6 +233,7 @@ public final class ThaumicEnergisticsCE {
         Upgrades.add(TECEItems.ESSENTIA_ACCESS_CARD.get(), AEParts.IMPORT_BUS, 1);
         Upgrades.add(TECEItems.ESSENTIA_ACCESS_CARD.get(), AEParts.EXPORT_BUS, 1);
         Upgrades.add(TECEItems.ESSENTIA_ACCESS_CARD.get(), AEParts.STORAGE_BUS, 1);
+        com.beiwu.thaumicenergistics_ce.integration.ae2.bus.EssentiaBusAccess.registerAddonUpgrades();
         Upgrades.add(TECEItems.ESSENTIA_ACCESS_CARD.get(), AEParts.INTERFACE, 1);
         Upgrades.add(TECEItems.ESSENTIA_ACCESS_CARD.get(), appeng.core.definitions.AEBlocks.INTERFACE, 1);
         Upgrades.add(TECEItems.ESSENTIA_ACCESS_CARD.get(), appeng.core.definitions.AEBlocks.PATTERN_PROVIDER, 1);

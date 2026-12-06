@@ -82,6 +82,7 @@ final class InscriberResolution {
         if (player != null && !passesResearch(player, resolved)) {
             return lastResult = STATUS_RESEARCH_LOCKED;
         }
+        resolved = resolved.withSubstitution(inscriber.substitution());
         if (!core.store(resolved)) {
             return lastResult = STATUS_CORE_FULL;
         }

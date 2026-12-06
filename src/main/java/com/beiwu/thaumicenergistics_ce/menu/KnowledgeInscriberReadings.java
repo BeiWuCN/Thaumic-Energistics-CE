@@ -8,7 +8,7 @@ import com.beiwu.thaumicenergistics_ce.blockentity.inscriber.BlockEntityKnowledg
 
 final class KnowledgeInscriberReadings implements ContainerData {
 
-    private static final int COUNT = 2;
+    private static final int COUNT = 3;
 
     private final @Nullable BlockEntityKnowledgeInscriber inscriber;
 
@@ -33,6 +33,7 @@ final class KnowledgeInscriberReadings implements ContainerData {
         return switch (index) {
             case MenuKnowledgeInscriber.DATA_HAS_CORE -> coreInSlot.getAsInt();
             case MenuKnowledgeInscriber.DATA_STATE -> status();
+            case MenuKnowledgeInscriber.DATA_SUBSTITUTION -> inscriber.substitution() ? 1 : 0;
             default -> 0;
         };
     }

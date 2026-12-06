@@ -1,14 +1,15 @@
 {
-  "type": "thaumaturge:arcane_workbench_shapeless",
+  "type": "thaumaturge:crucible",
+  "catalyst": "thaumicenergistics_ce:mystic_crystal_dust",
+  "aspects": [
+    {
+      "aspect": "thaumaturge:vitreus",
+      "amount": 5
+    }
+  ],
   "research": {
     "entry": "thaumicenergistics_ce:mystic_crystal_circuit"
   },
-  "crystals": [],
-  "ingredients": [
-    "thaumicenergistics_ce:mystic_crystal_dust",
-    "thaumicenergistics_ce:mystic_crystal_dust"
-  ],
-  "vis": 5,
   "result": {
     "id": "thaumicenergistics_ce:mystic_crystal",
     "count": 1

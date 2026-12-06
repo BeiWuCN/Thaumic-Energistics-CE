@@ -20,6 +20,8 @@
 - 取消 AE2 合成 CPU 任务时，奥术装配室停止对应合成，并退回仍在机器内的原料。ME 收不下的物品会掉在装配室旁。
 - 取消含源质的 AE2 合成任务时，原生 ME 样板供应器会退回该批次尚未发出的原料，包括源质。网络离线或收不下时，余量留在发送缓存。
 - 在装有源质访问卡的奥术合成终端或源质终端右键倒入罐中源质后，空罐留在原处，标签返还到背包。背包满时，标签掉在玩家脚边。
+- 装有源质访问卡的 AAE 库存输出总线、AAE 进阶输入输出总线和 EAE 扩展输入输出总线也能存取源质。
+- AE2 样板供应器把源质访问卡槽并入原生升级栏，卡片可以和加速卡、容量卡一起放。
 - 修复蕴魔观测器在注魔过程中丢失源质图标的问题。需要的源质全部抽取后，图标和数量会保留到仪式结束。
 - 炼金无线接收器的选框和碰撞体积随六个安装朝向匹配模型。ME 炼金供应器使用 AE2 原生的 Jade 能量存储提示。
 
@@ -32,6 +34,8 @@
 - 减少重复的理论笔记。本模组研究的背包材料要求只检查是否持有，完成研究时保留材料。
 - 为部分进度配方补上研究门槛。部分已有的外壳和工具配方移到奥术工作台，消耗 1 点魔力。源质存储元件的两种组装方式保留普通工作台配方，研究门槛位于存储组件制作环节。
 - 知识记录仪的合成材料从知识核心改为成型核心。奥术装配室的注魔配方以元始杖芯替代原来的权杖。
+- 知识记录仪新增替换开关，关闭后样板只认编码时格子里摆的具体物品，默认允许矿物词典中的等价物。
+- 神秘水晶粉改在压印器制作，1 颗神秘水晶压出 1 个粉，与 AE2 的水晶压粉配方一致，不再消耗魔力。粉回凝为水晶的配方移到坩埚，1 个粉加 5 点水晶源质换 1 颗。
 - 修复接受任意要素的配方在 JEI 中显示「未知魔力水晶碎片」的问题。转入奥术合成终端时会保留所选水晶的要素。
 - 修复 JEI 转移时误判奥术合成终端格内已有的材料为缺料，以及普通配方合成后 ME 补料未回到合成格的问题。（#14）
 - 普通或奥术配方缺料时，若 ME 中有相应样板，按住 Ctrl 点击 JEI 的蓝色转移按钮可以请求自动合成缺少的材料。（#15）
@@ -60,6 +64,8 @@
 - Canceling an AE2 crafting CPU job stops the associated Arcane Assembly Chamber craft and returns the inputs still in the chamber. Items that do not fit in ME drop next to the chamber.
 - Canceling an AE2 crafting job that uses essentia makes the native ME Pattern Provider return unsent ingredients from that batch, including essentia. Ingredients stay buffered while the network is offline or full.
 - Right-clicking to deposit essentia from a jar in an Arcane Crafting Terminal or Essentia Terminal with an Essentia Access Card keeps the empty jar in place and returns its label. The label drops at the player's feet if the inventory is full.
+- Advanced AE's Stock Export Bus and Advanced IO Bus and Extended AE's Extended Import and Export Buses accept the Essentia Access Card.
+- AE2 pattern providers merge the essentia card slot into their native upgrade bar, so the card can sit next to Acceleration and Capacity Cards.
 - Fixed missing essentia icons in the Occult Monitor. Icons and quantities stay visible after the last essentia is drawn and remain until the infusion ends.
 - Matched the Wireless Alchemy Receiver's outline and collision to its model on all six faces. The ME Alchemy Provider now uses AE2's native energy storage readout in Jade.
 
@@ -72,6 +78,8 @@
 - Reduced repetitive theory notes. This mod's research checks whether the player holds the required items and leaves them in the inventory when the research completes.
 - Added missing research gates to progression recipes. Some existing housing and tool recipes now use the Arcane Workbench and cost 1 Vis. Both essentia cell assembly recipes use regular crafting, with research required to craft their storage components.
 - Replaced the Knowledge Inscriber's Knowledge Core ingredient with a Formation Core and the Arcane Assembly Chamber's scepter with a Staff Core of the Primal.
+- Added a substitution toggle to the Knowledge Inscriber. Turned off, a pattern accepts only the exact item shown in the grid; by default it also accepts equivalents from item tags.
+- Mystic Crystal Dust is now inscribed in the Inscriber: one Mystic Crystal yields one dust, matching AE2's crystal dust recipes, with no Vis. Melting it back into a crystal moved from the Arcane Workbench to the Crucible: one dust and 5 Vitreus.
 - Fixed JEI displaying an unknown crystal shard for recipes that accept any aspect. Transferring a recipe to the Arcane Crafting Terminal preserves the selected crystal's aspect.
 - Fixed JEI reporting ingredients already in the Arcane Crafting Terminal's grid as missing. ME restocking after a regular craft now replenishes the crafting grid. (#14)
 - Ctrl-click JEI's blue transfer button to request autocrafting for missing ingredients that have ME patterns. This works for regular and arcane recipes. (#15)

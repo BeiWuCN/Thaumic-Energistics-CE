@@ -39,6 +39,10 @@ final class InscriberMenuReadout {
         return data.get(MenuKnowledgeInscriber.DATA_STATE);
     }
 
+    boolean substitution() {
+        return data.get(MenuKnowledgeInscriber.DATA_SUBSTITUTION) != 0;
+    }
+
     boolean isDelete() {
         return data.get(MenuKnowledgeInscriber.DATA_HAS_CORE) != 0
                 && data.get(MenuKnowledgeInscriber.DATA_STATE) == BlockEntityKnowledgeInscriber.STATUS_ALREADY_STORED;

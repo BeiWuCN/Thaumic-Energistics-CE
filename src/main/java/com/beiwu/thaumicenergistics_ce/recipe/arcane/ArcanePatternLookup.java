@@ -103,7 +103,8 @@ final class ArcanePatternLookup {
                 recipe.visCost(),
                 gate == null ? null : gate.entry(),
                 gate == null ? null : gate.stage().orElse(null),
-                gridTags(layout));
+                gridTags(layout),
+                true);
     }
 
     static @Nullable ThEArcanePattern resolveGrid(@Nullable Level level, List<ItemStack> cells) {

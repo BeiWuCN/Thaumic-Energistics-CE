@@ -1,15 +1,11 @@
 {
-  "type": "thaumaturge:arcane_workbench_shapeless",
-  "research": {
-    "entry": "thaumicenergistics_ce:mystic_crystal_circuit"
+  "type": "ae2:inscriber",
+  "ingredients": {
+    "middle": "#c:gems/mystic_crystal"
   },
-  "crystals": [],
-  "ingredients": [
-    "thaumicenergistics_ce:mystic_crystal"
-  ],
-  "vis": 5,
+  "mode": "inscribe",
   "result": {
     "id": "thaumicenergistics_ce:mystic_crystal_dust",
-    "count": 2
+    "count": 1
   }
 }

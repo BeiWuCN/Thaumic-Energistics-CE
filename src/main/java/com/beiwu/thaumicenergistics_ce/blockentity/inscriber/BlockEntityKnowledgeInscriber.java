@@ -37,6 +37,8 @@ public class BlockEntityKnowledgeInscriber extends ThEBaseBlockEntity {
     private final InscriberInventory inventory = new InscriberInventory(this);
     private final InscriberResolution resolution = new InscriberResolution(this, inventory);
 
+    private boolean substitution = true;
+
     public BlockEntityKnowledgeInscriber(BlockPos pos, BlockState state) {
         super(TECEBlockEntities.KNOWLEDGE_INSCRIBER.get(), pos, state);
     }
@@ -84,6 +86,18 @@ public class BlockEntityKnowledgeInscriber extends ThEBaseBlockEntity {
         return resolution.canStore();
     }
 
+    public boolean substitution() {
+        return substitution;
+    }
+
+    public void setSubstitution(boolean value) {
+        if (substitution == value) {
+            return;
+        }
+        substitution = value;
+        setChanged();
+    }
+
     public @Nullable ThEArcanePattern currentPattern() {
         return resolution.pattern();
     }
@@ -125,6 +139,7 @@ public class BlockEntityKnowledgeInscriber extends ThEBaseBlockEntity {
         super.saveAdditional(output);
         inventory.saveItems(output);
         resolution.writeTo(output);
+        output.putBoolean("Substitution", substitution);
     }
 
     @Override
@@ -132,6 +147,7 @@ public class BlockEntityKnowledgeInscriber extends ThEBaseBlockEntity {
         super.loadAdditional(input);
         inventory.loadItems(input);
         resolution.readFrom(input);
+        substitution = input.getBooleanOr("Substitution", true);
     }
 
 

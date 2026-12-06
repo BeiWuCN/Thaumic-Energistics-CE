@@ -73,6 +73,7 @@ final class ArcanePatternTags {
         tag.put("Crystals", aspectTag);
 
         tag.putInt("BaseVis", pattern.baseVis());
+        tag.putBoolean("Substitution", pattern.substitution());
         if (pattern.research() != null) {
             tag.putString("Research", pattern.research().toString());
         }
@@ -147,6 +148,8 @@ final class ArcanePatternTags {
                 tag.getIntOr("BaseVis", 0),
                 research,
                 stage,
-                cellTags);
+                cellTags,
+                // 旧核心没有这个字段，那几个样板一直是展开标签的。
+                tag.getBooleanOr("Substitution", true));
     }
 }

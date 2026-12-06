@@ -7,8 +7,8 @@ import appeng.api.crafting.IPatternDetails;
 import net.pedroksl.advanced_ae.common.logic.AdvPatternProviderLogic;
 import net.pedroksl.advanced_ae.common.logic.AdvPatternProviderLogicHost;
 import appeng.helpers.patternprovider.PatternProviderTarget;
-import appeng.util.inv.AppEngInternalInventory;
-import appeng.util.inv.filter.IAEItemFilter;
+import appeng.api.upgrades.IUpgradeInventory;
+import appeng.api.upgrades.UpgradeInventories;
 import java.util.List;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
@@ -32,7 +32,7 @@ import com.beiwu.thaumicenergistics_ce.registry.TECEItems;
 public abstract class AdvancedProviderEssentiaMixin implements EssentiaPatternProvider {
     @Shadow @Final private AdvPatternProviderLogicHost host;
     @Shadow @Final private IActionSource actionSource;
-    @Unique private AppEngInternalInventory tce$card;
+    @Unique private IUpgradeInventory tce$card;
     @Unique private com.beiwu.thaumicenergistics_ce.integration.ae2.patternprovider.EssentiaProviderReturn tce$return;
 
     @Inject(method = "<init>(Lappeng/api/networking/IManagedGridNode;Lnet/pedroksl/advanced_ae/common/logic/AdvPatternProviderLogicHost;I)V",
@@ -62,13 +62,8 @@ public abstract class AdvancedProviderEssentiaMixin implements EssentiaPatternPr
     @Override
     public InternalInventory essentiaCardInventory() {
         if (tce$card == null) {
-            tce$card = new AppEngInternalInventory((AdvPatternProviderLogic) (Object) this, 1, 1);
-            tce$card.setFilter(new IAEItemFilter() {
-                @Override
-                public boolean allowInsert(InternalInventory inventory, int slot, ItemStack stack) {
-                    return essentiaSupportEnabled() && stack.is(TECEItems.ESSENTIA_ACCESS_CARD.get());
-                }
-            });
+            tce$card = UpgradeInventories.forMachine(appeng.core.definitions.AEParts.PATTERN_PROVIDER,
+                    1, ((AdvPatternProviderLogic) (Object) this)::saveChanges);
         }
         return tce$card;
     }
@@ -103,12 +98,12 @@ public abstract class AdvancedProviderEssentiaMixin implements EssentiaPatternPr
 
     @Inject(method = "writeToNBT", at = @At("TAIL"))
     private void tce$save(ValueOutput output, CallbackInfo ci) {
-        ((AppEngInternalInventory) essentiaCardInventory()).writeToNBT(output, "tceEssentiaCard");
+        ((IUpgradeInventory) essentiaCardInventory()).writeToNBT(output, "tceEssentiaCard");
     }
 
     @Inject(method = "readFromNBT", at = @At("TAIL"))
     private void tce$load(ValueInput input, CallbackInfo ci) {
-        ((AppEngInternalInventory) essentiaCardInventory()).readFromNBT(input, "tceEssentiaCard");
+        ((IUpgradeInventory) essentiaCardInventory()).readFromNBT(input, "tceEssentiaCard");
     }
 
     @Inject(method = "addDrops", at = @At("TAIL"))
