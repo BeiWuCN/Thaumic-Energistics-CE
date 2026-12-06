@@ -1,3 +1,17 @@
+# Thaumic Energistics CE 2.7.6.5 / Minecraft 26.1.2 / NeoForge
+
+## 中文
+
+### 修复
+
+- 挖掉概率之箱上半格时不再多掉一个箱子。上半格连带拆掉箱子的掉落只发一次，重复进来的移除回调发现实体已经不在了就直接跳过。（#17）
+
+## English
+
+### Fixes
+
+- Breaking the upper half of a Gacha Box no longer drops a second Box. The upper half spawns it exactly once, and a repeated removal callback finds the block entity already gone and does nothing. (#17)
+
 # Thaumic Energistics CE 2.7.6.4 / Minecraft 26.1.2 / NeoForge
 
 ## 中文
