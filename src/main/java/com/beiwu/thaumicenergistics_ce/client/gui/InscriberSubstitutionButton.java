@@ -30,9 +30,7 @@ public class InscriberSubstitutionButton extends Button {
 
     @Override
     protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        if (isHovered()) {
-            graphics.fill(getX(), getY(), getX() + SIZE, getY() + SIZE, 0x55FFFFFF);
-        }
+        // AE2 自己的这个按钮也没有悬停高亮，配上提示框就够了；画在这里会被 8x8 的图标整个盖住。
         Icon icon = on ? Icon.S_SUBSTITUTION_ENABLED : Icon.S_SUBSTITUTION_DISABLED;
         icon.getBlitter().dest(getX(), getY(), SIZE, SIZE).blit(graphics);
     }
