@@ -154,25 +154,9 @@ public class BlockEntityAlchemyProviderConnection extends ThEBaseBlockEntity imp
         if (provider == null) {
             return;
         }
-        boolean pushed = pushBufferToProvider(provider);
-        boolean drawn = drawFromNeighbours();
-        boolean fed = feedSuctionMachines(provider);
-        if (pushed || drawn || fed) {
-            emitFlow(provider);
-        }
-    }
-
-    /** 有料在动时补一段「供应器 → 连接器」的源质流，纯视觉。 */
-    private void emitFlow(BlockEntityAlchemyProvider provider) {
-        Holder<IAspect> aspect = null;
-        if (!buffer.isEmpty()) {
-            aspect = buffer.keySet().iterator().next();
-        } else if (!pendingDelivery.isEmpty()) {
-            aspect = pendingDelivery.keySet().iterator().next();
-        }
-        if (aspect != null) {
-            EssentiaDeliveryFx.spawnSupplyToInput(provider, this, aspect);
-        }
+        pushBufferToProvider(provider);
+        drawFromNeighbours();
+        feedSuctionMachines(provider);
     }
 
     /**
@@ -210,6 +194,9 @@ public class BlockEntityAlchemyProviderConnection extends ThEBaseBlockEntity imp
                 continue;
             }
             int accepted = machine.accept(wanted, Math.min(available, room));
+            if (accepted > 0) {
+                EssentiaDeliveryFx.spawnSupplyToInput(provider, this, wanted);
+            }
             int remaining = available - accepted;
             if (remaining > 0) {
                 pendingDelivery.put(wanted, remaining);
@@ -254,6 +241,7 @@ public class BlockEntityAlchemyProviderConnection extends ThEBaseBlockEntity imp
             }
             int accepted = provider.insertFromLink(aspect, held, false);
             if (accepted > 0) {
+                EssentiaDeliveryFx.spawnSupplyToInput(this, provider, aspect);
                 moved = true;
             }
             int left = held - accepted;

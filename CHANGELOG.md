@@ -10,6 +10,8 @@
 
 ### 自动化与源质
 
+- 退料电费超过供应器缓存容量时保存余量并重试，避免退款被截断。无线源质流按成功交付的要素和实际方向播放。
+
 - 概率之箱上半部沿用主体的挖掘速度和工具判定，修复上下半部拆除速度不同的问题。
 
 - 隐藏遗留的概率之箱聚合器物品，概率之箱放置时会自动生成上半部。
@@ -41,6 +43,8 @@
 - 炼金无线接收器的选框和碰撞体积随六个安装朝向匹配模型。ME 炼金供应器使用 AE2 原生的 Jade 能量存储提示。
 
 ### 研究、配方与 JEI
+
+- 挖掘小型、中型和大型神秘水晶簇会掉落 1 个神秘水晶粉，精准采集可取得水晶簇本身。
 
 - 普通和高级源质存储外壳改用神秘金属板、虚空金属板。存储元件的直接组装配方同步使用板。
 
@@ -76,6 +80,8 @@
 
 ### Automation and essentia
 
+- Persist and retry energy refunds that exceed the provider buffer. Wireless essentia streams follow successful deliveries and their actual direction.
+
 - Matched the Box of Probability’s upper section mining speed and tool checks to its base.
 
 - Hid the legacy Box of Probability Aggregator item. Placing the Box of Probability creates its upper section automatically.
@@ -107,6 +113,8 @@
 - Matched the Wireless Alchemy Receiver's outline and collision to its model on all six faces. The ME Alchemy Provider now uses AE2's native energy storage readout in Jade.
 
 ### Research, recipes, and JEI
+
+- Small, medium, and large Mystic Crystal Buds drop one Mystic Crystal Dust when mined. Silk Touch drops the bud itself.
 
 - Storage Casings and Advanced Storage Casings now use Thaumium Plates and Void Metal Plates. Direct cell assembly recipes use the matching plates as well.
 

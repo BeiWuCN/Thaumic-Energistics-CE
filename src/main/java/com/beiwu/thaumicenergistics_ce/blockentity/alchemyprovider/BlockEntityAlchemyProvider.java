@@ -73,6 +73,7 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
 
     /** 自持的 AE，补网格不付的那部分；网格没电就什么都搬不动。 */
     private double cacheAE;
+    private double pendingEnergyRefund;
 
     private final ReceiverLinks links = new ReceiverLinks(this);
 
@@ -127,6 +128,7 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
         if (level == null || level.isClientSide()) {
             return TickRateModulation.IDLE;
         }
+        retryEnergyRefund();
         fillCache();
         if (!getMainNode().isActive() || !buffer.hasWork()) {
             // 接收方可能已被拆掉，为不存在的接收方付费玩家看不出来。
@@ -332,7 +334,22 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
         if (units <= 0) {
             return;
         }
-        cacheAE = Math.min(AE_CACHE, cacheAE + units * AE_PER_ESSENTIA);
+        pendingEnergyRefund += units * AE_PER_ESSENTIA;
+        retryEnergyRefund();
+        setChanged();
+    }
+
+    private void retryEnergyRefund() {
+        if (pendingEnergyRefund <= 0) {
+            return;
+        }
+        double retained = Math.min(AE_CACHE - cacheAE, pendingEnergyRefund);
+        cacheAE += retained;
+        pendingEnergyRefund -= retained;
+        IEnergyService energy = networkEnergy();
+        if (energy != null && pendingEnergyRefund > 0) {
+            pendingEnergyRefund -= energy.injectPower(pendingEnergyRefund, Actionable.MODULATE);
+        }
         setChanged();
     }
 
@@ -402,6 +419,7 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
         }
         tag.put("LinkedReceivers", receivers);
         tag.putDouble("CacheAE", cacheAE);
+        tag.putDouble("PendingEnergyRefund", pendingEnergyRefund);
         if (buffer.hasPendingDelivery()) {
             AspectList.CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), buffer.pendingContents())
                     .result().ifPresent(saved -> tag.put("PendingDelivery", saved));
@@ -425,6 +443,7 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
         links.replace(positions);
         links.updateIdlePower();
         cacheAE = tag.getDouble("CacheAE");
+        pendingEnergyRefund = Math.max(0, tag.getDouble("PendingEnergyRefund"));
         buffer.restorePending(tag.contains("PendingDelivery")
                 ? AspectList.CODEC.parse(registries.createSerializationContext(NbtOps.INSTANCE), tag.get("PendingDelivery"))
                         .result().orElse(AspectList.EMPTY)
