@@ -1,5 +1,6 @@
 package com.beiwu.thaumicenergistics_ce.block;
 
+import com.beiwu.thaumicenergistics_ce.blockentity.gachabox.BlockEntityGachaBox;
 import com.beiwu.thaumicenergistics_ce.registry.TECEBlocks;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
@@ -58,19 +59,27 @@ public final class BlockGachaBoxSpace extends Block {
                 ? box.useWithoutItem(base, level, pos.below(), player, hit) : InteractionResult.PASS;
     }
 
+    /**
+     * 挖上半格等于挖掉整个箱子，本体从这条路径发一次，不走 {@code destroyBlock} 的战利品：
+     * 那条路先掉一份，再经下方箱子的 onRemove 落回本格时状态已经变空气，掉落会变成两份的其中一份来源。
+     * 拿走实体后 {@code getBlockEntity} 为空，重复调用不会再发第二次。
+     */
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-        if (!level.isClientSide() && level.getBlockState(pos.below()).is(TECEBlocks.GACHA_BOX.get())) {
-            level.destroyBlock(pos.below(), !player.isCreative(), player);
+        if (!level.isClientSide()) {
+            breakBoxBelow(level, pos.below(), !player.isCreative());
         }
         return super.playerWillDestroy(level, pos, state, player);
     }
 
-    @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState replacement, boolean piston) {
-        super.onRemove(state, level, pos, replacement, piston);
-        if (!level.isClientSide && !replacement.is(this) && level.getBlockState(pos.below()).is(TECEBlocks.GACHA_BOX.get())) {
-            level.destroyBlock(pos.below(), true);
+    private static void breakBoxBelow(Level level, BlockPos boxPos, boolean dropItem) {
+        if (!(level.getBlockEntity(boxPos) instanceof BlockEntityGachaBox box)) {
+            return;
         }
+        box.dropContents(level.getBlockState(boxPos).getValue(BlockGachaBox.JAR));
+        if (dropItem) {
+            Block.popResource(level, boxPos, new ItemStack(TECEBlocks.GACHA_BOX.get()));
+        }
+        level.removeBlock(boxPos, false);
     }
 }
