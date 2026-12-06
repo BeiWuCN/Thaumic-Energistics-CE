@@ -14,21 +14,24 @@ public class InscriberSubstitutionButton extends Button {
 
     private Icon icon = Icon.S_SUBSTITUTION_ENABLED;
 
+    private Component tooltipText = Component.empty();
+
     public InscriberSubstitutionButton(int x, int y, Component tooltip, OnPress onPress) {
         super(x, y, SIZE, SIZE, Component.empty(), onPress, DEFAULT_NARRATION);
-        setTooltip(Tooltip.create(tooltip));
+        update(true, tooltip);
     }
 
     public void update(boolean substitution, Component tooltip) {
         icon = substitution ? Icon.S_SUBSTITUTION_ENABLED : Icon.S_SUBSTITUTION_DISABLED;
-        setTooltip(Tooltip.create(tooltip));
+        if (!tooltip.equals(tooltipText)) {
+            tooltipText = tooltip;
+            setTooltip(Tooltip.create(tooltip));
+        }
     }
 
     @Override
     protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        if (isHovered()) {
-            graphics.fill(getX() + 1, getY() + 1, getX() + SIZE - 1, getY() + SIZE - 1, 0x55FFFFFF);
-        }
+        // AE2 自己的这个按钮也没有悬停高亮，配上提示框就够了；画在这里会被 8x8 的图标整个盖住。
         Blitter.icon(icon).dest(getX(), getY(), SIZE, SIZE).blit(graphics);
     }
 }
