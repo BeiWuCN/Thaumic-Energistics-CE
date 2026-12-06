@@ -22,7 +22,26 @@ public final class EssentiaBusAccess {
     public static boolean isBus(ItemLike item) {
         var actual = item.asItem();
         return actual == AEParts.IMPORT_BUS.asItem() || actual == AEParts.EXPORT_BUS.asItem()
-                || actual == AEParts.STORAGE_BUS.asItem();
+                || actual == AEParts.STORAGE_BUS.asItem() || isAddonBus(actual);
+    }
+
+    private static final java.util.Set<String> ADDON_BUSES = java.util.Set.of(
+            "advanced_ae:import_export_bus_part",
+            "extendedae:ex_import_bus_part",
+            "extendedae:ex_export_bus_part");
+
+    private static boolean isAddonBus(net.minecraft.world.item.Item item) {
+        return ADDON_BUSES.contains(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).toString());
+    }
+
+    public static void registerAddonUpgrades() {
+        for (String name : ADDON_BUSES) {
+            var id = net.minecraft.resources.ResourceLocation.parse(name);
+            if (net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(id)) {
+                var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(id);
+                appeng.api.upgrades.Upgrades.add(TECEItems.ESSENTIA_ACCESS_CARD.get(), item, 1);
+            }
+        }
     }
 
     public static boolean hasCard(Object host) {

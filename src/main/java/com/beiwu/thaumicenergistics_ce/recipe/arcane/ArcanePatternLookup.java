@@ -93,7 +93,9 @@ final class ArcanePatternLookup {
                 recipe.visCost(),
                 gate == null ? null : gate.entry(),
                 gate == null ? null : gate.stage().orElse(null),
-                gridTags(layout));
+                gridTags(layout),
+                // 配方能收的都在这里：铭刻机编码时再按面板上的替换开关改写。
+                true);
     }
 
     /**

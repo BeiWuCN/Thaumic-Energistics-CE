@@ -43,6 +43,9 @@ public class BlockEntityKnowledgeInscriber extends ThEBaseBlockEntity {
     private final InscriberInventory inventory = new InscriberInventory(this);
     private final InscriberResolution resolution = new InscriberResolution(this, inventory);
 
+    /** 编码出的样板是否接受矿典等价物，默认跟 AE2 一样开着。 */
+    private boolean substitution = true;
+
     public BlockEntityKnowledgeInscriber(BlockPos pos, BlockState state) {
         super(TECEBlockEntities.KNOWLEDGE_INSCRIBER.get(), pos, state);
     }
@@ -102,6 +105,18 @@ public class BlockEntityKnowledgeInscriber extends ThEBaseBlockEntity {
         return resolution.pattern();
     }
 
+    public boolean substitution() {
+        return substitution;
+    }
+
+    public void setSubstitution(boolean allowSubstitution) {
+        if (substitution == allowSubstitution) {
+            return;
+        }
+        substitution = allowSubstitution;
+        setChanged();
+    }
+
     // ------------------------------------------------------------------
     // 操作
     // ------------------------------------------------------------------
@@ -148,6 +163,7 @@ public class BlockEntityKnowledgeInscriber extends ThEBaseBlockEntity {
         super.saveAdditional(tag, registries);
         inventory.saveItems(tag, registries);
         resolution.writeTo(tag);
+        tag.putBoolean("Substitution", substitution);
     }
 
     @Override
@@ -155,6 +171,7 @@ public class BlockEntityKnowledgeInscriber extends ThEBaseBlockEntity {
         super.loadAdditional(tag, registries);
         inventory.loadItems(tag, registries);
         resolution.readFrom(tag);
+        substitution = !tag.contains("Substitution") || tag.getBoolean("Substitution");
     }
 
     // 没有自定义更新标签：核心靠菜单自己的槽位同步跟上，

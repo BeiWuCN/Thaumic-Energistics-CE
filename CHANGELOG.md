@@ -2,143 +2,93 @@
 
 ## 中文
 
-### 新增
+### 新增与联动
 
-- **Neo ECO AE 联动。** 新增 L4、L6、L9 源质存储矩阵，容量分别为 16、64、256 MiB，每个矩阵可存储最多 63 种源质。矩阵有专用外壳，装入 ECO 驱动器后显示对应的源质材质。
-
-- **GuideME 炼金塔教程。** 新增简体中文和英文教程，包含有线、无线自动化的交互式搭建示意图。
+- 新增 **Neo ECO AE**（21.3.0 / LDLib2 2.2.48）联动：L4、L6、L9 源质存储矩阵容量分别为 16、64、256 MiB，各支持最多 63 种源质，配有专用外壳及 ECO 驱动器内对应的源质材质。
+  - 若同时安装可选联动 **AE2 Lightning Tech** 与 **MEGA Cells**，需分别不低于 `2.1.4-beta3`（需 Thunderbolt Core `2.0.3`）和 `4.11.0`。
+- 新增 **GuideME** 炼金塔教程（简中 / 英文），内置有线与无线两种搭建方式的交互式示意图。
+- 修复与 **ME Soul Card** 共存时打开 AE2 样板供应器菜单导致的启动崩溃。
 
 ### 自动化与源质
 
-- 退料电费超过供应器缓存容量时保存余量并重试，避免退款被截断。无线源质流按成功交付的要素和实际方向播放。
-
-- 概率之箱上半部沿用主体的挖掘速度和工具判定，修复上下半部拆除速度不同的问题。
-
-- 隐藏遗留的概率之箱聚合器物品，概率之箱放置时会自动生成上半部。
-
-- 炼金供应器的能量缓存提高到 1.6 kAE。无线接收器由供应器供能，无需 ME 频道。
-
-- 修复扳手拆除蕴魔观测器时的重复掉落，并补上尚未接入 AE2 拆卸流程的机器支持。
-
-- 炼金塔收不下料时，源质不会再凭空消失：供应端只按目标还差多少来取，目标不要了就把没送出的那份退回 ME；断网或网络塞满时先留着，等能收了再送。拆掉存有余量的机器时，余量会一并清掉。
-
-- 炼金供应器和炼金无线接收器给机器补料时不再一小批一小批地搬：机器缺多少就一次送多少，大机器补满的时间明显缩短。从旁边的箱子或罐子里取源质也改为整批搬走，不再一次只拿一个。
-
-- 终端里不会再显示「看得见却拿不到」的源质。正在送出的那部分不再算作网络库存，自动合成不会因此误判「料还够」而停下等你补料。
-
-- 链路里没能送到的源质退回网络时，那一份电费也一并退回，同一份源质不会被扣两次电。
-
-- 送料时会有一条要素色的流光，从炼金供应器连到它正在喂的机器或炼金无线接收器。
-
-- 摆正了炼金无线接收器拿在手里、放在物品栏里的展示朝向。
-
-- 取消 AE2 合成 CPU 任务时，奥术装配室停止对应合成，并退回仍在机器内的原料。ME 收不下的物品会掉在装配室旁。
-
-- 取消含源质的 AE2 合成任务时，原生 ME 样板供应器会退回该批次尚未发出的原料，包括源质。网络离线或收不下时，余量留在发送缓存。
-
-- 在装有源质访问卡的奥术合成终端或源质终端右键倒入罐中源质后，空罐留在原处，标签返还到背包。背包满时，标签掉在玩家脚边。
-
-- 修复蕴魔观测器在注魔过程中丢失源质图标的问题。需要的源质全部抽取后，图标和数量会保留到仪式结束。
-
-- 炼金无线接收器的选框和碰撞体积随六个安装朝向匹配模型。ME 炼金供应器使用 AE2 原生的 Jade 能量存储提示。
+- **炼金供应器 & 炼金无线接收器**：
+  - 供应器能量缓存提升至 1.6 kAE，Jade 提示改用 AE2 原生能量存储显示；无线接收器由供应器直接供能，不占用 ME 频道。
+  - 补料改为按机器实际缺口整批发送，从相邻箱子或罐子抽取源质也改为整批搬运，大机器补料速度大幅提升。
+  - 送料时会在供应器与目标机器/无线接收器之间渲染对应要素色的流光，流光方向与实际成功交付一致。
+  - 修正无线接收器在物品栏及手持时的展示朝向，选框与碰撞箱现已匹配六个安装朝向的模型。
+- **源质与任务取消退料**：
+  - 修复炼金塔满载时源质凭空消失的问题：供应器仅按目标缺口抽取，目标不再需求时将未送出部分退回 ME（断网或网络满时暂存并在恢复后重试；拆除机器时清除余量）。
+  - 未送达源质退回网络时同步退还对应电费；若退回电费超出缓存上限会暂存余量并重试，不再被截断。
+  - 终端不再显示“看得见但取不出”的在途源质，避免自动合成误判库存充足而卡住。
+  - 取消含源质的 AE2 合成任务时，原生 ME 样板供应器会退回该批次尚未发出的原料（含源质）；取消 CPU 任务时，奥术装配室会停止对应合成并退回机内原料（ME 放不下时掉落在旁）。
+- **其他设备与终端**：
+  - **AAE** 的 ME 输入/输出总线与 **EAE** 的扩展输入/输出总线现已支持安装源质访问卡；样板供应器的源质访问卡槽位改用 AE2 升级库存接口（原有存档与掉落不变）。
+  - 在装有源质访问卡的奥术合成终端或源质终端右键倒入罐中源质时，空罐保留在原位，标签退回背包（背包满时掉在脚边）。
+  - 修复蕴魔观测器在注魔过程中丢失源质图标的问题（抽完后图标与数量保留至仪式结束），并修复扳手拆除时重复掉落的问题；同时为此前遗漏的机器补全了 AE2 扳手拆卸支持。
+  - 概率之箱上半部现与主体共用挖掘速度与工具判定，并隐藏了遗留的“概率之箱聚合器”物品（放置概率之箱时自动生成上半部）。
 
 ### 研究、配方与 JEI
 
-- 挖掘小型、中型和大型神秘水晶簇会掉落 1 个神秘水晶粉，精准采集可取得水晶簇本身。
-
-- 普通和高级源质存储外壳改用神秘金属板、虚空金属板。存储元件的直接组装配方同步使用板。
-
-- 魔导手册的相关研究页可直接打开对应的 GuideME 页面，并更新了设备说明。
-
-- 减少重复的理论笔记。本模组研究的背包材料要求只检查是否持有，完成研究时保留材料。
-
-- 给一批进度配方补了研究门槛：部分外壳和工具配方改到奥术工作台制作，并消耗 1 点魔力；源质存储元件的两种组装方式仍在普通工作台，门槛挪到存储组件那一步。
-
-- 知识记录仪的合成材料从知识核心改为成型核心。奥术装配室的注魔配方以元始杖芯替代原来的权杖。
-
-- 修复接受任意要素的配方在 JEI 中显示「未知魔力水晶碎片」的问题。转入奥术合成终端时会保留所选水晶的要素。
-
-- 修复 JEI 转移时误判奥术合成终端格内已有的材料为缺料，以及普通配方合成后 ME 补料未回到合成格的问题。（#14）
-
-- 普通或奥术配方缺料时，若 ME 中有相应样板，按住 Ctrl 点击 JEI 的蓝色转移按钮可以请求自动合成缺少的材料。（#15）
-
-- 对着奥术合成终端或样板槽里的源质按 R/U，可以直接查到它的要素配方，不再毫无反应。
-
-### 联动版本
-
-- Neo ECO AE 联动使用 21.3.0 和 LDLib2 2.2.48。AE2 Lightning Tech 和 MEGA Cells 均为可选联动。与 ECO 21.3.0 一起安装时，AE2 Lightning Tech 最低为 2.1.4-beta3，MEGA Cells 最低为 4.11.0。AE2LT 2.1.4-beta3 还需要 Thunderbolt Core 2.0.3。
-
-- 修复与 ME Soul Card 共存时，AE2 样板供应器菜单引发的启动崩溃。
+- **水晶与配方调整**：
+  - 挖掘小/中/大型神秘水晶簇掉落 1 个神秘水晶粉（精准采集得水晶簇本身）。
+  - 神秘水晶粉改为在**压印器**中压制（1 水晶 → 1 粉，无魔力消耗）；粉回凝为水晶移至**坩埚**（1 粉 + 5 水晶源质 → 1 水晶）。
+  - 普通/高级源质存储外壳及存储元件的直接组装配方改用神秘金属板与虚空金属板。
+  - 知识记录仪配方中的知识核心替换为成型核心；奥术装配室的注魔配方以元始杖芯替代原来的权杖。
+- **研究与进度**：
+  - 魔导手册相关研究页现可直接跳转至对应的 GuideME 页面，并同步更新了设备说明。
+  - 精简了重复的理论笔记；本模组研究改为仅检查背包是否持有对应物品，完成时不消耗材料。
+  - 为一批进度配方补全研究门槛：部分外壳与工具配方移至奥术工作台（消耗 1 点魔力），源质存储元件组装仍保留在普通工作台（门槛移至存储组件阶段）。
+- **知识记录仪 & JEI**：
+  - 知识记录仪新增**替换开关**（默认开启）：关闭后编码样板仅匹配格内指定物品，不接受标签等价物（不影响已有样板）。
+  - 修复接受任意要素的配方在 JEI 中显示「未知魔力水晶碎片」的问题，转入奥术合成终端时会保留所选水晶的要素。
+  - 修复 JEI 转移将奥术合成终端格内已有材料误判为缺料，以及普通配方合成后 ME 补料未回到合成格的问题。（#14）
+  - 普通或奥术配方缺料时，按住 `Ctrl` 点击 JEI 蓝色转移按钮可请求自动合成所缺材料。（#15）
+  - 对着奥术合成终端或样板槽中的源质按 `R`/`U` 可直接查询其要素配方。
 
 ## English
 
-### Additions
+### Additions & Compatibility
 
-- **Neo ECO AE integration.** Added L4, L6, and L9 Essentia Storage Matrices with 16, 64, and 256 MiB of capacity respectively. Each matrix holds up to 63 essentia types. The matrices have a dedicated housing and display an essentia texture when installed in an ECO drive.
+- Added **Neo ECO AE** (`21.3.0` / LDLib2 `2.2.48`) integration: L4, L6, and L9 Essentia Storage Matrices hold 16, 64, and 256 MiB respectively (up to 63 essentia types each), with dedicated housings and matching essentia textures in ECO drives.
+  - When installed alongside optional **AE2 Lightning Tech** and **MEGA Cells**, minimum versions are `2.1.4-beta3` (requires Thunderbolt Core `2.0.3`) and `4.11.0` respectively.
+- Added a **GuideME** Thaumatorium tutorial (English & Simplified Chinese) with interactive wired and wireless build diagrams.
+- Fixed a startup crash with **ME Soul Card** caused by the AE2 Pattern Provider menu.
 
-- **GuideME Thaumatorium tutorial.** Added a tutorial in English and Simplified Chinese with interactive wired and wireless builds.
+### Automation & Essentia
 
-### Automation and essentia
+- **Alchemy Provider & Wireless Alchemy Receiver**:
+  - Raised the provider's energy buffer to 1.6 kAE and switched its Jade readout to AE2's native energy storage display. Wireless receivers draw power directly from the provider and use no ME channel.
+  - Refilling now sends the exact missing amount in one batch instead of small fixed steps, and adjacent chests/jars are also pulled in bulk—noticeably speeding up large machines.
+  - Renders an aspect-colored essentia stream from the provider to the target machine or wireless receiver, matching actual successful deliveries and direction.
+  - Fixed the Wireless Alchemy Receiver's display orientation in hand and inventory, and aligned its outline/collision boxes with all six placement faces.
+- **Essentia Delivery & Cancellation Refunds**:
+  - Fixed essentia vanishing when a Thaumatorium is full: providers only pull what is still needed and return undelivered essentia to ME once the target stops requesting (waiting and retrying if the network is offline or full; breaking the block clears leftovers).
+  - Refunded essentia also refunds its energy cost; energy refunds exceeding the buffer are saved and retried instead of being truncated.
+  - Terminals no longer show in-transit essentia as available stock, preventing autocrafting from stalling on phantom stock.
+  - Canceling an AE2 crafting job with essentia makes native Pattern Providers return unsent batch ingredients (including essentia); canceling a CPU job stops the matching Arcane Assembly Chamber craft and returns remaining inputs (dropping overflow next to the chamber).
+- **Machines & Terminals**:
+  - **AAE** ME Import/Export Buses and **EAE** Extended Import/Export Buses now accept Essentia Access Cards. Pattern provider card slots now use AE2's upgrade inventory API (existing saves and drops unchanged).
+  - Right-clicking to deposit a jar's essentia into an Arcane Crafting Terminal or Essentia Terminal with an Essentia Access Card now leaves the empty jar in place and returns its label to the inventory (or drops it at your feet if full).
+  - Fixed Occult Monitor losing essentia icons during infusion (icons and amounts now remain until the ritual ends) and duplicating drops when wrenched. Also added AE2 wrench dismantling support to remaining machines.
+  - The Box of Probability's upper section now shares the base's mining speed and tool checks; the legacy Box of Probability Aggregator item is now hidden (placing the Box of Probability spawns its upper half automatically).
 
-- Persist and retry energy refunds that exceed the provider buffer. Wireless essentia streams follow successful deliveries and their actual direction.
+### Research, Recipes & JEI
 
-- Matched the Box of Probability’s upper section mining speed and tool checks to its base.
-
-- Hid the legacy Box of Probability Aggregator item. Placing the Box of Probability creates its upper section automatically.
-
-- Raised the Alchemy Provider’s energy buffer to 1.6 kAE. Wireless receivers use the provider’s power and need no ME channel.
-
-- Fixed duplicate drops when wrenching an Occult Monitor and added wrench support to machines outside AE2’s dismantling path.
-
-- Essentia no longer vanishes when a Thaumatorium cannot take a delivery. The provider only takes as much as the target is still missing, and anything undelivered goes back to ME once the target stops asking. While the network is offline or full it waits and retries. Breaking the block that holds the leftover clears it.
-
-- Alchemy Providers and Wireless Alchemy Receivers no longer feed machines in small fixed batches: they send as much as the machine is missing, so large machines refill noticeably faster. Essentia is also pulled from adjacent chests and jars in one batch instead of one unit at a time.
-
-- Terminals no longer show essentia that is visible but cannot be taken. Essentia already on its way no longer counts as network stock, so autocrafting stops waiting for stock that is not there.
-
-- When undelivered essentia returns to the network, the energy charged for it is refunded as well, so the same essentia is never paid for twice.
-
-- A colored essentia stream now runs from the Alchemy Provider to the machine or Wireless Alchemy Receiver it is feeding.
-
-- Corrected the display orientation of the Wireless Alchemy Receiver in the inventory and in hand.
-
-- Canceling an AE2 crafting CPU job stops the associated Arcane Assembly Chamber craft and returns the inputs still in the chamber. Items that do not fit in ME drop next to the chamber.
-
-- Canceling an AE2 crafting job that uses essentia makes the native ME Pattern Provider return unsent ingredients from that batch, including essentia. Ingredients stay buffered while the network is offline or full.
-
-- Right-clicking to deposit essentia from a jar in an Arcane Crafting Terminal or Essentia Terminal with an Essentia Access Card keeps the empty jar in place and returns its label. The label drops at the player's feet if the inventory is full.
-
-- Fixed missing essentia icons in the Occult Monitor. Icons and quantities stay visible after the last essentia is drawn and remain until the infusion ends.
-
-- Matched the Wireless Alchemy Receiver's outline and collision to its model on all six faces. The ME Alchemy Provider now uses AE2's native energy storage readout in Jade.
-
-### Research, recipes, and JEI
-
-- Small, medium, and large Mystic Crystal Buds drop one Mystic Crystal Dust when mined. Silk Touch drops the bud itself.
-
-- Storage Casings and Advanced Storage Casings now use Thaumium Plates and Void Metal Plates. Direct cell assembly recipes use the matching plates as well.
-
-- Linked Thaumonomicon research entries to their GuideME pages and updated device instructions.
-
-- Reduced repetitive theory notes. This mod's research checks whether the player holds the required items and leaves them in the inventory when the research completes.
-
-- Added research gates to a batch of progression recipes: some housing and tool recipes now use the Arcane Workbench and cost 1 Vis, while both essentia cell assembly recipes stay on the regular crafting table and gate research at the storage component step.
-
-- Replaced the Knowledge Inscriber's Knowledge Core ingredient with a Formation Core and the Arcane Assembly Chamber's scepter with a Staff Core of the Primal.
-
-- Fixed JEI displaying an unknown crystal shard for recipes that accept any aspect. Transferring a recipe to the Arcane Crafting Terminal preserves the selected crystal's aspect.
-
-- Fixed JEI reporting ingredients already in the Arcane Crafting Terminal's grid as missing. ME restocking after a regular craft now replenishes the crafting grid. (#14)
-
-- Ctrl-click JEI's blue transfer button to request autocrafting for missing ingredients that have ME patterns. This works for regular and arcane recipes. (#15)
-
-- Pressing R/U on essentia in an Arcane Crafting Terminal or a pattern slot now opens its aspect recipe instead of doing nothing.
-
-### Compatibility
-
-- The ECO integration uses Neo ECO AE 21.3.0 and LDLib2 2.2.48. When installed alongside ECO 21.3.0, AE2 Lightning Tech must be at least 2.1.4-beta3 and MEGA Cells must be at least 4.11.0. AE2LT 2.1.4-beta3 also requires Thunderbolt Core 2.0.3.
-
-- Fixed a startup crash with ME Soul Card involving the AE2 Pattern Provider menu.
+- **Crystals & Recipes**:
+  - Small, medium, and large Mystic Crystal Buds drop 1 Mystic Crystal Dust when mined (Silk Touch drops the bud itself).
+  - Mystic Crystal Dust is now made in the **Inscriber** (1 crystal → 1 dust, no Vis), and melting dust back into crystals moved to the **Crucible** (1 dust + 5 Vitreus → 1 crystal).
+  - Storage Casings, Advanced Storage Casings, and direct cell assembly recipes now use Thaumium Plates and Void Metal Plates.
+  - Replaced the Knowledge Inscriber's Knowledge Core with a Formation Core, and the Arcane Assembly Chamber's scepter with a Staff Core of the Primal.
+- **Research & Progression**:
+  - Linked relevant Thaumonomicon research entries to their GuideME pages and updated device descriptions.
+  - Reduced repetitive theory notes; this mod's research now only checks for required items in the inventory without consuming them.
+  - Added research gates to progression recipes: some housings and tools moved to the Arcane Workbench (1 Vis), while essentia cell assembly stays on the crafting table with research gated at the storage component step.
+- **Knowledge Inscriber & JEI**:
+  - Added a **substitutions toggle** to the Knowledge Inscriber (on by default): when off, encoded patterns match only the exact item instead of tag equivalents (existing patterns unaffected).
+  - Fixed JEI showing an unknown crystal shard for any-aspect recipes; transferring to the Arcane Crafting Terminal preserves the selected crystal's aspect.
+  - Fixed JEI transfer treating items already in the Arcane Crafting Terminal grid as missing, and ME restocking failing to return to the grid after regular crafts. (#14)
+  - Hold `Ctrl` and click JEI's blue transfer button to request autocrafting for missing ingredients in regular or arcane recipes. (#15)
+  - Pressing `R`/`U` on essentia in an Arcane Crafting Terminal or pattern slot now opens its aspect recipe.
 
 # Thaumic Energistics CE 2.7.6.3 / Minecraft 1.21.1 / NeoForge
 

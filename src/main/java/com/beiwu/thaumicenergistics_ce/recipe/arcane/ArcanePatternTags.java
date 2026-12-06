@@ -80,6 +80,7 @@ final class ArcanePatternTags {
         tag.put("Crystals", aspectTag);
 
         tag.putInt("BaseVis", pattern.baseVis());
+        tag.putBoolean("Substitution", pattern.substitution());
         if (pattern.research() != null) {
             tag.putString("Research", pattern.research().toString());
         }
@@ -157,6 +158,8 @@ final class ArcanePatternTags {
                 research,
                 stage,
                 // 标签会保留下来，正是上面那个例外：标签无法从配方反推得到。
-                cellTags);
+                cellTags,
+                // 旧核心没有这个字段，那几个样板一直是展开标签的。
+                !tag.contains("Substitution") || tag.getBoolean("Substitution"));
     }
 }

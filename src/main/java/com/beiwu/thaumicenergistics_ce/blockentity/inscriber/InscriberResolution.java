@@ -98,6 +98,8 @@ final class InscriberResolution {
                     inscriber.getBlockPos(), resolved.result());
             return lastResult = STATUS_RESEARCH_LOCKED;
         }
+        // 开关只在编码这一刻决定样板收多宽，存进核心的是结果。
+        resolved = resolved.withSubstitution(inscriber.substitution());
         if (!core.store(resolved)) {
             ThELog.LOG.info("[inscriber] save refused at {}: the core would not take {} (room {} of {})",
                     inscriber.getBlockPos(), resolved.result(), core.size(),

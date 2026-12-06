@@ -46,6 +46,14 @@ public class MenuKnowledgeInscriber extends AbstractContainerMenu implements Kno
             clearGrid();
             return true;
         }
+        if (id == 3) {
+            if (inscriber == null) {
+                return false;
+            }
+            inscriber.setSubstitution(!inscriber.substitution());
+            broadcastChanges();
+            return true;
+        }
         if (id != 0 && id != 1) return false;
         runButton(player, id == 1);
         return true;
@@ -75,6 +83,7 @@ public class MenuKnowledgeInscriber extends AbstractContainerMenu implements Kno
 
     public static final int DATA_HAS_CORE = 0;
     public static final int DATA_STATE = 1;
+    public static final int DATA_SUBSTITUTION = 2;
 
     public MenuKnowledgeInscriber(int containerId, Inventory playerInventory, RegistryFriendlyByteBuf buf) {
         this(containerId, playerInventory, (BlockEntityKnowledgeInscriber) null);
@@ -215,6 +224,11 @@ public class MenuKnowledgeInscriber extends AbstractContainerMenu implements Kno
 
     public boolean isActionable() {
         return readout.isActionable();
+    }
+
+    /** 编码出的样板是否接受矿典等价物。 */
+    public boolean substitution() {
+        return readout.substitution();
     }
 
     @Nullable Level level() {

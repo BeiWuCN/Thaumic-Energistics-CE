@@ -267,6 +267,7 @@ public final class ThaumicEnergisticsCE {
                 BlockEntityArcaneAssembler.UPGRADE_SLOT_COUNT);
         // 每个 [ME 接口] 一张访问卡，方块形态和线缆部件都要。少了这两条，
         // [AE2] 的升级槽拒收我们的卡。同一个名称键让方块和部件共用一行。
+        com.beiwu.thaumicenergistics_ce.integration.ae2.bus.EssentiaBusAccess.registerAddonUpgrades();
         Upgrades.add(TECEItems.ESSENTIA_ACCESS_CARD.get(), AEParts.IMPORT_BUS, 1);
         Upgrades.add(TECEItems.ESSENTIA_ACCESS_CARD.get(), AEParts.EXPORT_BUS, 1);
         Upgrades.add(TECEItems.ESSENTIA_ACCESS_CARD.get(), AEParts.STORAGE_BUS, 1);

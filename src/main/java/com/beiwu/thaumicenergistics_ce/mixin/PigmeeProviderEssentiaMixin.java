@@ -5,9 +5,9 @@ import appeng.api.crafting.IPatternDetails;
 import appeng.api.stacks.KeyCounter;
 import appeng.blockentity.grid.AENetworkedBlockEntity;
 import appeng.helpers.externalstorage.GenericStackInv;
-import appeng.util.inv.AppEngInternalInventory;
+import appeng.api.upgrades.IUpgradeInventory;
+import appeng.api.upgrades.UpgradeInventories;
 import appeng.util.inv.InternalInventoryHost;
-import appeng.util.inv.filter.IAEItemFilter;
 import com.leclowndu93150.thaumaturge.api.essentia.IEssentiaStorage;
 import java.util.List;
 import com.beiwu.thaumicenergistics_ce.integration.ae2.patternprovider.EssentiaProviderReturn;
@@ -36,7 +36,7 @@ import com.beiwu.thaumicenergistics_ce.registry.TECEItems;
 @Mixin(targets = "com.moakiee.ae2lt.blockentity.PigmeePatternProviderBlockEntity", remap = false)
 public abstract class PigmeeProviderEssentiaMixin extends AENetworkedBlockEntity
         implements EssentiaPatternProvider, InternalInventoryHost {
-    @Unique private AppEngInternalInventory tce$card;
+    @Unique private IUpgradeInventory tce$card;
     @Unique private GenericStackInv tce$buffer;
     @Unique private EssentiaProviderReturn tce$return;
     @Unique private boolean tce$bufferReady;
@@ -74,12 +74,8 @@ public abstract class PigmeeProviderEssentiaMixin extends AENetworkedBlockEntity
     }
     @Override public InternalInventory essentiaCardInventory() {
         if (tce$card == null) {
-            tce$card = new AppEngInternalInventory(this, 1, 1);
-            tce$card.setFilter(new IAEItemFilter() {
-                @Override public boolean allowInsert(InternalInventory inv, int slot, ItemStack stack) {
-                    return essentiaSupportEnabled() && stack.is(TECEItems.ESSENTIA_ACCESS_CARD.get());
-                }
-            });
+            tce$card = UpgradeInventories.forMachine(appeng.core.definitions.AEParts.PATTERN_PROVIDER,
+                    1, this::setChanged);
         }
         return tce$card;
     }
@@ -89,11 +85,11 @@ public abstract class PigmeeProviderEssentiaMixin extends AENetworkedBlockEntity
     }
     @Inject(method = "saveAdditional", at = @At("TAIL"))
     private void tce$save(CompoundTag output, HolderLookup.Provider registries, CallbackInfo ci) {
-        ((AppEngInternalInventory) essentiaCardInventory()).writeToNBT(output, "tceEssentiaCard", registries);
+        ((IUpgradeInventory) essentiaCardInventory()).writeToNBT(output, "tceEssentiaCard", registries);
     }
     @Inject(method = "loadTag", at = @At("TAIL"))
     private void tce$load(CompoundTag input, HolderLookup.Provider registries, CallbackInfo ci) {
-        ((AppEngInternalInventory) essentiaCardInventory()).readFromNBT(input, "tceEssentiaCard", registries);
+        ((IUpgradeInventory) essentiaCardInventory()).readFromNBT(input, "tceEssentiaCard", registries);
     }
     @Inject(method = "addAdditionalDrops", at = @At("TAIL"))
     private void tce$drop(Level level, BlockPos pos, List<ItemStack> drops, CallbackInfo ci) {

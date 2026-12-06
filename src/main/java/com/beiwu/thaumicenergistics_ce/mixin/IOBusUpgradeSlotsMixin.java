@@ -1,5 +1,6 @@
 package com.beiwu.thaumicenergistics_ce.mixin;
 
+import appeng.api.parts.IPart;
 import appeng.parts.automation.IOBusPart;
 import appeng.parts.automation.ImportBusPart;
 import appeng.parts.automation.ExportBusPart;
@@ -19,11 +20,12 @@ public abstract class IOBusUpgradeSlotsMixin {
     @Unique
     private boolean tce$hadAccessCard;
 
-    @Inject(method = "getUpgradeSlots", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "getUpgradeSlots", at = @At("RETURN"), cancellable = true)
     private void tce$accessCardSlot(CallbackInfoReturnable<Integer> callback) {
         Object self = this;
-        if (self instanceof ImportBusPart || self instanceof ExportBusPart) {
-            callback.setReturnValue(EssentiaBusAccess.SLOT_COUNT);
+        if ((self instanceof ImportBusPart || self instanceof ExportBusPart)
+                && EssentiaBusAccess.isBus(((IPart) self).getPartItem())) {
+            callback.setReturnValue(Math.max(callback.getReturnValue(), EssentiaBusAccess.SLOT_COUNT));
         }
     }
 

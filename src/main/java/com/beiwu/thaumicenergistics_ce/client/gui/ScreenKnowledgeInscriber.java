@@ -37,11 +37,16 @@ public class ScreenKnowledgeInscriber extends AbstractContainerScreen<MenuKnowle
     private static final int CLEAR_X = 71;
     private static final int CLEAR_Y = 89;
 
+    private static final int SUBSTITUTION_X = 81;
+    private static final int SUBSTITUTION_Y = 89;
+
     private static final int PLAYER_SLOTS = 36;
 
     private InscriberButton saveButton;
 
     private InscriberClearButton clearButton;
+
+    private InscriberSubstitutionButton substitutionButton;
 
     private InscriberCostPayload recipeCost;
 
@@ -84,6 +89,15 @@ public class ScreenKnowledgeInscriber extends AbstractContainerScreen<MenuKnowle
                 button -> {
                     if (minecraft != null && minecraft.gameMode != null) {
                         minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 2);
+                    }
+                }));
+
+        substitutionButton = addRenderableWidget(new InscriberSubstitutionButton(
+                leftPos + SUBSTITUTION_X,
+                topPos + SUBSTITUTION_Y,
+                button -> {
+                    if (minecraft != null && minecraft.gameMode != null) {
+                        minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 3);
                     }
                 }));
         updateSaveButton();
@@ -157,6 +171,19 @@ public class ScreenKnowledgeInscriber extends AbstractContainerScreen<MenuKnowle
         if (clearButton != null) {
             clearButton.active = !menu.isGridEmpty();
         }
+        if (substitutionButton != null) {
+            boolean on = menu.substitution();
+            substitutionButton.update(on, substitutionTooltip(on));
+        }
+    }
+
+    /** 文案直接用 AE2 的那四条，玩家在样板终端见过的说法。 */
+    private static Component substitutionTooltip(boolean on) {
+        return Component.translatable(on ? "gui.tooltips.ae2.SubstitutionsOn" : "gui.tooltips.ae2.SubstitutionsOff")
+                .append("\n")
+                .append(Component.translatable(on
+                        ? "gui.tooltips.ae2.SubstitutionsDescEnabled"
+                        : "gui.tooltips.ae2.SubstitutionsDescDisabled"));
     }
 
     /**

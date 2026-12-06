@@ -36,7 +36,8 @@ public record ThEArcanePattern(
         int baseVis,
         @Nullable ResourceLocation research,
         @Nullable Integer researchStage,
-        List<TagKey<Item>> cellTags) {
+        List<TagKey<Item>> cellTags,
+        boolean substitution) {
 
     /** 消耗一个元初晶体得到的 vis，取自 Thaumaturge 的法杖替代比率。 */
     public static final int CRYSTAL_SUBSTITUTE_VIS = 2;
@@ -66,12 +67,30 @@ public record ThEArcanePattern(
         return cellTags.get(cell);
     }
 
+    /**
+     * 关掉替换的样板只认格子里摆的那一个物品，标签在读到这里时就不再生效。
+     */
+    public ThEArcanePattern withSubstitution(boolean allowSubstitution) {
+        return new ThEArcanePattern(
+                result,
+                grid,
+                ingredients,
+                gridWidth,
+                gridHeight,
+                crystals,
+                baseVis,
+                research,
+                researchStage,
+                cellTags,
+                allowSubstitution);
+    }
+
     public List<ItemStack> cellChoices(int cell) {
         if (cell < 0 || cell >= grid.size()) {
             return List.of();
         }
         ItemStack display = grid.get(cell);
-        TagKey<Item> tag = cellTag(cell);
+        TagKey<Item> tag = substitution ? cellTag(cell) : null;
         if (tag == null) {
             return display.isEmpty() ? List.of() : List.of(display);
         }
