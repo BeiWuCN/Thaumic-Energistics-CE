@@ -31,6 +31,12 @@ public class ThEJeiPlugin implements IModPlugin {
      */
     public ThEJeiPlugin() {
         ThELog.LOG.info("JEI plugin constructed ({})", UID);
+        // 源质 key 的 JEI 配料转换要登记到 AE2 JEI 整合的注册表；整合缺席时整段跳过，
+        // 否则解析到该整合的类型会抛 NoClassDefFoundError。AE2JEI_MOD_ID 是编译期常量，
+        // 取它不会触发 Ae2JeiEssentiaBridge 的类加载。
+        if (net.neoforged.fml.ModList.get().isLoaded(Ae2JeiEssentiaBridge.AE2JEI_MOD_ID)) {
+            Ae2JeiEssentiaBridge.registerIfAbsent();
+        }
     }
 
     @Override
