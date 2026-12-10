@@ -14,6 +14,7 @@ import appeng.api.stacks.AEKey;
 import appeng.api.stacks.KeyCounter;
 import appeng.api.util.IConfigManagerBuilder;
 import appeng.core.definitions.AEItems;
+import appeng.helpers.IConfigInvHost;
 import appeng.items.parts.PartModels;
 import appeng.menu.MenuOpener;
 import appeng.menu.locator.MenuLocators;
@@ -22,6 +23,8 @@ import appeng.parts.automation.AbstractLevelEmitterPart;
 import appeng.util.ConfigInventory;
 import java.util.List;
 import java.util.Set;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MenuType;
@@ -42,7 +45,7 @@ import com.beiwu.thaumicenergistics_ce.integration.ae2.AEssentiaKeyType;
  * 登记成可凭空产出，自动合成能拿它当无输入配方的产出目标。两套分支都照抄 AE2 的
  * {@code StorageLevelEmitterPart}，否则同一个界面在两种模组里行为不同。
  */
-public class PartEssentiaLevelEmitter extends AbstractLevelEmitterPart implements ICraftingProvider {
+public class PartEssentiaLevelEmitter extends AbstractLevelEmitterPart implements IConfigInvHost, ICraftingProvider {
 
     @PartModels
     public static final ResourceLocation MODEL_BASE_OFF = ThEIds.id("parts/essentia_level_emitter_base_off");
@@ -75,7 +78,7 @@ public class PartEssentiaLevelEmitter extends AbstractLevelEmitterPart implement
 
     private final ConfigInventory config = ConfigInventory.configTypes(1)
             .supportedTypes(Set.of(AEssentiaKeyType.INSTANCE))
-            .changeListener(this::configureWatchers)
+            .changeListener(this::onConfigChanged)
             .build();
 
     private IStackWatcher storageWatcher;
@@ -146,8 +149,16 @@ public class PartEssentiaLevelEmitter extends AbstractLevelEmitterPart implement
         return key instanceof AEssentiaKey essentia ? essentia : null;
     }
 
+    @Override
     public ConfigInventory getConfig() {
         return config;
+    }
+
+    private void onConfigChanged() {
+        configureWatchers();
+        if (getHost() != null) {
+            getHost().markForSave();
+        }
     }
 
     public long getCurrentLevel() {
@@ -257,6 +268,18 @@ public class PartEssentiaLevelEmitter extends AbstractLevelEmitterPart implement
             return lit ? MODELS_ON_ON : MODELS_OFF_ON;
         }
         return lit ? MODELS_ON_OFF : MODELS_OFF_OFF;
+    }
+
+    @Override
+    public void readFromNBT(CompoundTag data, HolderLookup.Provider registries) {
+        super.readFromNBT(data, registries);
+        config.readFromChildTag(data, "config", registries);
+    }
+
+    @Override
+    public void writeToNBT(CompoundTag data, HolderLookup.Provider registries) {
+        super.writeToNBT(data, registries);
+        config.writeToChildTag(data, "config", registries);
     }
 
     // 只登记了一张合成卡，槽位多出来的会变成插不进任何东西的空槽。
