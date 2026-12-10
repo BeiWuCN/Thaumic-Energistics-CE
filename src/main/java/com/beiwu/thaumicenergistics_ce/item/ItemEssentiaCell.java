@@ -6,22 +6,32 @@ import appeng.api.stacks.AEKey;
 import appeng.api.stacks.AEKeyType;
 import appeng.api.stacks.GenericStack;
 import appeng.api.stacks.KeyCounter;
+import appeng.api.storage.StorageCells;
 import appeng.api.storage.cells.IBasicCellItem;
 import appeng.api.upgrades.IUpgradeInventory;
 import appeng.api.upgrades.UpgradeInventories;
+import appeng.core.localization.PlayerMessages;
 import appeng.items.contents.CellConfig;
 import appeng.me.cells.BasicCellInventory;
+import appeng.recipes.game.StorageCellDisassemblyRecipe;
 import appeng.util.ConfigInventory;
+import appeng.util.InteractionUtil;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 import com.beiwu.thaumicenergistics_ce.integration.ae2.AEssentiaKey;
 import com.beiwu.thaumicenergistics_ce.integration.ae2.AEssentiaKeyType;
@@ -163,6 +173,55 @@ public class ItemEssentiaCell extends Item implements IBasicCellItem {
     @Override
     public Optional<TooltipComponent> getTooltipImage(ItemStack stack) {
         return getCellTooltipImage(stack);
+    }
+
+    // ---- 拆解：与 AE2 的存储元件同一套手势与配方数据 ----
+
+    /** 潜行 + 右键空中拆解，和 AE2 元件一样。 */
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        disassemble(player.getItemInHand(hand), level, player);
+        return new InteractionResultHolder<>(InteractionResult.sidedSuccess(level.isClientSide()),
+                player.getItemInHand(hand));
+    }
+
+    /** 潜行 + 右键方块同样拆解；不潜行就交回默认行为。 */
+    @Override
+    public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
+        return disassemble(stack, context.getLevel(), context.getPlayer())
+                ? InteractionResult.sidedSuccess(context.getLevel().isClientSide())
+                : InteractionResult.PASS;
+    }
+
+    /**
+     * 拆不拆得成由 {@code ae2:storage_cell_disassembly} 决定：产物写在那份配方里，
+     * 没写拆解配方的等级（创造元件）自然不响应，本类不需要另一个开关。
+     */
+    private boolean disassemble(ItemStack stack, Level level, @Nullable Player player) {
+        if (player == null || !InteractionUtil.isInAlternateUseMode(player)) {
+            return false;
+        }
+        List<ItemStack> results = StorageCellDisassemblyRecipe.getDisassemblyResult(level, stack.getItem());
+        if (results.isEmpty()) {
+            return false;
+        }
+        var inventory = player.getInventory();
+        if (inventory.getSelected() != stack) {
+            return false;
+        }
+        // 有内容就先别拆：外壳能重做，源质丢了找不回来。
+        var cell = StorageCells.getCellInventory(stack, null);
+        if (cell != null && !cell.getAvailableStacks().isEmpty()) {
+            player.displayClientMessage(PlayerMessages.OnlyEmptyCellsCanBeDisassembled.text(), true);
+            return false;
+        }
+        inventory.setItem(inventory.selected, ItemStack.EMPTY);
+        for (ItemStack result : results) {
+            inventory.placeItemBackInInventory(result.copy());
+        }
+        // 升级卡属于元件不属于外壳，拆完退回玩家。
+        getUpgrades(stack).forEach(inventory::placeItemBackInInventory);
+        return true;
     }
 
 
