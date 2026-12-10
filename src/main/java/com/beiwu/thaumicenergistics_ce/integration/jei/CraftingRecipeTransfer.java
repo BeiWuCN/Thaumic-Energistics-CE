@@ -3,11 +3,14 @@ package com.beiwu.thaumicenergistics_ce.integration.jei;
 import appeng.api.stacks.AEKey;
 import appeng.core.network.serverbound.FillCraftingGridFromRecipePacket;
 import appeng.menu.SlotSemantics;
+import appeng.menu.me.items.CraftingTermMenu;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.recipe.RecipeType;
@@ -15,6 +18,7 @@ import mezz.jei.api.recipe.transfer.IRecipeTransferError;
 import mezz.jei.api.recipe.transfer.IRecipeTransferHandler;
 import mezz.jei.api.recipe.transfer.IRecipeTransferHandlerHelper;
 import mezz.jei.api.recipe.transfer.IRecipeTransferInfo;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MenuType;
@@ -107,10 +111,15 @@ public class CraftingRecipeTransfer
         if (getRecipeSlots(menu, holder).size() != PartArcaneCraftingTerminal.GRID_SIZE) {
             return helper.createInternalError();
         }
-        boolean craftable = hasCraftableShortfall(menu, recipe);
-        boolean craftMissing = craftable && ArcaneCraftingRecipeTransfer.controlDown();
-        if (!doTransfer || (craftable && !craftMissing)) {
-            return craftable ? new ArcaneCraftingRecipeTransfer.CraftableIngredients() : null;
+        var missing = findMissing(menu, recipe);
+        boolean craftMissing = missing.anyCraftable() && Screen.hasControlDown();
+        if (!doTransfer || (missing.anyCraftable() && !craftMissing)) {
+            return missing.anyCraftable()
+                    ? new ArcaneCraftingRecipeTransfer.CraftableIngredients(
+                            new ArrayList<>(missing.missingSlots()),
+                            new ArrayList<>(missing.craftableSlots()),
+                            craftMissing)
+                    : null;
         }
 
         NonNullList<ItemStack> templates =
@@ -120,10 +129,17 @@ public class CraftingRecipeTransfer
         return null;
     }
 
-    private static boolean hasCraftableShortfall(MenuArcaneCraftingTerminal menu, CraftingRecipe recipe) {
+    /**
+     * 逐味核对：先算身上的，再算网络里现成的，都没有才看网络能不能合成。
+     * 索引即配方原料序号，正好对应 JEI 的输入槽顺序，提示就能一格一格指出来。
+     */
+    private static CraftingTermMenu.MissingIngredientSlots findMissing(MenuArcaneCraftingTerminal menu,
+            CraftingRecipe recipe) {
+        Set<Integer> missing = new HashSet<>();
+        Set<Integer> craftable = new HashSet<>();
         var repo = menu.getClientRepo();
         if (repo == null) {
-            return false;
+            return new CraftingTermMenu.MissingIngredientSlots(missing, craftable);
         }
         var local = new ArrayList<ItemStack>();
         for (var semantic : List.of(SlotSemantics.CRAFTING_GRID, SlotSemantics.PLAYER_INVENTORY,
@@ -135,7 +151,9 @@ public class CraftingRecipeTransfer
             }
         }
         Map<AEKey, Long> reserved = new HashMap<>();
-        for (var ingredient : recipe.getIngredients()) {
+        List<Ingredient> ingredients = recipe.getIngredients();
+        for (int index = 0; index < ingredients.size(); index++) {
+            var ingredient = ingredients.get(index);
             if (ingredient.isEmpty()) {
                 continue;
             }
@@ -150,9 +168,11 @@ public class CraftingRecipeTransfer
             if (stocked.isPresent()) {
                 reserved.merge(stocked.get().getWhat(), 1L, Long::sum);
             } else if (entries.stream().anyMatch(entry -> entry.isCraftable())) {
-                return true;
+                craftable.add(index);
+            } else {
+                missing.add(index);
             }
         }
-        return false;
+        return new CraftingTermMenu.MissingIngredientSlots(missing, craftable);
     }
 }
