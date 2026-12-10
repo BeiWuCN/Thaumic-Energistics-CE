@@ -110,16 +110,14 @@ public final class AEssentiaKey extends AEKey {
     }
 
     /**
-     * 真正的名称，不用 {@code AspectComponents.name}：后者在未发现时给出 "Unknown"，
+     * 名字只有一份：要素名统一由 Thaumaturge 的 {@code aspect.<namespace>.<tag>} 提供，
+     * 本模组不再维护自己的要素名表，否则两处措辞会各自漂移。
+     * 用 {@code AspectComponents.trueName} 而不是 {@code name}：后者在未发现时给出 "Unknown"，
      * AE2 把它缓存在共享键上，先进去的 "Unknown" 会一直留着。
+     * 解析不到要素时退回注册 id。
      */
     @Override
     protected Component computeDisplayName() {
-        if (id.getNamespace().equals("thaumaturge")) {
-            return Component.translatableWithFallback(
-                    "thaumicenergistics_ce.essentia_name." + id.getNamespace() + "." + id.getPath(),
-                    id.getPath());
-        }
         Holder<IAspect> aspect = resolveAspect();
         return aspect == null
                 ? Component.literal(id.getPath())
