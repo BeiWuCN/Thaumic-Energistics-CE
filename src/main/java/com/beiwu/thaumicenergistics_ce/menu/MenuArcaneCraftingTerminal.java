@@ -293,12 +293,15 @@ public class MenuArcaneCraftingTerminal extends MenuEssentiaTerminalBase
     }
 
     private void chargeWand() {
-        if (!(getPlayer().level() instanceof net.minecraft.server.level.ServerLevel server)) return;
+        if (isClientSide()) return;
+        var node = getGridNode();
+        var network = node == null ? null : node.getGrid();
+        if (network == null) return;
         ItemStack wand = wandInventory.getStackInSlot(0);
         if (!com.beiwu.thaumicenergistics_ce.compat.thaumaturge.TcWand.isWand(wand)) return;
         for (ItemStack card : getHost().getUpgrades()) {
             if (!card.is(TECEItems.VIS_CONNECTION_CARD.get())) continue;
-            ItemStack charged = com.beiwu.thaumicenergistics_ce.recipe.arcane.TerminalAuraPayment.chargeWand(server, card, wand);
+            ItemStack charged = com.beiwu.thaumicenergistics_ce.recipe.arcane.TerminalAuraPayment.chargeWand(network, card, wand);
             if (charged != wand) wandInventory.setItemDirect(0, charged);
             return;
         }
@@ -530,8 +533,10 @@ public class MenuArcaneCraftingTerminal extends MenuEssentiaTerminalBase
                 break;
             }
         }
+        var node = getGridNode();
         return runtime.inputSignature(
-                getPlayer(), craftingGrid, crystals, wandInventory, card, availableAuraVis);
+                getPlayer(), node == null ? null : node.getGrid(),
+                craftingGrid, crystals, wandInventory, card, availableAuraVis);
     }
 
     public @Nullable PartArcaneCraftingTerminal part() {

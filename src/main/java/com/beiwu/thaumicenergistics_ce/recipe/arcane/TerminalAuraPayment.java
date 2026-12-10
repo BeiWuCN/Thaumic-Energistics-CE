@@ -52,12 +52,12 @@ public final class TerminalAuraPayment {
         return supplied;
     }
 
-    public static ItemStack chargeWand(Level level, ItemStack card, ItemStack wand) {
-        if (!(level instanceof net.minecraft.server.level.ServerLevel server)
-                || !com.beiwu.thaumicenergistics_ce.compat.thaumaturge.TcWand.isWand(wand)) {
+    /** 充能走卡上记的频率：中继是哪一台由 P2P 的频率配对决定，不需要世界坐标。 */
+    public static ItemStack chargeWand(appeng.api.networking.IGrid grid, ItemStack card, ItemStack wand) {
+        if (!com.beiwu.thaumicenergistics_ce.compat.thaumaturge.TcWand.isWand(wand)) {
             return wand;
         }
-        var relay = com.beiwu.thaumicenergistics_ce.item.ItemVisConnectionCard.resolve(server, card);
+        var relay = com.beiwu.thaumicenergistics_ce.item.ItemVisConnectionCard.resolve(grid, card);
         if (relay == null) {
             return wand;
         }
