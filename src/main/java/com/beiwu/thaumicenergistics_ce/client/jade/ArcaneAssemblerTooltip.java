@@ -15,6 +15,7 @@ import org.jspecify.annotations.Nullable;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.ITooltip;
+import snownee.jade.api.JadeIds;
 import snownee.jade.api.config.IPluginConfig;
 import snownee.jade.api.ui.IElement;
 import snownee.jade.api.ui.IElementHelper;
@@ -39,6 +40,10 @@ public final class ArcaneAssemblerTooltip implements IBlockComponentProvider {
             return;
         }
         var helper = IElementHelper.get();
+        // 机器正面暴露的物品栏只有玩家自己的槽（知识核心、装备、升级），
+        // Jade 的通用物品行只会显示「1× 知识核心」，换成可用样板的产物图标。
+        tooltip.remove(JadeIds.UNIVERSAL_ITEM_STORAGE);
+        tooltip.remove(JadeIds.UNIVERSAL_ITEM_STORAGE_DEFAULT);
 
         JadeGridState state = JadeGridState.read(tag);
         tooltip.add(helper.text(state.label().copy().withStyle(state.colour())));
@@ -120,6 +125,29 @@ public final class ArcaneAssemblerTooltip implements IBlockComponentProvider {
                     .withStyle(ChatFormatting.GRAY)));
         }
 
+        ListTag outputs = tag.getList(ArcaneAssemblerProvider.TAG_OUTPUTS, Tag.TAG_COMPOUND);
+        if (!outputs.isEmpty()) {
+            var level = accessor.getLevel();
+            if (level != null) {
+                var registries = level.registryAccess();
+                List<IElement> icons = new ArrayList<>();
+                for (int i = 0; i < outputs.size(); i++) {
+                    ItemStack output = ItemStack.parseOptional(registries, outputs.getCompound(i));
+                    if (output.isEmpty()) {
+                        continue;
+                    }
+                    icons.add(helper.item(output));
+                    if (icons.size() == 9) {
+                        tooltip.add(icons);
+                        icons = new ArrayList<>();
+                    }
+                }
+                if (!icons.isEmpty()) {
+                    tooltip.add(icons);
+                }
+            }
+        }
+
         // 等待中的机器和空闲的机器从外面看一样；
         // 等着它的合成 CPU 只显示一个停住的计时器。
         Component wait = decode(tag, ArcaneAssemblerProvider.TAG_WAIT);
@@ -151,5 +179,14 @@ public final class ArcaneAssemblerTooltip implements IBlockComponentProvider {
     @Override
     public ResourceLocation getUid() {
         return ArcaneAssemblerProvider.UID;
+    }
+
+    /**
+     * 必须在 Jade 的通用物品行（priority 1000）之后跑，否则 remove 时那行还没加进来。
+     * 仍早于模组名（9999）。
+     */
+    @Override
+    public int getDefaultPriority() {
+        return 1500;
     }
 }

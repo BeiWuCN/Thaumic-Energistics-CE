@@ -33,10 +33,7 @@ public final class Ae2SlotHighlight {
         }
         int x = slot.x;
         int y = slot.y;
-        graphics.hLine(x, x + width, y - 1, FRAME_COLOUR);
-        graphics.hLine(x - 1, x + width, y + height, FRAME_COLOUR);
-        graphics.vLine(x - 1, y - 2, y + height, FRAME_COLOUR);
-        graphics.vLine(x + width, y - 2, y + height, FRAME_COLOUR);
-        graphics.fillGradient(x, y, x + width, y + height, FILL_COLOUR, FILL_COLOUR);
+        graphics.renderOutline(x - 1, y - 1, width + 2, height + 2, FRAME_COLOUR);
+        graphics.fill(x, y, x + width, y + height, FILL_COLOUR);
     }
 }

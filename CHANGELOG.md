@@ -4,15 +4,15 @@
 
 ### 修复
 
-- 在奥术合成终端和源质终端里 Shift 点击魔力访问卡、源质访问卡这类升级卡，现在先放进终端的升级卡槽，不再直接插进 ME 网络存储。子网连回主网存储时，卡片会被存进网络里找不到，看起来就像消失了。
-- AE2LT 过载处理和 ExtendedAE 晶体装配器做神秘水晶处理器的兼容配方改用世界盐：AE2LT 要 36 个，ExtendedAE 要 4 个，原来写的是红石块和红石粉。
+- 在 ME奥术合成终端和 ME源质终端里，Shift 点击魔力访问卡或源质访问卡现在会先放进升级槽，不再直接送进 ME 存储。子网接回主网存储时，卡会被存进网络里，看起来就像凭空消失。
+- AE2 闪电科技的过载处理工厂和 ExtendedAE 的水晶装配器里，神秘水晶处理器的配方材料写错了（写成了红石块和红石粉），现已改成世界盐：过载处理工厂需要 36 个，水晶装配器需要 4 个。
 
 ## English
 
 ### Fixes
 
-- Shift-clicking an upgrade card such as the Vis Connection Card or the Essentia Access Card in an Arcane Crafting Terminal or Essentia Terminal now puts it into the terminal's upgrade slot first instead of inserting it into ME network storage. When the subnet had storage behind it, the card would be stored in ME and appear lost.
-- The AE2LT overload processing and ExtendedAE crystal assembler recipes for the Mystic Processor now use Salis Mundus — 36 for AE2LT and 4 for ExtendedAE — instead of a redstone block and redstone dust.
+- Shift-clicking the Vis Connection Card or the Essentia Access Card in an ME Arcane Crafting Terminal or an ME Essentia Terminal now puts it in an upgrade slot first instead of sending it straight to ME storage. With storage on the subnet, the card could end up in the network and look like it had vanished.
+- The Thaumic Processor recipes for the AE2 Lightning Tech Overload Processing Factory and the ExtendedAE Crystal Assembler listed the wrong ingredients (a redstone block and redstone dust). They now use Salis Mundus: 36 for the Overload Processing Factory and 4 for the Crystal Assembler.
 
 # Thaumic Energistics CE 2.7.6.6 / Minecraft 1.21.1 / NeoForge
 

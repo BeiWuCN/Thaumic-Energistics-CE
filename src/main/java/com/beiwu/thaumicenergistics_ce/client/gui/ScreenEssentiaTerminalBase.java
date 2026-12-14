@@ -268,8 +268,7 @@ public abstract class ScreenEssentiaTerminalBase<M extends MenuEssentiaTerminalB
      * 按下的那一刻可能还是 null 或上一格，后果是手势判据全落空、点击整个交给 AE2
      * （整只安瓿连里面的源质被当普通物品存进网络）。
      * AbstractContainerScreen.findSlot 对本模组不可见（AE2 靠 access widener 才能调），
-     * 所以这里按原版同一套几何规则自己算：起点是 leftPos + slot.x / topPos + slot.y，
-     * 尺寸 16×16，<b>外加原版 isHovering 的 ±1 松弛</b>（有效 18×18）。
+     * 所以改走它的 isHovering：自带 ±1 松弛（有效 18×18）。
      * 那 1px 不能省：少了它，格子之间那条 2px 缝隙就成盲区——本类判空、AE2 判中，
      * 点在缝上就把安瓿交给 AE2 存了。
      */
@@ -278,9 +277,7 @@ public abstract class ScreenEssentiaTerminalBase<M extends MenuEssentiaTerminalB
             if (!slot.isActive()) {
                 continue;
             }
-            int x = leftPos + slot.x;
-            int y = topPos + slot.y;
-            if (mouseX >= x - 1 && mouseX < x + 17 && mouseY >= y - 1 && mouseY < y + 17) {
+            if (isHovering(slot.x, slot.y, 16, 16, mouseX, mouseY)) {
                 return slot;
             }
         }

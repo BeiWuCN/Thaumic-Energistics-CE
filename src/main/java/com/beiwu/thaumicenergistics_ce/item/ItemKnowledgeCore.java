@@ -33,7 +33,6 @@ public class ItemKnowledgeCore extends Item {
             return;
         }
         lines.add(Component.literal(core.describeCapacity().getString()).withStyle(ChatFormatting.AQUA));
-        lines.addAll(core.describePatterns());
         lines.addAll(core.describeUnreadable());
     }
 

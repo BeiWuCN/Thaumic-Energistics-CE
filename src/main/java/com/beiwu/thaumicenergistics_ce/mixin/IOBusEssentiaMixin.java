@@ -4,33 +4,66 @@ import appeng.api.networking.IGridNode;
 import appeng.api.networking.security.IActionSource;
 import appeng.api.networking.ticking.TickRateModulation;
 import appeng.api.networking.ticking.TickingRequest;
-import appeng.parts.automation.IOBusPart;
-import appeng.parts.automation.UpgradeablePart;
+import appeng.api.parts.IPart;
 import appeng.api.parts.IPartItem;
-import net.minecraft.nbt.CompoundTag;
+import appeng.parts.automation.ExportBusPart;
+import appeng.parts.automation.IOBusPart;
+import appeng.parts.automation.ImportBusPart;
+import appeng.parts.automation.UpgradeablePart;
+import com.beiwu.thaumicenergistics_ce.integration.ae2.AEssentiaKeyType;
+import com.beiwu.thaumicenergistics_ce.integration.ae2.bus.EssentiaBusAccess;
+import com.beiwu.thaumicenergistics_ce.integration.ae2.bus.EssentiaBusBuffer;
+import com.beiwu.thaumicenergistics_ce.integration.ae2.bus.EssentiaBusHost;
 import net.minecraft.core.HolderLookup;
-
+import net.minecraft.nbt.CompoundTag;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import com.beiwu.thaumicenergistics_ce.integration.ae2.bus.EssentiaBusBuffer;
-import com.beiwu.thaumicenergistics_ce.integration.ae2.bus.EssentiaBusHost;
-import com.beiwu.thaumicenergistics_ce.integration.ae2.bus.EssentiaBusAccess;
 
 @Mixin(value = IOBusPart.class, remap = false)
-public abstract class IOBusRecoveryMixin extends UpgradeablePart implements EssentiaBusHost {
-    protected IOBusRecoveryMixin(IPartItem<?> item) {
+public abstract class IOBusEssentiaMixin extends UpgradeablePart implements EssentiaBusHost {
+    protected IOBusEssentiaMixin(IPartItem<?> item) {
         super(item);
     }
+
+    @Unique
+    private boolean tce$hadAccessCard;
+
     @Unique
     private EssentiaBusBuffer tce$recovery;
 
     @Shadow
     protected abstract int getOperationsPerTick();
+
+    @Inject(method = "getUpgradeSlots", at = @At("RETURN"), cancellable = true)
+    private void tce$accessCardSlot(CallbackInfoReturnable<Integer> callback) {
+        Object self = this;
+        if ((self instanceof ImportBusPart || self instanceof ExportBusPart)
+                && EssentiaBusAccess.isBus(((IPart) self).getPartItem())) {
+            callback.setReturnValue(Math.max(callback.getReturnValue(), EssentiaBusAccess.SLOT_COUNT));
+        }
+    }
+
+    @Inject(method = "upgradesChanged", at = @At("TAIL"))
+    private void tce$enableNewImportType(CallbackInfo callback) {
+        Object self = this;
+        if (self instanceof ImportBusPart bus) {
+            boolean hasCard = EssentiaBusAccess.hasCard(bus);
+            if (hasCard && !tce$hadAccessCard) {
+                bus.getKeyTypeSelection().setEnabled(AEssentiaKeyType.INSTANCE, true);
+            }
+            tce$hadAccessCard = hasCard;
+        }
+    }
+
+    @Inject(method = "readFromNBT", at = @At("TAIL"))
+    private void tce$restoreInstalledCardState(CompoundTag input, HolderLookup.Provider registries, CallbackInfo callback) {
+        tce$hadAccessCard = EssentiaBusAccess.hasCard(this);
+    }
 
     @Override
     public EssentiaBusBuffer tce$recoveryBuffer() {

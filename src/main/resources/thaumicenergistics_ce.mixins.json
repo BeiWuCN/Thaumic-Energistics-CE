@@ -14,8 +14,7 @@
     "ExecutingCraftingJobAccessor",
     "StorageMonitorEssentiaMixin",
     "InterfaceLogicDropMixin",
-    "IOBusUpgradeSlotsMixin",
-    "IOBusRecoveryMixin",
+    "IOBusEssentiaMixin",
     "BusRecoveryItemMixin",
     "EssentiaBusNetworkStorageMixin",
     "ExportBusOperationMixin",
@@ -35,8 +34,7 @@
     "RechargePedestalToolsMixin",
     "PigmeeProviderEssentiaMixin",
     "PigmeeProviderMenuEssentiaMixin",
-    "StorageBusUpgradeSlotsMixin",
-    "StorageBusCraftPullMixin",
+    "StorageBusEssentiaMixin",
     "ThaumicToolCraftRepairMixin",
     "ThaumicToolAnvilRepairMixin",
     "SmithingRecipeIngredientsAccessor"
@@ -46,17 +44,15 @@
     "GolemEquipmentMixin",
     "WandFocusTextureMixin",
     "ResearchGuideLinkMixin",
-    "ArcaneJeiCrystalDisplayMixin",
+    "ArcaneJeiCrystalMixin",
     "ResearchMachineRecipeMixin",
     "TerminalScreenVisibilityMixin",
     "TerminalInventoryScanMixin",
     "GuideBuilderMixin",
     "TECEGuideSidebarMixin",
     "ArcaneUpgradeTooltipMixin",
-    "ArcaneJeiCrystalLayoutMixin",
     "ProviderUpgradesScreenMixin",
-    "WidgetContainerAccessor",
-    "ScreenStyleAccessor"
+    "WidgetContainerAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

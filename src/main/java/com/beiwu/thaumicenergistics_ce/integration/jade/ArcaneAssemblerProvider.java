@@ -14,6 +14,7 @@ import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IServerDataProvider;
 import com.beiwu.thaumicenergistics_ce.ThEIds;
 import com.beiwu.thaumicenergistics_ce.blockentity.assembler.BlockEntityArcaneAssembler;
+import com.beiwu.thaumicenergistics_ce.recipe.arcane.ArcanePatternDetails;
 
 /**
  * 奥术组装机的 Jade 服务端数据。
@@ -39,6 +40,8 @@ public class ArcaneAssemblerProvider implements IServerDataProvider<BlockAccesso
     public static final String TAG_DISCOUNT = "GearDiscount";
     public static final String TAG_SPEED = "SpeedUpgrades";
     public static final String TAG_PATTERNS = "Patterns";
+    /** 可用样板的产物，一个样板一项，图标按它在提示里排序。 */
+    public static final String TAG_OUTPUTS = "PatternOutputs";
     public static final String TAG_CRAFTING = "Crafting";
     public static final String TAG_PROGRESS = "CraftProgress";
     public static final String TAG_TARGET = "CraftTarget";
@@ -77,7 +80,23 @@ public class ArcaneAssemblerProvider implements IServerDataProvider<BlockAccesso
         tag.putInt(TAG_DISCOUNT, assembler.upgrades().getGearDiscount());
         tag.putInt(TAG_SPEED, assembler.upgrades().getSpeedUpgrades());
         // 发的是可用样板数，回答 “why is nothing being crafted for me” 的就是它。
-        tag.putInt(TAG_PATTERNS, assembler.getAvailablePatterns().size());
+        var patterns = assembler.getAvailablePatterns();
+        tag.putInt(TAG_PATTERNS, patterns.size());
+        var level = accessor.getLevel();
+        var registries = level == null ? null : level.registryAccess();
+        if (registries != null) {
+            ListTag outputs = new ListTag();
+            for (var details : patterns) {
+                if (details instanceof ArcanePatternDetails arcane) {
+                    ItemStack result = arcane.pattern().result();
+                    if (!result.isEmpty()) {
+                        // 只取图标，数量留给配方本来的样子，避免图标角上挂个数字。
+                        outputs.add(result.copyWithCount(1).save(registries));
+                    }
+                }
+            }
+            tag.put(TAG_OUTPUTS, outputs);
+        }
 
         tag.putBoolean(TAG_CRAFTING, assembler.isCrafting());
         if (assembler.isCrafting()) {
@@ -89,9 +108,7 @@ public class ArcaneAssemblerProvider implements IServerDataProvider<BlockAccesso
                 tag.putString(TAG_TARGET, targetStack.getDescriptionId());
             }
             // 发存好的物品堆；只发 id 画不出来，客户端推导等于重跑一遍配方解析。
-            var level = accessor.getLevel();
-            if (level != null) {
-                var registries = level.registryAccess();
+            if (registries != null) {
                 if (!targetStack.isEmpty()) {
                     tag.put(TAG_TARGET_STACK, targetStack.save(registries));
                 }

@@ -198,36 +198,6 @@ public final class HandlerKnowledgeCore {
                 ChatFormatting.RED));
     }
 
-    public List<Component> describePatterns() {
-        List<Component> lines = new ArrayList<>(patterns.size());
-        for (ThEArcanePattern pattern : patterns) {
-            lines.add(styled(
-                    Component.translatable(
-                            "item.thaumicenergistics_ce.knowledge_core.pattern",
-                            pattern.result().getHoverName(),
-                            pattern.chargedVis()),
-                    ChatFormatting.GRAY));
-            AspectList crystals = pattern.crystals();
-            if (crystals.isEmpty()) {
-                lines.add(styled(
-                        Component.translatable("item.thaumicenergistics_ce.knowledge_core.no_crystals"),
-                        ChatFormatting.DARK_GRAY));
-                continue;
-            }
-            StringBuilder text = new StringBuilder();
-            for (AspectInstance entry : crystals.entries()) {
-                if (text.length() > 0) {
-                    text.append(", ");
-                }
-                text.append(aspectName(entry).getString())
-                        .append(' ')
-                        .append(entry.amount());
-            }
-            lines.add(styled(Component.literal(text.toString()), ChatFormatting.DARK_GRAY));
-        }
-        return lines;
-    }
-
     /**
      * 上文字颜色。包一层，不直接调 [withStyle]：那个方法是可变参数的，
      * 这套工具链上针对 {@code ChatFormatting} 的重载解析定不下来。
@@ -236,10 +206,5 @@ public final class HandlerKnowledgeCore {
         MutableComponent mutable = text.copy();
         mutable.setStyle(Style.EMPTY.applyFormat(colour));
         return mutable;
-    }
-
-    private static Component aspectName(AspectInstance entry) {
-        var id = entry.aspect().getKey().location();
-        return Component.translatable("aspect." + id.getNamespace() + "." + id.getPath());
     }
 }

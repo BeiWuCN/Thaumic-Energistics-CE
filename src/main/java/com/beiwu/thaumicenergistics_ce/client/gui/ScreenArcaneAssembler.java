@@ -3,19 +3,29 @@ package com.beiwu.thaumicenergistics_ce.client.gui;
 import appeng.api.upgrades.Upgrades;
 import appeng.client.gui.Icon;
 import appeng.core.localization.GuiText;
+import com.leclowndu93150.thaumaturge.api.aspect.AspectInstance;
+import com.mojang.datafixers.util.Either;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
+import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 import com.beiwu.thaumicenergistics_ce.ThEIds;
 import com.beiwu.thaumicenergistics_ce.blockentity.assembler.BlockEntityArcaneAssembler;
+import com.beiwu.thaumicenergistics_ce.recipe.arcane.EssentiaCrystals;
+import com.beiwu.thaumicenergistics_ce.recipe.arcane.ThEArcanePattern;
 import com.beiwu.thaumicenergistics_ce.util.layout.GuiLayout;
 import com.beiwu.thaumicenergistics_ce.registry.TECEItems;
 import com.beiwu.thaumicenergistics_ce.menu.MenuArcaneAssembler;
@@ -168,14 +178,19 @@ public class ScreenArcaneAssembler extends AbstractContainerScreen<MenuArcaneAss
             int columns = Math.min(GuiLayout.PRIMAL_COLUMNS, layout.visBars().count());
             for (int i = 0; i < columns; i++) {
                 var column = layout.visBars().column(i);
-                int x = leftPos + column.x(), y = topPos + column.y();
-                if (mouseX >= x && mouseX < x + GuiLayout.BAR_WIDTH
-                        && mouseY >= y && mouseY < y + GuiLayout.BAR_HEIGHT) {
+                if (isHovering(column.x(), column.y(), GuiLayout.BAR_WIDTH, GuiLayout.BAR_HEIGHT, mouseX, mouseY)) {
                     graphics.renderTooltip(font, List.of(
                             Component.translatable("thaumicenergistics_ce.gui.vis." + ASPECT_NAMES[i], menu.getBarVis(i))),
                             Optional.empty(), mouseX, mouseY);
                     return;
                 }
+            }
+        }
+        if (hoveredSlot != null && Screen.hasShiftDown()) {
+            ThEArcanePattern pattern = menu.patternForSlot(hoveredSlot);
+            if (pattern != null) {
+                renderPatternTooltip(graphics, pattern.result(), pattern, mouseX, mouseY);
+                return;
             }
         }
         List<Component> upgrades = hoveredUpgradeLines();
@@ -203,5 +218,58 @@ public class ScreenArcaneAssembler extends AbstractContainerScreen<MenuArcaneAss
             return lines;
         }
         return null;
+    }
+
+    /**
+     * Shift 悬停样板：物品本身的 tooltip 照原版取（要素组成、模组名都靠原版渲染链带上），
+     * vis 一行、结晶一行插在名字后面。
+     */
+    private void renderPatternTooltip(GuiGraphics graphics, ItemStack result, ThEArcanePattern pattern,
+            int mouseX, int mouseY) {
+        List<Component> lines = Screen.getTooltipFromItem(minecraft, result);
+        List<Either<FormattedText, TooltipComponent>> elements = new ArrayList<>();
+        if (!lines.isEmpty()) {
+            elements.add(Either.left(lines.get(0)));
+        }
+        elements.add(Either.left(Component.literal(pattern.chargedVis() + " Vis")
+                .withStyle(style -> style.withColor(0x60477F))));
+        List<ItemStack> crystals = new ArrayList<>();
+        for (AspectInstance entry : pattern.crystals().entries()) {
+            crystals.add(EssentiaCrystals.create(entry.aspect(), entry.amount()));
+        }
+        if (crystals.isEmpty()) {
+            elements.add(Either.left(Component.translatable("item.thaumicenergistics_ce.knowledge_core.no_crystals")));
+        } else {
+            elements.add(Either.right(new CrystalRow(List.copyOf(crystals))));
+        }
+        for (int i = 1; i < lines.size(); i++) {
+            elements.add(Either.left(lines.get(i)));
+        }
+        graphics.renderComponentTooltipFromElements(font, elements, mouseX, mouseY, result);
+    }
+
+    public record CrystalRow(List<ItemStack> crystals) implements TooltipComponent, ClientTooltipComponent {
+        private static final int ICON = 16;
+        private static final int GAP = 2;
+
+        @Override
+        public int getHeight() {
+            return ICON + 2;
+        }
+
+        @Override
+        public int getWidth(Font font) {
+            return crystals.size() * (ICON + GAP) - GAP;
+        }
+
+        @Override
+        public void renderImage(Font font, int x, int y, GuiGraphics graphics) {
+            int cursor = x;
+            for (ItemStack stack : crystals) {
+                graphics.renderItem(stack, cursor, y + 1);
+                graphics.renderItemDecorations(font, stack, cursor, y + 1);
+                cursor += ICON + GAP;
+            }
+        }
     }
 }

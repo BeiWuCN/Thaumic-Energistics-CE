@@ -14,7 +14,10 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 import com.beiwu.thaumicenergistics_ce.blockentity.assembler.BlockEntityArcaneAssembler;
+import com.beiwu.thaumicenergistics_ce.inventory.HandlerKnowledgeCore;
+import com.beiwu.thaumicenergistics_ce.recipe.arcane.ThEArcanePattern;
 import com.beiwu.thaumicenergistics_ce.util.layout.GuiLayout;
+import java.util.List;
 import com.beiwu.thaumicenergistics_ce.registry.TECEItems;
 import com.beiwu.thaumicenergistics_ce.registry.TECEMenuTypes;
 import com.beiwu.thaumicenergistics_ce.inventory.GearSlots;
@@ -210,6 +213,21 @@ public class MenuArcaneAssembler extends AbstractContainerMenu {
 
     public void refreshPatternView() {
         mirror.refresh();
+    }
+
+    /** 样板镜像槽对应的样板；非镜像槽、空槽或越界时为 null。 */
+    public @Nullable ThEArcanePattern patternForSlot(Slot slot) {
+        int index = slots.indexOf(slot) - IDX_PATTERN_START;
+        if (index < 0 || index >= BlockEntityArcaneAssembler.PATTERN_SLOT_COUNT) {
+            return null;
+        }
+        HandlerKnowledgeCore handler = HandlerKnowledgeCore.of(
+                slots.get(IDX_CORE).getItem(), playerInventory.player.level().registryAccess());
+        if (handler == null) {
+            return null;
+        }
+        List<ThEArcanePattern> patterns = handler.patterns();
+        return index < patterns.size() ? patterns.get(index) : null;
     }
 
     public ItemStack getPreviewSlot(int index) {

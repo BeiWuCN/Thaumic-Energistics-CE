@@ -130,7 +130,7 @@ public class ScreenEssentiaResonanceChamber extends AbstractContainerScreen<Menu
     }
 
     private void barTooltips(GuiGraphics graphics, int mouseX, int mouseY) {
-        if (inside(mouseX, mouseY, TANK_X, TANK_Y, TANK_W, TANK_H)) {
+        if (isHovering(TANK_X, TANK_Y, TANK_W, TANK_H, mouseX, mouseY)) {
             graphics.renderTooltip(
                     font,
                     Component.translatable(
@@ -139,7 +139,7 @@ public class ScreenEssentiaResonanceChamber extends AbstractContainerScreen<Menu
                             menu.reading(MenuEssentiaVibrationChamber.DATA_ESSENTIA_MAX)),
                     mouseX,
                     mouseY);
-        } else if (inside(mouseX, mouseY, ENERGY_X, ENERGY_Y, ENERGY_W, ENERGY_H)) {
+        } else if (isHovering(ENERGY_X, ENERGY_Y, ENERGY_W, ENERGY_H, mouseX, mouseY)) {
             List<Component> lines = new ArrayList<>();
             lines.add(Component.translatable(
                     "thaumicenergistics_ce.gui.vibration_chamber.energy.tip",
@@ -148,7 +148,7 @@ public class ScreenEssentiaResonanceChamber extends AbstractContainerScreen<Menu
             lines.add(Component.translatable("thaumicenergistics_ce.gui.vibration_chamber.energy.limit")
                     .withStyle(ChatFormatting.GRAY));
             graphics.renderComponentTooltip(font, lines, mouseX, mouseY);
-        } else if (inside(mouseX, mouseY, BURN_X, BURN_Y, BURN_W, BURN_H)) {
+        } else if (isHovering(BURN_X, BURN_Y, BURN_W, BURN_H, mouseX, mouseY)) {
             List<Component> lines = new ArrayList<>();
             lines.add(Component.translatable(
                     "thaumicenergistics_ce.gui.vibration_chamber.burn.tip",
@@ -172,12 +172,6 @@ public class ScreenEssentiaResonanceChamber extends AbstractContainerScreen<Menu
             case PAUSED_FULL -> Component.translatable("thaumicenergistics_ce.jade.tank_full");
             case BURNING, IDLE -> null;
         };
-    }
-
-    private boolean inside(int mouseX, int mouseY, int x, int y, int width, int height) {
-        int localX = mouseX - leftPos;
-        int localY = mouseY - topPos;
-        return localX >= x && localX < x + width && localY >= y && localY < y + height;
     }
 
     /** 能量数值，超过一千写成 kAE，机器自己的 tooltip 也用这个单位。 */

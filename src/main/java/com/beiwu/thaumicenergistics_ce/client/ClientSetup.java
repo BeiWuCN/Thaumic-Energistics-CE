@@ -58,6 +58,8 @@ public final class ClientSetup {
     public static void registerScanTooltip(
             net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent event) {
         event.register(com.beiwu.thaumicenergistics_ce.client.gui.TerminalScanTooltip.Aspects.class, row -> row);
+        event.register(com.beiwu.thaumicenergistics_ce.client.tooltip.KnowledgeCoreTooltip.Rows.class, row -> row);
+        event.register(com.beiwu.thaumicenergistics_ce.client.gui.ScreenArcaneAssembler.CrystalRow.class, row -> row);
     }
 
     /**
