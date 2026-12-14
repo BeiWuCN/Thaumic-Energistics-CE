@@ -131,6 +131,20 @@ public abstract class MenuEssentiaTerminalBase extends MEStorageMenu implements 
 
     @Override
     protected int transferStackToMenu(ItemStack stack) {
+        // 升级槽先试：访问卡 shift 点击要落进槽里，直接插进网络存储再让玩家去找就是丢东西。
+        var upgradeSlots = getSlots(appeng.menu.SlotSemantics.UPGRADE);
+        if (!upgradeSlots.isEmpty()) {
+            var upgradeRemaining = stack.copy();
+            for (var slot : upgradeSlots) {
+                if (slot.isActive() && slot.mayPlace(upgradeRemaining)) {
+                    upgradeRemaining = slot.safeInsert(upgradeRemaining);
+                }
+            }
+            int upgradeMoved = stack.getCount() - upgradeRemaining.getCount();
+            if (upgradeMoved > 0) {
+                return upgradeMoved;
+            }
+        }
         if (com.beiwu.thaumicenergistics_ce.item.QuantumTerminalSupport.validSingularity(stack)) {
             var slots = getSlots(QUANTUM_SINGULARITY);
             if (slots.isEmpty()) {
