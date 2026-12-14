@@ -9,6 +9,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import com.beiwu.thaumicenergistics_ce.ThEIds;
 import com.beiwu.thaumicenergistics_ce.item.ItemWirelessArcaneCraftingTerminal;
+import com.beiwu.thaumicenergistics_ce.registry.TECEItems;
 
 public record ArcaneUnbindPayload() implements CustomPacketPayload {
 
@@ -25,20 +26,16 @@ public record ArcaneUnbindPayload() implements CustomPacketPayload {
         return TYPE;
     }
 
+    public static boolean supports(ItemStack stack) {
+        return stack.is(TECEItems.WIRELESS_ARCANE_CRAFTING_TERMINAL.get())
+                || stack.is(TECEItems.WIRELESS_ESSENTIA_TERMINAL.get());
+    }
+
     public void handle(Player player) {
         ItemStack held = player.getMainHandItem();
-        if (!player.isSecondaryUseActive()) return;
-        boolean cleared = false;
-        if (held.getItem() instanceof ItemWirelessArcaneCraftingTerminal) {
-            cleared = ItemWirelessArcaneCraftingTerminal.unbind(held);
-        } else if (held.getItem() instanceof com.beiwu.thaumicenergistics_ce.item.ItemWirelessEssentiaTerminal
-                && held.has(appeng.api.ids.AEComponents.WIRELESS_LINK_TARGET)) {
-            appeng.items.tools.powered.WirelessTerminalItem.LINKABLE_HANDLER.unlink(held);
-            cleared = true;
-        }
-        if (cleared) {
-            player.sendOverlayMessage(Component.translatable(
-                    "item.thaumicenergistics_ce.wireless_terminal.cleared"));
+        if (player.isSecondaryUseActive() && supports(held) && ItemWirelessArcaneCraftingTerminal.unbind(held)) {
+            Component message = Component.translatable("item.thaumicenergistics_ce.wireless_terminal.cleared");
+            player.sendOverlayMessage(message);
         }
     }
 }

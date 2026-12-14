@@ -71,6 +71,7 @@ public final class TECECreativeTab {
                         output.accept(TECEItems.ESSENTIA_CELL_64K.get());
                         output.accept(TECEItems.ESSENTIA_CELL_256K.get());
                         output.accept(TECEItems.ESSENTIA_CELL_CREATIVE.get());
+                        com.beiwu.thaumicenergistics_ce.integration.megacells.MegaEssentiaCells.display(output);
                         output.accept(TECEItems.ESSENTIA_TERMINAL.get());
                         output.accept(TECEItems.ARCANE_CRAFTING_TERMINAL.get());
                         output.accept(TECEItems.VIS_INTERFACE.get());

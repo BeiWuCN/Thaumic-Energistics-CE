@@ -1,5 +1,6 @@
 package com.beiwu.thaumicenergistics_ce.integration.ae2;
 
+import com.beiwu.thaumicenergistics_ce.compat.thaumaturge.TcRegistry;
 import appeng.api.stacks.AEKey;
 import appeng.api.stacks.AEKeyType;
 import com.leclowndu93150.thaumaturge.api.aspect.AspectComponents;
@@ -89,11 +90,6 @@ public final class AEssentiaKey extends AEKey {
 
     @Override
     protected Component computeDisplayName() {
-        if (id.getNamespace().equals("thaumaturge")) {
-            return Component.translatableWithFallback(
-                    "thaumicenergistics_ce.essentia_name." + id.getNamespace() + "." + id.getPath(),
-                    id.getPath());
-        }
         Holder<IAspect> aspect = resolveAspect();
         return aspect == null
                 ? Component.literal(id.getPath())
@@ -107,6 +103,25 @@ public final class AEssentiaKey extends AEKey {
 
     @Override
     public void addDrops(long amount, List<ItemStack> drops, Level level, BlockPos pos) {
+        if (level == null || amount <= 0) {
+            return;
+        }
+        var aspect = AEssentiaKeyType.aspectOf(level.registryAccess(), id);
+        if (aspect == null) {
+            return;
+        }
+        int capacity = TcRegistry.phialCapacity();
+        if (amount >= capacity) {
+            ItemStack full = TcRegistry.filledPhial(aspect, capacity);
+            while (amount >= capacity) {
+                int count = (int) Math.min(full.getMaxStackSize(), amount / capacity);
+                drops.add(full.copyWithCount(count));
+                amount -= (long) count * capacity;
+            }
+        }
+        if (amount > 0) {
+            drops.add(TcRegistry.filledPhial(aspect, (int) amount));
+        }
     }
 
     @Override

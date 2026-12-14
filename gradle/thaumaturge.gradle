@@ -30,8 +30,15 @@ def prepareDependency = {
     if (!new File(source, '.git').isDirectory()) {
         source.mkdirs()
         execute(source, ['git', 'init', '--quiet'])
-        execute(source, ['git', 'remote', 'add', 'origin', 'https://github.com/Leclowndu93150/Thaumaturge.git'])
-        execute(source, ['git', 'fetch', '--quiet', '--depth=1', 'origin', thaumaturge_commit.toString()])
+    }
+    def hasRevision = providers.exec {
+        workingDir source
+        commandLine 'git', 'rev-parse', '--verify', 'HEAD'
+        ignoreExitValue true
+    }.result.get().exitValue == 0
+    if (!hasRevision) {
+        execute(source, ['git', 'fetch', '--quiet', '--depth=1',
+                         'https://github.com/Leclowndu93150/Thaumaturge.git', thaumaturge_commit.toString()])
         execute(source, ['git', 'checkout', '--quiet', '--detach', 'FETCH_HEAD'])
     }
     def revision = providers.exec {

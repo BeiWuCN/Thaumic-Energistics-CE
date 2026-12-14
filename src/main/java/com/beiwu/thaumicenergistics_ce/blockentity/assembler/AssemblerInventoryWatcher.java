@@ -10,6 +10,9 @@ final class AssemblerInventoryWatcher {
         if (machine.suppressNotify) {
             return;
         }
+        if (machine.getLevel() != null && !machine.getLevel().isClientSide() && machine.vis.refreshCapacity()) {
+            machine.displaySync.markForUpdate();
+        }
         machine.patternCache.invalidate();
         machine.upgrades.refreshSpeedUpgrades();
         machine.upgrades.recalculateGearDiscount();

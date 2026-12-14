@@ -18,7 +18,6 @@ import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
 import snownee.jade.api.ui.Element;
 import snownee.jade.api.ui.JadeUI;
-import com.beiwu.thaumicenergistics_ce.blockentity.assembler.BlockEntityArcaneAssembler;
 import com.beiwu.thaumicenergistics_ce.integration.jade.ArcaneAssemblerProvider;
 import com.beiwu.thaumicenergistics_ce.integration.jade.JadeGridState;
 import com.beiwu.thaumicenergistics_ce.util.ThEItemTags;
@@ -47,9 +46,11 @@ public final class ArcaneAssemblerTooltip implements IBlockComponentProvider {
         }
 
         if (tag.getBooleanOr(ArcaneAssemblerProvider.TAG_CRAFTING, false)) {
-            tooltip.add(JadeUI.text(
+            if (!tag.contains(ArcaneAssemblerProvider.TAG_WAIT)) {
+                tooltip.add(JadeUI.text(
                     Component.translatable("jade.thaumicenergistics_ce.arcane_assembler.crafting")
                             .withStyle(ChatFormatting.WHITE)));
+            }
             ListTag inputs = tag.getListOrEmpty(ArcaneAssemblerProvider.TAG_INPUTS);
             List<Element> row = new ArrayList<>();
             var level = accessor.getLevel();
@@ -70,7 +71,9 @@ public final class ArcaneAssemblerTooltip implements IBlockComponentProvider {
                     row.add(JadeUI.item(product));
                 }
             }
-            tooltip.add(row);
+            if (row.size() > 1) {
+                tooltip.add(row);
+            }
             String target = tag.getStringOr(ArcaneAssemblerProvider.TAG_TARGET, "");
             if (!target.isEmpty()) {
                 tooltip.add(JadeUI.text(
@@ -81,10 +84,9 @@ public final class ArcaneAssemblerTooltip implements IBlockComponentProvider {
         }
 
         tooltip.add(JadeUI.text(Component.translatable(
-                        "jade.thaumicenergistics_ce.arcane_assembler.vis",
-                        tag.getIntOr(ArcaneAssemblerProvider.TAG_VIS, 0),
-                        BlockEntityArcaneAssembler.totalVisBufferCapacity(),
-                        tag.getIntOr(ArcaneAssemblerProvider.TAG_AURA, 0))
+                        "jade.thaumicenergistics_ce.arcane_assembler.aura",
+                        tag.getIntOr(ArcaneAssemblerProvider.TAG_AURA, 0),
+                        tag.getIntOr(ArcaneAssemblerProvider.TAG_LIMIT, 0))
                 .withStyle(ChatFormatting.GRAY)));
 
         int discount = tag.getIntOr(ArcaneAssemblerProvider.TAG_DISCOUNT, 0);
@@ -102,10 +104,12 @@ public final class ArcaneAssemblerTooltip implements IBlockComponentProvider {
                     .withStyle(ChatFormatting.GRAY)));
         }
 
-        tooltip.add(JadeUI.text(Component.translatable(
-                        "jade.thaumicenergistics_ce.arcane_assembler.patterns",
-                        tag.getIntOr(ArcaneAssemblerProvider.TAG_PATTERNS, 0))
-                .withStyle(ChatFormatting.GRAY)));
+        if (tag.getIntOr(ArcaneAssemblerProvider.TAG_PATTERNS, 0) > 0) {
+            tooltip.add(JadeUI.text(Component.translatable(
+                            "jade.thaumicenergistics_ce.arcane_assembler.patterns",
+                            tag.getIntOr(ArcaneAssemblerProvider.TAG_PATTERNS, 0))
+                    .withStyle(ChatFormatting.GRAY)));
+        }
 
         Component wait = decode(tag, ArcaneAssemblerProvider.TAG_WAIT);
         if (wait != null) {

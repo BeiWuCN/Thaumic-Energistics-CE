@@ -1,8 +1,7 @@
 ---
 navigation:
   title: Distillation Patterns
-  position: 30
-  parent: thaumicenergistics_ce:automation.md
+  position: 110
   icon: thaumicenergistics_ce:distillation_encoder
 item_ids:
 - thaumicenergistics_ce:distillation_encoder
@@ -10,11 +9,14 @@ item_ids:
 
 # Distillation Patterns
 
-Use the <ItemLink id="thaumicenergistics_ce:distillation_encoder" /> when a processing pattern needs to describe essentia as an output.
+The <ItemLink id="thaumicenergistics_ce:distillation_encoder" /> creates processing patterns with essentia as the output. The crafting CPU considers a batch complete when all the listed outputs return to the network. If the pattern lists 8 Ignis and only 7 reach storage, the CPU will keep waiting for the last point.
 
-1. Put a blank pattern in the encoder.
-2. Set the source item. You can drag it from JEI into the source slot without moving an actual item there.
-3. Review the listed aspects and amounts. Encode the pattern for the yields that your processing setup will return.
-4. Insert the pattern in a supported provider and route the actual distillation outputs back into ME storage.
+## Measure one batch
 
-The encoded yield tells AE2 what to wait for. It does not run the furnace or return essentia by itself. If the machine finishes but the job stays pending, compare the aspects and amounts in the pattern with what actually reached the network.
+Pause anything else making or using those aspects. Note the amounts in the terminal, run one item through the furnace and let the [import bus](essentia-buses.md) empty the jars. The increase in each aspect is what your setup actually returns.
+
+Insert a blank pattern in the encoder. Drag the item from JEI into the input slot to set it without using one up. Compare the listed yields with your batch before encoding.
+
+Put the pattern in the Pattern Provider feeding the furnace. Order one batch and make sure all the outputs get back into ME storage before turning the other machines back on.
+
+<TECEGuideLink page="ae2:items-blocks-machines/patterns.md">AE2 · Patterns</TECEGuideLink>

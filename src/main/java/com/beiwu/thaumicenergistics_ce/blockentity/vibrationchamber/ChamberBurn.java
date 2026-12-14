@@ -66,7 +66,7 @@ final class ChamberBurn {
         BurnState next;
         if (!onNetwork) {
             next = BurnState.NO_NETWORK;
-        } else if (energy.isFull()) {
+        } else if (energy.isFull() || (burnTicksRemaining > 0 && energy.room() < tickPower())) {
             next = BurnState.PAUSED_FULL;
         } else if (burnTicksRemaining > 0) {
             next = BurnState.BURNING;

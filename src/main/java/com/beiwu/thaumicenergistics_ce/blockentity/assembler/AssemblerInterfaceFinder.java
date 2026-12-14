@@ -2,6 +2,9 @@ package com.beiwu.thaumicenergistics_ce.blockentity.assembler;
 
 import appeng.api.parts.IPartHost;
 import appeng.util.Platform;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -16,7 +19,7 @@ final class AssemblerInterfaceFinder {
 
     private final int pollInterval;
 
-    private @Nullable PartVisInterface nearbyInterface;
+    private List<PartVisInterface> nearbyInterfaces = List.of();
     private long nextInterfaceLookup;
 
     private int interfaceMissBackoff;
@@ -26,19 +29,28 @@ final class AssemblerInterfaceFinder {
         this.interfaceMissBackoff = pollInterval;
     }
 
-    @Nullable PartVisInterface nearby(ServerLevel server, BlockPos machinePos) {
-        PartVisInterface attached = attached(server, machinePos);
-        if (attached != null && attached.isActive()) return attached;
+    List<PartVisInterface> nearby(ServerLevel server, BlockPos machinePos) {
         long now = server.getGameTime();
-        if (now < nextInterfaceLookup) {
-            return nearbyInterface;
+        if (now >= nextInterfaceLookup) {
+            nearbyInterfaces = find(server, machinePos);
+            nextInterfaceLookup = now + interfaceMissBackoff;
+            interfaceMissBackoff = nearbyInterfaces.isEmpty()
+                    ? Math.min(INTERFACE_MISS_MAX, interfaceMissBackoff * 2)
+                    : pollInterval;
         }
-        nextInterfaceLookup = now + interfaceMissBackoff;
-        nearbyInterface = find(server, machinePos);
-        interfaceMissBackoff = nearbyInterface == null
-                ? Math.min(INTERFACE_MISS_MAX, interfaceMissBackoff * 2)
-                : pollInterval;
-        return nearbyInterface;
+
+        PartVisInterface attached = attached(server, machinePos);
+        if (attached == null || !attached.isActive()) {
+            return nearbyInterfaces;
+        }
+        List<PartVisInterface> ordered = new ArrayList<>(nearbyInterfaces.size() + 1);
+        ordered.add(attached);
+        for (PartVisInterface part : nearbyInterfaces) {
+            if (part != attached) {
+                ordered.add(part);
+            }
+        }
+        return ordered;
     }
 
     static @Nullable PartVisInterface attached(ServerLevel server, BlockPos machinePos) {
@@ -56,29 +68,26 @@ final class AssemblerInterfaceFinder {
         return inactive;
     }
 
-    private @Nullable PartVisInterface find(ServerLevel server, BlockPos machinePos) {
-        PartVisInterface best = null;
-        double bestDistance = Double.MAX_VALUE;
+    private List<PartVisInterface> find(ServerLevel server, BlockPos machinePos) {
+        record Candidate(PartVisInterface part, double distance) {}
+        List<Candidate> candidates = new ArrayList<>();
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         for (int x = -INTERFACE_RANGE; x <= INTERFACE_RANGE; x++) {
             for (int y = -INTERFACE_RANGE; y <= INTERFACE_RANGE; y++) {
                 for (int z = -INTERFACE_RANGE; z <= INTERFACE_RANGE; z++) {
                     cursor.setWithOffset(machinePos, x, y, z);
-                    if (!(server.getBlockEntity(cursor) instanceof IPartHost host)) {
+                    if (!server.hasChunkAt(cursor) || !(server.getBlockEntity(cursor) instanceof IPartHost host)) {
                         continue;
                     }
                     for (Direction side : Platform.DIRECTIONS_WITH_NULL) {
                         if (host.getPart(side) instanceof PartVisInterface part && part.isActive()) {
-                            double distance = cursor.distSqr(machinePos);
-                            if (distance < bestDistance) {
-                                bestDistance = distance;
-                                best = part;
-                            }
+                            candidates.add(new Candidate(part, cursor.distSqr(machinePos)));
                         }
                     }
                 }
             }
         }
-        return best;
+        candidates.sort(Comparator.comparingDouble(Candidate::distance));
+        return candidates.stream().map(Candidate::part).toList();
     }
 }

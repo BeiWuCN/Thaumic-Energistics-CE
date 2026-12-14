@@ -72,8 +72,6 @@ public class BlockEntityDistillationEncoder extends ThEBaseBlockEntity {
 
     private ItemStack cachedSource = ItemStack.EMPTY;
 
-    private int selectedAspect = -1;
-
     public BlockEntityDistillationEncoder(BlockPos pos, BlockState state) {
         super(TECEBlockEntities.DISTILLATION_ENCODER.get(), pos, state);
     }
@@ -88,9 +86,6 @@ public class BlockEntityDistillationEncoder extends ThEBaseBlockEntity {
         if (!ItemStack.matches(source, cachedSource)) {
             cachedSource = source.copy();
             aspects = source.isEmpty() ? List.of() : readAspects(source);
-            if (selectedAspect >= aspects.size()) {
-                selectedAspect = -1;
-            }
         }
         return aspects;
     }
@@ -114,25 +109,6 @@ public class BlockEntityDistillationEncoder extends ThEBaseBlockEntity {
         return aspect.unwrapKey().map(k -> k.identifier().toString()).orElse("");
     }
 
-    public @Nullable Holder<IAspect> selectedAspect() {
-        List<Holder<IAspect>> list = availableAspects();
-        return selectedAspect >= 0 && selectedAspect < list.size() ? list.get(selectedAspect) : null;
-    }
-
-    public int selectedAspectIndex() {
-        return selectedAspect;
-    }
-
-    public void setSelectedAspect(int index) {
-        if (index < -1 || index >= MAX_ASPECTS) {
-            return;
-        }
-        if (index != selectedAspect) {
-            selectedAspect = index;
-            setChanged();
-        }
-    }
-
     public long yieldFor(Holder<IAspect> aspect) {
         ItemStack source = inventory.getItem(SLOT_SOURCE);
         if (source.isEmpty() || aspect == null) {
@@ -146,7 +122,7 @@ public class BlockEntityDistillationEncoder extends ThEBaseBlockEntity {
     }
 
 
-    public boolean encode() {
+    public boolean encode(Holder<IAspect> aspect) {
         ItemStack blank = inventory.getItem(SLOT_BLANK);
         if (blank.isEmpty() || !AEItems.BLANK_PATTERN.is(blank)) {
             return false;
@@ -154,8 +130,7 @@ public class BlockEntityDistillationEncoder extends ThEBaseBlockEntity {
         if (!inventory.getItem(SLOT_ENCODED).isEmpty()) {
             return false;
         }
-        Holder<IAspect> aspect = selectedAspect();
-        if (aspect == null) {
+        if (!availableAspects().contains(aspect)) {
             return false;
         }
         ItemStack source = inventory.getItem(SLOT_SOURCE);
@@ -197,7 +172,6 @@ public class BlockEntityDistillationEncoder extends ThEBaseBlockEntity {
 
     public void setSourceTemplate(ItemStack stack) {
         inventory.setItem(SLOT_SOURCE, stack.isEmpty() ? ItemStack.EMPTY : stack.copyWithCount(1));
-        selectedAspect = -1;
         setChanged();
     }
 
@@ -213,7 +187,6 @@ public class BlockEntityDistillationEncoder extends ThEBaseBlockEntity {
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         ContainerHelper.saveAllItems(output, inventory.getItems());
-        output.putInt("SelectedAspect", selectedAspect);
     }
 
     @Override
@@ -224,7 +197,6 @@ public class BlockEntityDistillationEncoder extends ThEBaseBlockEntity {
         } else {
             loadLegacyInventory(input.read("Inventory", ItemStack.OPTIONAL_CODEC.listOf()).orElse(List.of()));
         }
-        selectedAspect = input.getIntOr("SelectedAspect", 0);
     }
 
     private void loadLegacyInventory(List<ItemStack> list) {

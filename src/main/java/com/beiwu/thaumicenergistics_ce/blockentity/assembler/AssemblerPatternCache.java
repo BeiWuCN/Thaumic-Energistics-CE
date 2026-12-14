@@ -46,7 +46,12 @@ final class AssemblerPatternCache {
         }
         List<IPatternDetails> details = new ArrayList<>();
         List<ThEArcanePattern> stored = core.patterns();
+        int overCapacity = 0;
         for (ThEArcanePattern pattern : stored) {
+            if (!machine.craftJob().canEverPay(pattern)) {
+                overCapacity++;
+                continue;
+            }
             ArcanePatternDetails detail = ArcanePatternDetails.of(
                     pattern,
                     machine.getLevel().registryAccess(),
@@ -59,7 +64,7 @@ final class AssemblerPatternCache {
                 details.add(detail);
             }
         }
-        if (details.size() < stored.size()) {
+        if (details.size() + overCapacity < stored.size()) {
             ThELog.LOG.warn(
                     "[assembler] at {} offers {} of the {} patterns in its knowledge core",
                     machine.getBlockPos(),

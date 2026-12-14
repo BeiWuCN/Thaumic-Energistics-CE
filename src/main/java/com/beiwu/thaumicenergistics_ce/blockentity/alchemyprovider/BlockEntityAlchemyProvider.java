@@ -32,7 +32,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+import com.beiwu.thaumicenergistics_ce.integration.ae2.bus.EssentiaBusActionSource;
 import org.jspecify.annotations.Nullable;
 import com.beiwu.thaumicenergistics_ce.block.BlockAlchemyProvider;
 import com.beiwu.thaumicenergistics_ce.registry.TECEBlockEntities;
@@ -57,6 +59,7 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
     private final AlchemyProviderBuffer buffer = new AlchemyProviderBuffer(this);
 
     private double cacheAE;
+    private double pendingEnergyRefund;
 
     private final ReceiverLinks links = new ReceiverLinks(this);
 
@@ -110,6 +113,7 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
         if (level == null || level.isClientSide()) {
             return TickRateModulation.IDLE;
         }
+        retryEnergyRefund();
         fillCache();
         if (!getMainNode().isActive() || !buffer.hasWork()) {
             if (pruneDeadReceivers()) {
@@ -140,8 +144,15 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
         if (accepted <= 0) {
             return 0;
         }
+        int[] inserted = {0};
+        onRollback(transaction, () -> refundLink(inserted[0]));
         int paid = chargeForLink(accepted);
-        return paid <= 0 ? 0 : buffer.insert(aspect, paid, transaction);
+        if (paid <= 0) {
+            return 0;
+        }
+        inserted[0] = buffer.insert(aspect, paid, transaction);
+        refundLink(paid - inserted[0]);
+        return inserted[0];
     }
 
     public int previewInsertFromLink(Holder<IAspect> aspect, int amount) {
@@ -208,15 +219,31 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
         if (available <= 0) {
             return 0;
         }
+        int[] moved = {0};
+        onRollback(transaction, () -> {
+            if (moved[0] > 0) {
+                long returned = storage.insert(key, moved[0], Actionable.MODULATE,
+                        new EssentiaBusActionSource(refundSource));
+                if (returned < moved[0] && level != null) {
+                    var drops = new java.util.ArrayList<net.minecraft.world.item.ItemStack>();
+                    key.addDrops(moved[0] - returned, drops, level, worldPosition);
+                    for (var stack : drops) {
+                        Block.popResource(level, worldPosition, stack);
+                    }
+                }
+                refundLink(moved[0]);
+            }
+        });
         int wanted = chargeForLink((int) Math.min(available, amount));
         if (wanted <= 0) {
             return 0;
         }
-        long moved = storage.extract(key, wanted, Actionable.MODULATE, actionSource);
-        if (moved > 0) {
+        moved[0] = (int) storage.extract(key, wanted, Actionable.MODULATE, new EssentiaBusActionSource(actionSource));
+        refundLink(wanted - moved[0]);
+        if (moved[0] > 0) {
             setChanged();
         }
-        return (int) Math.min(moved, Integer.MAX_VALUE);
+        return moved[0];
     }
 
     public int previewTakeForLink(Holder<IAspect> aspect, int amount) {
@@ -265,6 +292,43 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
         return 0;
     }
 
+    private static void onRollback(TransactionContext transaction, Runnable refund) {
+        new SnapshotJournal<Boolean>() {
+            @Override
+            protected Boolean createSnapshot() {
+                return Boolean.TRUE;
+            }
+
+            @Override
+            protected void revertToSnapshot(Boolean ignored) {
+                refund.run();
+            }
+        }.updateSnapshots(transaction);
+    }
+
+    private void refundLink(int units) {
+        if (units > 0) {
+            pendingEnergyRefund += PowerMultiplier.CONFIG.multiply(units * AE_PER_ESSENTIA);
+            retryEnergyRefund();
+            setChanged();
+        }
+    }
+
+    private void retryEnergyRefund() {
+        if (pendingEnergyRefund <= 0) {
+            return;
+        }
+        double retained = Math.min(Math.max(0, AE_CACHE - cacheAE),
+                PowerMultiplier.CONFIG.divide(pendingEnergyRefund));
+        cacheAE += retained;
+        pendingEnergyRefund -= PowerMultiplier.CONFIG.multiply(retained);
+        IEnergyService energy = networkEnergy();
+        if (energy != null && pendingEnergyRefund > 0) {
+            pendingEnergyRefund = energy.injectPower(pendingEnergyRefund, Actionable.MODULATE);
+        }
+        setChanged();
+    }
+
     private void fillCache() {
         if (cacheAE >= AE_CACHE) {
             return;
@@ -291,7 +355,13 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
                 break;
             }
             if (offered > 0) {
-                energy.extractAEPower(offered, Actionable.MODULATE, PowerMultiplier.CONFIG);
+                double extracted = energy.extractAEPower(offered, Actionable.MODULATE, PowerMultiplier.CONFIG);
+                shortfall = AE_PER_ESSENTIA - extracted;
+                if (shortfall > cacheAE) {
+                    pendingEnergyRefund += PowerMultiplier.CONFIG.multiply(extracted);
+                    retryEnergyRefund();
+                    break;
+                }
             }
             cacheAE -= shortfall;
             paid++;
@@ -334,7 +404,10 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
             } else if (accepted > 0) {
                 entry.setValue(amount - (int) accepted);
             }
-            changed |= accepted > 0;
+            if (accepted > 0) {
+                refundLink((int) accepted);
+                changed = true;
+            }
         }
         return changed;
     }
@@ -361,6 +434,7 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
         output.store("LinkedReceivers", Codec.LONG.listOf(),
                 links.all().stream().map(BlockPos::asLong).toList());
         output.putDouble("CacheAE", cacheAE);
+        output.putDouble("PendingEnergyRefund", pendingEnergyRefund);
         if (buffer.hasPendingDelivery()) {
             output.store("PendingDelivery", AspectList.CODEC, buffer.pendingContents());
         }
@@ -377,6 +451,7 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
         links.replace(positions);
         links.updateIdlePower();
         cacheAE = input.getDoubleOr("CacheAE", 0.0D);
+        pendingEnergyRefund = Math.max(0, input.getDoubleOr("PendingEnergyRefund", 0.0D));
         buffer.restorePending(input.read("PendingDelivery", AspectList.CODEC).orElse(AspectList.EMPTY));
         buffer.restore(input.read("Buffer", AspectList.CODEC).orElse(AspectList.EMPTY));
     }

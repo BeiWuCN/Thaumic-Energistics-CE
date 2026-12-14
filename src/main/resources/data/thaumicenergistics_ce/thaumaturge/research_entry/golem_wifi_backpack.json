@@ -15,10 +15,10 @@
   ],
   "stages": [
     {
-      "text": "tc.research_text.GOLEMWIFI",
+      "text": "tc.research_text.GOLEMWIFI.intro",
       "required_knowledge": [
         {
-          "type": "observation",
+          "type": "theory",
           "category": "thaumicenergistics_ce:thaumicenergistics_ce",
           "amount": 1
         }
@@ -46,6 +46,10 @@
     },
     {
       "aspect": "thaumaturge:vacuos",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:vinculum",
       "amount": 1
     }
   ],

@@ -139,7 +139,7 @@ public class PartArcaneCraftingTerminal extends AbstractTerminalPart
     }
 
 
-    public int supplyAura(int needVis, TransactionContext transaction) {
+    public int supplyAura(int needVis, boolean expanded, TransactionContext transaction) {
         if (needVis <= 0 || !isActive()) {
             return 0;
         }
@@ -148,7 +148,7 @@ public class PartArcaneCraftingTerminal extends AbstractTerminalPart
             return 0;
         }
         return TerminalAuraPayment.payChunkAura(
-                level, getBlockEntity().getBlockPos(), needVis, transaction);
+                level, getBlockEntity().getBlockPos(), needVis, expanded, transaction);
     }
 
     @Override
@@ -160,7 +160,8 @@ public class PartArcaneCraftingTerminal extends AbstractTerminalPart
     public appeng.api.networking.ticking.TickRateModulation tickingRequest(IGridNode node, int ticksSinceLast) {
         if (isActive() && TerminalAuraPayment.visConnectionInstalled(this)) {
             ItemStack wand = wandInv.getStackInSlot(WAND_SLOT);
-            ItemStack charged = TerminalAuraPayment.chargeWand(getLevel(), TerminalAuraPayment.visCard(this), wand);
+            ItemStack charged = TerminalAuraPayment.chargeWand(
+                    getLevel(), getMainNode().getGrid(), TerminalAuraPayment.visCard(this), wand);
             if (charged != wand) {
                 wandInv.setItemDirect(WAND_SLOT, charged);
                 saveChanges();

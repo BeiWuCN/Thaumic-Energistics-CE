@@ -70,12 +70,11 @@ final class EncoderAspectTable {
             found = List.of();
         }
 
-        if (!found.equals(aspects)) {
-            aspects = found;
-            if (localSelection >= aspects.size()) {
-                localSelection = -1;
-            }
+        if (!found.equals(aspects)
+                || !ItemStack.matches(menu.slots.get(MenuDistillationEncoder.MENU_SOURCE).getItem(), lastSourceItem)) {
+            localSelection = -1;
         }
+        aspects = found;
 
         aspectAmounts = List.copyOf(foundAmounts);
 
@@ -131,12 +130,8 @@ final class EncoderAspectTable {
     }
 
     int pickedIndex() {
-        int picked = pickedIndexRaw();
+        int picked = localSelection;
         return picked >= 0 && picked < aspects.size() && isRevealed(picked) ? picked : -1;
-    }
-
-    private int pickedIndexRaw() {
-        return encoder != null ? encoder.selectedAspectIndex() : localSelection;
     }
 
     void select(int index) {

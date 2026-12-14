@@ -44,10 +44,8 @@ final class AssemblerCraftJob {
     }
 
     boolean canEverPay(ThEArcanePattern pattern) {
-        if (craftCost(pattern) > AssemblerVisPool.IDLE_TARGET) {
-            return false;
-        }
-        return true;
+        return craftCost(pattern) <= owner.vis.craftLimit()
+                && owner.vis.fits(AssemblerVisSource.requiredOf(pattern));
     }
 
     void noteRefusal(Component why) {
@@ -57,8 +55,23 @@ final class AssemblerCraftJob {
         owner.craft.setLastRefusal(why);
     }
 
-    Component cannotPay(int price) {
-        return AssemblerStatus.tooExpensive(price, AssemblerVisPool.IDLE_TARGET);
+    Component cannotPay(ThEArcanePattern pattern) {
+        return cannotPay(craftCost(pattern), AssemblerVisSource.requiredOf(pattern));
+    }
+
+    Component cannotPay(int price, int[] counts) {
+        if (counts != null) {
+            for (int i = 0; i < counts.length; i++) {
+                int count = counts[i];
+                long cost = (long) count * ThEArcanePattern.CRYSTAL_SUBSTITUTE_VIS;
+                if (cost > owner.vis.aspectCapacity()) {
+                    return AssemblerStatus.refusalReason(AssemblerStatus.REFUSE_ASPECT,
+                            "Requires %s %s (capacity: %s)", (int) Math.min(cost, Integer.MAX_VALUE),
+                            AssemblerStatus.primalName(i), owner.vis.aspectCapacity());
+                }
+            }
+        }
+        return AssemblerStatus.tooExpensive(price, owner.vis.craftLimit());
     }
 
     @Nullable ThEArcanePattern resolveExternal(IPatternDetails details) {
@@ -120,7 +133,6 @@ final class AssemblerCraftJob {
                 owner.craft.setCraftPrice(craftCost(recovered));
                 owner.craft.setCraftCrystals(crystalStacksOf(recovered));
             }
-            owner.craft.setCraftTicks(owner.upgrades.ticksPerCraft());
             owner.craft.clearStall();
         } else {
             owner.craft.setCrafting(false);
@@ -156,7 +168,7 @@ final class AssemblerCraftJob {
             return false;
         }
         if (!canEverPay(details.pattern())) {
-            noteRefusal(cannotPay(craftCost(details.pattern())));
+            noteRefusal(cannotPay(details.pattern()));
             return false;
         }
         rememberInputs(inputHolder);
@@ -183,7 +195,7 @@ final class AssemblerCraftJob {
         }
         if (patternDetails instanceof ArcanePatternDetails details) {
             if (!canEverPay(details.pattern())) {
-                noteRefusal(cannotPay(craftCost(details.pattern())));
+                noteRefusal(cannotPay(details.pattern()));
                 return false;
             }
             rememberInputs(inputs);
@@ -196,7 +208,7 @@ final class AssemblerCraftJob {
             return false;
         }
         if (!canEverPay(resolved)) {
-            noteRefusal(cannotPay(craftCost(resolved)));
+            noteRefusal(cannotPay(resolved));
             return false;
         }
         rememberInputs(inputs);

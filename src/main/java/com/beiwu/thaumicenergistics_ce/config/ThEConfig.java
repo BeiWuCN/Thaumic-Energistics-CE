@@ -4,6 +4,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 
 public final class ThEConfig {
     public static final ModConfigSpec SPEC;
+    public static final ModConfigSpec.IntValue MONITOR_INGREDIENTS_PER_ROW;
     public static final ModConfigSpec.BooleanValue RESTRICT_ESSENTIA_VISIBILITY;
     public static final ModConfigSpec.BooleanValue ARCANE_ESSENTIA_ACCESS;
     public static final ModConfigSpec.BooleanValue PATTERN_PROVIDER_AE2;
@@ -90,6 +91,10 @@ public final class ThEConfig {
         GACHA_FLUIX_LONG_CHANCE = b.comment("Payout chance for a 180-second round with a Fluix Brain. Other lengths use linear interpolation.")
                 .translation("thaumicenergistics_ce.config.gachaBox.fluixChanceAt180Seconds")
                 .defineInRange("fluixChanceAt180Seconds", 0.60, 0.0, 1.0);
+        b.pop();
+        b.push("occultMonitor");
+        MONITOR_INGREDIENTS_PER_ROW = b.comment("Pedestal ingredient icons per row on the Occult Monitor.")
+                .defineInRange("ingredientsPerRow", 4, 1, 8);
         b.pop();
         SPEC = b.build();
     }

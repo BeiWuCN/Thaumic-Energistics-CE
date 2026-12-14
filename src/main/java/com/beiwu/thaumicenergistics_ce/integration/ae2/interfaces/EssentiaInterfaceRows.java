@@ -22,9 +22,7 @@ public final class EssentiaInterfaceRows {
                 continue;
             }
             long rest = held.amount() - returnToNetwork(held, network, source);
-            if (rest > 0) {
-            }
-            storage.setStack(slot, null);
+            storage.setStack(slot, rest > 0 ? new GenericStack(held.what(), rest) : null);
         }
     }
 

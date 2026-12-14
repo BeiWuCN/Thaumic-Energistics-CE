@@ -101,12 +101,12 @@ public class ScreenEssentiaCellWorkbench extends UpgradeableScreen<MenuEssentiaC
 
     @Override
     protected guideme.PageAnchor getHelpTopic() {
-        return TECEGuide.page("essentia-storage");
+        return TECEGuide.page("cell-workbench");
     }
 
     @Override
     protected void openHelp() {
-        TECEGuide.open(menu.getPlayer(), "essentia-storage");
+        TECEGuide.open(menu.getPlayer(), "cell-workbench");
     }
 
 }

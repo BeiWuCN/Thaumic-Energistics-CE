@@ -1,5 +1,15 @@
 package com.beiwu.thaumicenergistics_ce.item;
 
+import net.minecraft.world.level.Level;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.server.level.ServerLevel;
+import appeng.util.InteractionUtil;
+import appeng.recipes.game.StorageCellDisassemblyRecipe;
+import appeng.core.localization.PlayerMessages;
+import appeng.api.storage.StorageCells;
 import appeng.api.config.Actionable;
 import appeng.api.config.FuzzyMode;
 import appeng.api.stacks.AEKey;
@@ -69,6 +79,10 @@ public class ItemEssentiaCell extends Item implements IBasicCellItem {
 
     public static ItemEssentiaCell createCreative(Item.Properties properties) {
         return new ItemEssentiaCell(properties, "creative", Integer.MAX_VALUE / 1024, 0.0);
+    }
+
+    public static ItemEssentiaCell createMega(Item.Properties properties, int megabytes, double idleDrain) {
+        return new ItemEssentiaCell(properties, megabytes + "m", Math.multiplyExact(megabytes, 1024), idleDrain);
     }
 
     public String tier() {
@@ -157,6 +171,52 @@ public class ItemEssentiaCell extends Item implements IBasicCellItem {
     @Override
     public Optional<TooltipComponent> getTooltipImage(ItemStack stack) {
         return getCellTooltipImage(stack);
+    }
+
+
+    // ---- 拆解：与 AE2 的存储元件同一套手势与配方数据 ----
+
+    /** 潜行 + 右键空中拆解，和 AE2 元件一样。 */
+    @Override
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+        return disassemble(player.getItemInHand(hand), level, player, hand);
+    }
+
+    /** 潜行 + 右键方块同样拆解；不潜行就交回默认行为。 */
+    @Override
+    public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
+        return disassemble(stack, context.getLevel(), context.getPlayer(), context.getHand());
+    }
+
+    /**
+     * 拆不拆得成由 {@code ae2:storage_cell_disassembly} 决定：产物写在那份配方里，
+     * 没写拆解配方的等级（创造元件）自然不响应，本类不需要另一个开关。
+     */
+    private InteractionResult disassemble(ItemStack stack, Level level, @Nullable Player player, InteractionHand hand) {
+        if (player == null || !InteractionUtil.isInAlternateUseMode(player) || !(level instanceof ServerLevel server)) {
+            return InteractionResult.PASS;
+        }
+        List<ItemStack> results = StorageCellDisassemblyRecipe.getDisassemblyResult(server, stack.getItem());
+        if (results.isEmpty()) {
+            return InteractionResult.PASS;
+        }
+        var inventory = player.getInventory();
+        if (player.getItemInHand(hand) != stack) {
+            return InteractionResult.PASS;
+        }
+        // 有内容就先别拆：外壳能重做，源质丢了找不回来。
+        var cell = StorageCells.getCellInventory(stack, null);
+        if (cell != null && !cell.getAvailableStacks().isEmpty()) {
+            player.sendOverlayMessage(PlayerMessages.OnlyEmptyCellsCanBeDisassembled.text());
+            return InteractionResult.PASS;
+        }
+        player.setItemInHand(hand, ItemStack.EMPTY);
+        for (ItemStack result : results) {
+            inventory.placeItemBackInInventory(result.copy());
+        }
+        // 升级卡属于元件不属于外壳，拆完退回玩家。
+        getUpgrades(stack).forEach(inventory::placeItemBackInInventory);
+        return InteractionResult.SUCCESS;
     }
 
 

@@ -103,6 +103,7 @@ final class ArcanePatternLookup {
                 recipe.visCost(),
                 gate == null ? null : gate.entry(),
                 gate == null ? null : gate.stage().orElse(null),
+                gate != null && gate.negate(),
                 gridTags(layout),
                 true);
     }
@@ -277,18 +278,6 @@ final class ArcanePatternLookup {
     }
 
     private static List<TagKey<Item>> gridTags(Layout layout) {
-        List<TagKey<Item>> byCell = new ArrayList<>(ThEArcanePattern.MAX_GRID);
-        for (int row = 0; row < ThEArcanePattern.GRID_SIDE; row++) {
-            for (int column = 0; column < ThEArcanePattern.GRID_SIDE; column++) {
-                int index = row * layout.width() + column;
-                boolean inside = row < layout.height() && column < layout.width();
-                if (!inside || index < 0 || index >= layout.ingredients().size()) {
-                    byCell.add(null);
-                    continue;
-                }
-                byCell.add(tagOf(layout.ingredients().get(index)));
-            }
-        }
-        return byCell;
+        return layout.ingredients().stream().map(ArcanePatternLookup::tagOf).toList();
     }
 }

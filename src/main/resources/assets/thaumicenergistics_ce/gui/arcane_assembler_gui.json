@@ -3,7 +3,7 @@
   "_note": "Slot coordinates are the reference's own constants, cross-checked against the well rectangles measured in the art.",
   "_regions": "regions are [u, v, width, height] into the texture; regionDest is where each lands.",
   "_source": "Minecraft 1.21.1 Thaumic Energistics 2.3.9-alpha (ContainerArcaneAssembler / GuiArcaneAssembler).",
-  "imageWidth": 175,
+  "imageWidth": 197,
   "imageHeight": 231,
   "title": [
     6,
@@ -27,7 +27,7 @@
     175,
     24,
     1,
-    4
+    5
   ],
   "armorSlots": [
     152,
@@ -113,6 +113,12 @@
       102,
       176,
       129
+    ],
+    "extraUpgrade": [
+      174,
+      77,
+      23,
+      25
     ]
   },
   "regionDest": {
@@ -123,10 +129,15 @@
     "bottom": [
       0,
       102
+    ],
+    "extraUpgrade": [
+      174,
+      95
     ]
   },
   "panelOrder": [
     "top",
-    "bottom"
+    "bottom",
+    "extraUpgrade"
   ]
 }

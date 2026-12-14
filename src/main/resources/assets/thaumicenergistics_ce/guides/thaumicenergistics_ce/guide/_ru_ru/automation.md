@@ -1,28 +1,27 @@
 ---
 navigation:
-  title: Автоматизация эссенции и магического создания
-  position: 50
-  parent: thaumicenergistics_ce:index.md
+  title: Автокрафт в МЭ-сети
+  position: 140
   icon: thaumicenergistics_ce:alchemy_provider
-item_ids:
-- thaumicenergistics_ce:alchemy_provider
-- thaumicenergistics_ce:arcane_assembler
-- thaumicenergistics_ce:knowledge_core
-- thaumicenergistics_ce:knowledge_inscriber
 ---
 
-# Автоматизация эссенции и магического создания
+# Автокрафт в МЭ-сети
 
-Сначала решите, какую часть процесса должна взять на себя МЭ-сеть.
+Когда вы заказываете предмет, процессор ищет в сети рецепт с нужным результатом. Магический сборщик получает список рецептов с ядра знаний. Для печи состав сырья и выход эссенции указывают в шаблоне обработки.
 
-- [Перенос эссенции через МЭ-шины](essentia-buses.md)
-- [Автоматизация наполнения](infusion-automation.md)
-- [Шаблоны дистилляции](distillation-patterns.md)
+## Рецепты магического верстака
 
-## Алхимия
+Например, чтобы заказывать корпуса ячеек эссенции из терминала, запишите рецепт корпуса на ядро знаний.
 
-<ItemLink id="thaumicenergistics_ce:alchemy_provider" /> подаёт эссенцию по запросу соседнего совместимого устройства. При смене рецепта не нужно перенастраивать фильтр экспорта. Если подача остановилась, проверьте запас запрошенного аспекта в терминале.
+- <ItemLink id="thaumicenergistics_ce:knowledge_inscriber" /> записывает рецепт на ядро.
+- <ItemLink id="thaumicenergistics_ce:arcane_assembler" /> с этим ядром сообщает сети, что умеет делать корпус, и при заказе расходует вис.
 
-## Магическая сборка
+[Как записать первый рецепт](assembly.md)
 
-Запишите изученный рецепт в ядро знаний через <ItemLink id="thaumicenergistics_ce:knowledge_inscriber" />. Вставьте ядро, разложите ингредиенты как на магическом верстаке, проверьте результат и сохраните запись. Перенесите ядро в <ItemLink id="thaumicenergistics_ce:arcane_assembler" />, наладьте подачу предметов и vis, затем запустите задание.
+## Шаблоны обработки
+
+Здесь пригодится обычный шаблон обработки. Поставщик шаблонов отправит предмет в печь, а [шина импорта](essentia-buses.md) вернёт полученную эссенцию в сеть. Чтобы процессор знал, какие аспекты ждать и в каком количестве, [запишите их в шаблон](distillation-patterns.md).
+
+<TECEGuideLink page="ae2:items-blocks-machines/pattern_provider.md">AE2 · Поставщик шаблонов</TECEGuideLink>
+
+Когда эссенцию нужно расходовать, [тауматорий](alchemy-automation.md) и [алтарь наполнения](infusion-automation.md) сами запросят её через поставщиков. Катализатор в тауматорий и предметы на пьедесталы придётся подавать отдельно.

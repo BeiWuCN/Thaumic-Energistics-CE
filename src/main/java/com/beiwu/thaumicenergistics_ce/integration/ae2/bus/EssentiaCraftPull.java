@@ -3,6 +3,7 @@ package com.beiwu.thaumicenergistics_ce.integration.ae2.bus;
 import appeng.api.config.Actionable;
 import appeng.api.networking.IGridNode;
 import appeng.api.networking.security.IActionSource;
+import appeng.api.storage.MEStorage;
 import com.beiwu.thaumicenergistics_ce.integration.ae2.AEssentiaKey;
 import com.beiwu.thaumicenergistics_ce.part.EssentiaNeighbour;
 import com.beiwu.thaumicenergistics_ce.integration.ae2.EssentiaMEStorage;
@@ -18,7 +19,7 @@ import net.minecraft.server.level.ServerLevel;
 public final class EssentiaCraftPull {
     private EssentiaCraftPull() {}
 
-    public static void pull(ServerLevel level, BlockPos target, Direction face, IGridNode node) {
+    public static void pull(ServerLevel level, BlockPos target, Direction face, IGridNode node, MEStorage busInventory) {
         var grid = node.getGrid();
         if (!node.isActive() || grid == null) {
             return;
@@ -38,6 +39,9 @@ public final class EssentiaCraftPull {
                 continue;
             }
             long wanted = Math.min(crafting.getRequestedAmount(key), entry.amount());
+            if (wanted > 0) {
+                wanted = busInventory.extract(key, wanted, Actionable.SIMULATE, source);
+            }
             if (wanted <= 0) {
                 continue;
             }

@@ -10,6 +10,7 @@ final class EncoderActions {
     private EncoderActions() {}
 
     static void selectAspect(MenuDistillationEncoder host, int index) {
+        host.table.refresh();
         if (index < -1 || index >= host.table.aspectCount()) {
             return;
         }
@@ -17,15 +18,15 @@ final class EncoderActions {
             return;
         }
         host.table.select(index);
-        if (host.encoder != null) {
-            host.encoder.setSelectedAspect(index);
-            host.table.refresh();
-        }
     }
 
     static void encode(MenuDistillationEncoder host) {
         if (host.encoder != null) {
-            host.encoder.encode();
+            host.table.refresh();
+            var aspect = host.table.pickedAspect();
+            if (aspect != null && host.stillValid(host.owner)) {
+                host.encoder.encode(aspect);
+            }
             host.table.refresh();
         }
     }

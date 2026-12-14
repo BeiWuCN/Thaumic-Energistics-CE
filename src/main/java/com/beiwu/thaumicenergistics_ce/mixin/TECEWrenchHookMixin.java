@@ -12,7 +12,12 @@ import java.util.List;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
+import com.beiwu.thaumicenergistics_ce.item.ThaumicTools;
+import org.spongepowered.asm.mixin.Unique;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -64,5 +69,23 @@ abstract class TECEWrenchHookMixin {
         }
         drops.forEach(player.getInventory()::placeItemBackInInventory);
         callback.setReturnValue(InteractionResult.SUCCESS);
+    }
+
+    @WrapMethod(method = "onPlayerUseBlock")
+    private static InteractionResult tece$wearAfterAe2WrenchUse(Player player, Level level,
+            InteractionHand hand, BlockHitResult hit, Operation<InteractionResult> original) {
+        InteractionResult result = original.call(player, level, hand, hit);
+        if (level instanceof ServerLevel && result.consumesAction()) {
+            tece$wearWrench(player, hand);
+        }
+        return result;
+    }
+
+    @Unique
+    private static void tece$wearWrench(Player player, InteractionHand hand) {
+        ItemStack wrench = player.getItemInHand(hand);
+        if (!player.isCreative() && wrench.getItem() instanceof ThaumicTools.Wrench) {
+            wrench.hurtAndBreak(1, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
+        }
     }
 }

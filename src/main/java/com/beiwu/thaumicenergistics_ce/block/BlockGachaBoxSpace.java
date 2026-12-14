@@ -72,11 +72,21 @@ public final class BlockGachaBoxSpace extends Block {
         return super.playerWillDestroy(level, pos, state, player);
     }
 
+    @Override
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+        if (!level.getBlockState(pos).is(this)) {
+            breakBoxBelow(level, pos.below(), false);
+        }
+    }
+
     private static void breakBoxBelow(Level level, BlockPos boxPos, boolean dropItem) {
-        if (!(level.getBlockEntity(boxPos) instanceof BlockEntityGachaBox box)) {
+        BlockState base = level.getBlockState(boxPos);
+        if (!base.is(TECEBlocks.GACHA_BOX.get())
+                || !(level.getBlockEntity(boxPos) instanceof BlockEntityGachaBox box)) {
             return;
         }
-        box.dropContents(level.getBlockState(boxPos).getValue(BlockGachaBox.JAR));
+        box.dropContents(base.getValue(BlockGachaBox.JAR));
         if (dropItem) {
             Block.popResource(level, boxPos, new ItemStack(TECEBlocks.GACHA_BOX.get()));
         }

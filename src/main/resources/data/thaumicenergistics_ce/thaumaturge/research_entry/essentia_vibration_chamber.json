@@ -14,10 +14,10 @@
   ],
   "stages": [
     {
-      "text": "tc.research_text.ESSENTIAVIBRATIONCHAMBER",
+      "text": "tc.research_text.ESSENTIAVIBRATIONCHAMBER.intro",
       "required_knowledge": [
         {
-          "type": "observation",
+          "type": "theory",
           "category": "thaumicenergistics_ce:thaumicenergistics_ce",
           "amount": 1
         }
@@ -36,15 +36,15 @@
       "amount": 2
     },
     {
-      "aspect": "thaumaturge:motus",
-      "amount": 1
-    },
-    {
       "aspect": "thaumaturge:ignis",
       "amount": 1
     },
     {
       "aspect": "thaumaturge:machina",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:motus",
       "amount": 1
     }
   ],

@@ -69,6 +69,9 @@ public abstract class IOBusRecoveryMixin extends UpgradeablePart implements Esse
     private void tce$returnRecovery(IGridNode node, int elapsed,
             CallbackInfoReturnable<TickRateModulation> callback) {
         var part = (IOBusPart) (Object) this;
+        if (tce$recovery != null && part.getMainNode().isActive()) {
+            tce$recovery.retryPowerRefund(node.getGrid().getEnergyService());
+        }
         if (tce$recovery != null && !tce$recovery.isEmpty() && part.getMainNode().isActive()) {
             long returned = tce$recovery.returnToNetwork(node.getGrid().getStorageService().getInventory(),
                     IActionSource.ofMachine(part),
@@ -81,7 +84,7 @@ public abstract class IOBusRecoveryMixin extends UpgradeablePart implements Esse
     @Inject(method = "tickingRequest", at = @At("RETURN"), cancellable = true)
     private void tce$retryRecovery(IGridNode node, int elapsed,
             CallbackInfoReturnable<TickRateModulation> callback) {
-        if (tce$recovery != null && !tce$recovery.isEmpty()
+        if (tce$recovery != null && tce$recovery.hasPendingRecovery()
                 && callback.getReturnValue() == TickRateModulation.SLEEP) {
             callback.setReturnValue(TickRateModulation.SLOWER);
         }
@@ -89,7 +92,7 @@ public abstract class IOBusRecoveryMixin extends UpgradeablePart implements Esse
 
     @Inject(method = "getTickingRequest", at = @At("RETURN"), cancellable = true)
     private void tce$wakeLoadedRecovery(IGridNode node, CallbackInfoReturnable<TickingRequest> callback) {
-        if (tce$recovery != null && !tce$recovery.isEmpty()) {
+        if (tce$recovery != null && tce$recovery.hasPendingRecovery()) {
             var original = callback.getReturnValue();
             callback.setReturnValue(new TickingRequest(original.minTickRate(), original.maxTickRate(),
                     false, original.initialTickRate()));

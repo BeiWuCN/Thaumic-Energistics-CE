@@ -56,7 +56,7 @@ public class BlockEntityArcaneAssembler extends ThEBaseBlockEntity
     public static final int PREVIEW_SLOT_START = GEAR_SLOT_START + GEAR_SLOT_COUNT;
     public static final int PREVIEW_SLOT_COUNT = 9;
     public static final int UPGRADE_SLOT_START = PREVIEW_SLOT_START + PREVIEW_SLOT_COUNT;
-    public static final int UPGRADE_SLOT_COUNT = 4;
+    public static final int UPGRADE_SLOT_COUNT = AssemblerUpgrades.MAX_SPEED_UPGRADES + 1;
     public static final int SLOT_COUNT = UPGRADE_SLOT_START + UPGRADE_SLOT_COUNT;
 
     public static final List<ResourceKey<IAspect>> PRIMALS = TTAspects.PRIMALS;
@@ -113,6 +113,8 @@ public class BlockEntityArcaneAssembler extends ThEBaseBlockEntity
     public SimpleContainer getInventory() { return inventory; }
     public boolean isCrafting() { return craft.isCrafting(); }
     public boolean isActive() { return active; }
+    public int getCraftVisLimit() { return vis.craftLimit(); }
+    public int getAspectCapacity() { return vis.aspectCapacity(); }
     public int getBufferedVis() { return vis.bufferedVis(); }
     public int getAspectVis(int index) { return vis.aspectVis(index); }
 

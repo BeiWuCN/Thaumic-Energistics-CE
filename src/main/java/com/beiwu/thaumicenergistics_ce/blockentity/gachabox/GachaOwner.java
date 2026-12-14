@@ -39,7 +39,7 @@ final class GachaOwner {
         if (uuid == null) {
             return null;
         }
-        return server.getPlayerByUUID(uuid) instanceof ServerPlayer bound ? bound : null;
+        return server.getServer().getPlayerList().getPlayer(uuid);
     }
 
     boolean mayTakeBrain(Player player) {

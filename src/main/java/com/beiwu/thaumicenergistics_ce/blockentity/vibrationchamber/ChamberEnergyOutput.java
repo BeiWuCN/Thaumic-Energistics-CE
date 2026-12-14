@@ -31,7 +31,7 @@ final class ChamberEnergyOutput {
     }
 
     boolean isFull() {
-        return room() <= FULL_MARGIN;
+        return room() < FULL_MARGIN;
     }
 
     void add(double amount) {

@@ -14,7 +14,7 @@
   ],
   "stages": [
     {
-      "text": "tc.research_text.FOCUS_AEWRENCH",
+      "text": "tc.research_text.FOCUS_AEWRENCH.intro",
       "required_knowledge": [
         {
           "type": "observation",

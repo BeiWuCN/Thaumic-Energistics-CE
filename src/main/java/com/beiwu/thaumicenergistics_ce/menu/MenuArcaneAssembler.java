@@ -136,7 +136,7 @@ public class MenuArcaneAssembler extends AbstractContainerMenu {
                     upgrades.columnY(i)) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
-                    return AEItems.SPEED_CARD.is(stack);
+                    return com.beiwu.thaumicenergistics_ce.blockentity.assembler.AssemblerUpgrades.accepts(machine, stack);
                 }
 
                 @Override
@@ -206,6 +206,10 @@ public class MenuArcaneAssembler extends AbstractContainerMenu {
         return readout.getBufferedVis();
     }
 
+    public int getBarCapacity() {
+        return assembler == null ? BlockEntityArcaneAssembler.aspectVisBufferCapacity() : assembler.getAspectCapacity();
+    }
+
     public int getBarVis(int column) {
         return readout.getBarVis(column);
     }
@@ -237,7 +241,7 @@ public class MenuArcaneAssembler extends AbstractContainerMenu {
             if (stack.is(TECEItems.KNOWLEDGE_CORE.get())) {
                 merged = moveItemStackTo(stack, IDX_CORE, IDX_CORE + 1, false);
             }
-            if (!merged && AEItems.SPEED_CARD.is(stack)) {
+            if (!merged && (AEItems.SPEED_CARD.is(stack) || stack.is(TECEItems.VIS_CONNECTION_CARD.get()))) {
                 merged = moveItemStackTo(stack, IDX_UPGRADE_START, IDX_UPGRADE_END, false);
             }
             if (!merged && !GearSlots.isGear(stack)) {

@@ -1,8 +1,7 @@
 ---
 navigation:
   title: 炼金塔自动化
-  position: 15
-  parent: thaumicenergistics_ce:automation.md
+  position: 160
   icon: thaumicenergistics_ce:alchemy_provider
 item_ids:
 - thaumicenergistics_ce:alchemy_provider
@@ -12,21 +11,24 @@ item_ids:
 
 # 炼金塔自动化
 
-<ItemLink id="thaumicenergistics_ce:alchemy_provider" /> 可以从 ME 库存向炼金塔发配源质。炼金塔负责选择配方和请求要素，催化剂的投入和产物的收集走独立的物品路线。
+神秘炼金塔知道一份配方需要多少源质，所以你用不着给每种要素各接一根管道。把<ItemLink id="thaumicenergistics_ce:alchemy_provider" />贴在塔上，选好配方，塔就会通过它从ME网络里取源质。你只要负责往里送催化剂，再想办法接住从正面飞出来的成品。
 
-## 搭建炼金塔
+## 一座塔
 
 <GameScene zoom="2.6" interactive={true} background="transparent">
   <ImportStructure src="assets/alchemy-wired.snbt" />
   <IsometricCamera yaw="22" pitch="22" />
 </GameScene>
 
-1. 从下往上放置岩浆块、坩埚和炼金塔。炼金塔占两格高，放置时顶部要留空。
-2. 留出塔的正面作为产物出口。把炼金供应器贴在塔下半部的一侧，用线缆接入供电的 ME 网络。示意图用能源接收器和驱动器。给接收器供电，并在驱动器里放入源质存储元件。
-3. 在塔的界面里放入催化剂并选中已解锁的坩埚配方。到源质终端核对配方要求的要素，炼金塔开工后会按需请求。
-4. 先确认单次合成能完成，再用漏斗从下半部侧面送入催化剂。在正面出口前方的下方放漏斗，接住弹出的产物，再送入箱子或导回 ME。
+从下往上放好岩浆块、坩埚和神秘炼金塔。塔本身占2格高。把炼金供应器贴在塔下半部的侧面，正面留给成品。图中的能源接收器需要外部<TECEGuideLink page="ae2:ae2-mechanics/energy.md">供电</TECEGuideLink>，驱动器里则要有存着所需源质的元件。
 
-## 无线接线
+放入一份催化剂，选中你已经解锁的坩埚配方。等第一件成品从塔里弹出来，你就知道收料的漏斗该放哪儿了。把它放在出口前方低1格的位置，接到箱子上。再往塔下半部空着的一侧接个漏斗，就能连续送入催化剂。
+
+如果催化剂一直留在塔里，看看坩埚有没有加热，塔有没有收到暂停工作的红石信号。还差哪种源质，可以在[源质终端](terminals.md)里查库存。
+
+## 再加一座塔
+
+第二座塔不用再接一条ME线缆。在塔下半部装上<ItemLink id="thaumicenergistics_ce:alchemy_provider_connection" />，让它和第一座塔共用供应器。图中的紫线就是这条无线连接。
 
 <GameScene zoom="2.6" interactive={true} background="transparent">
   <ImportStructure src="assets/alchemy-wireless.snbt" />
@@ -34,13 +36,10 @@ item_ids:
   <LineAnnotation color="#9b78ff" from="0.5 2 2.5" to="3.68 3.51 2.5" alwaysOnTop={false} thickness="0.06" />
 </GameScene>
 
-紫线表示无线绑定。接收器不占用频道，ME 线缆只接供应器。供应器内置 1.6 kAE 缓存。
+拿着<ItemLink id="thaumicenergistics_ce:wireless_connector" />，依次潜行右击接收器和供应器。想知道一座塔接到了哪台供应器上，直接右击接收器就能看。
 
-1. 把 <ItemLink id="thaumicenergistics_ce:alchemy_provider_connection" /> 贴在塔下半部的侧面。炼金供应器接 ME，放在同一维度、距离接收器 32 格以内。
-2. 手持 <ItemLink id="thaumicenergistics_ce:wireless_connector" />，先潜行右击接收器，再潜行右击供应器。绑定后可用工具普通右击接收器查看连接信息。
+一台供应器最多带8台接收器。接收器要在同一维度、距离供应器32格以内。它们不占频道，每台会给供应器增加5AE/t的待机耗电。供应器本身能缓存1.6kAE。
 
-## 不开工时检查
+## 拆掉供应器之前
 
-- 确认塔下方的热源、催化剂和已选配方，并检查塔是否被红石信号暂停。
-- 确认供应器已接入供电的 ME 网络，且网络中有当前请求的要素。无线发配还需要供应器所在区块已加载。
-- 塔停止请求后，未交付的源质会在 ME 有空间时退回。供应器离线或无线接收器解绑时，未交付的源质留在方块内。拆除方块会丢弃它的缓存。已经被炼金塔接收的源质仍保留在塔内。
+让塔停止请求源质，等供应器把还没送出去的部分退回原网络，再拆线。已经送到塔里的源质会留在塔里。如果元件满了，拆下供应器时别忘了捡起地上的安瓿。

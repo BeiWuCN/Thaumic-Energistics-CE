@@ -38,8 +38,8 @@ public final class TerminalWorkbenchVis {
             return 0;
         }
         PartArcaneCraftingTerminal part = terminal.part();
-        return part != null ? part.supplyAura(need, transaction)
+        return part != null ? part.supplyAura(need, terminal.visConnection(), transaction)
                 : terminal.payer() == null ? 0
-                : TerminalAuraPayment.payChunkAura(player.level(), player.blockPosition(), need, transaction);
+                : TerminalAuraPayment.payChunkAura(player.level(), player.blockPosition(), need, terminal.visConnection(), transaction);
     }
 }

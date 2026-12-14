@@ -20,6 +20,8 @@ public final class AssemblerStatus {
 
 
     static final String WAIT_NO_POWER = "no_power";
+    static final String WAIT_RELAY = "relay";
+    static final String REFUSE_ASPECT = "aspect_limit";
     static final String WAIT_NO_VIS = "no_vis";
     static final String WAIT_NO_CRYSTALS = "no_crystals";
     static final String WAIT_NO_CRYSTALS_RECHECK = "no_crystals_recheck";
@@ -33,7 +35,7 @@ public final class AssemblerStatus {
     public static List<String> tooltipReasonKeys() {
         List<String> keys = new ArrayList<>();
         for (String key : List.of(
-                WAIT_NO_POWER, WAIT_NO_VIS, WAIT_NO_CRYSTALS, WAIT_NO_CRYSTALS_RECHECK, WAIT_NO_ROOM)) {
+                WAIT_NO_POWER, WAIT_RELAY, WAIT_NO_VIS, WAIT_NO_CRYSTALS, WAIT_NO_CRYSTALS_RECHECK, WAIT_NO_ROOM)) {
             keys.add("jade.thaumicenergistics_ce.arcane_assembler.wait_reason." + key);
         }
         for (String key : List.of(
@@ -41,17 +43,19 @@ public final class AssemblerStatus {
                 REFUSE_BUSY,
                 REFUSE_NOT_ARCANE,
                 REFUSE_UNRESOLVED,
-                REFUSE_TOO_EXPENSIVE)) {
+                REFUSE_ASPECT, REFUSE_TOO_EXPENSIVE)) {
             keys.add("jade.thaumicenergistics_ce.arcane_assembler.refuse_reason." + key);
         }
         return keys;
     }
 
+    static Component primalName(int index) {
+        String name = BlockEntityArcaneAssembler.PRIMALS.get(index).identifier().getPath();
+        return Component.translatableWithFallback("aspect.thaumaturge." + name,
+                Character.toUpperCase(name.charAt(0)) + name.substring(1));
+    }
+
     static Component tooExpensive(int price, int capacity) {
-        return refusalReason(
-                REFUSE_TOO_EXPENSIVE,
-                "the recipe costs %s vis, exceeding the available vis capacity of %s",
-                price,
-                capacity);
+        return refusalReason(REFUSE_TOO_EXPENSIVE, "Requires %s Vis (limit: %s Vis)", price, capacity);
     }
 }

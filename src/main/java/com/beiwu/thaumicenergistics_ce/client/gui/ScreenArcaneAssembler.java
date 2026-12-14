@@ -28,11 +28,10 @@ public class ScreenArcaneAssembler extends AbstractContainerScreen<MenuArcaneAss
     private static final Identifier FALLBACK_TEXTURE =
             Identifier.fromNamespaceAndPath(ThEIds.MODID, "textures/gui/arcane_assembler.png");
 
-    private static final int VIS_BAR_MAX = BlockEntityArcaneAssembler.aspectVisBufferCapacity();
 
     private static final String[] ASPECT_NAMES = {"air", "water", "fire", "order", "entropy", "earth"};
 
-    private static final int FB_WIDTH = 175;
+    private static final int FB_WIDTH = 197;
     private static final int FB_HEIGHT = 231;
 
     private static final int FILL_TOP = 240;
@@ -150,7 +149,7 @@ public class ScreenArcaneAssembler extends AbstractContainerScreen<MenuArcaneAss
 
             return progress;
         }
-        return Math.clamp(menu.getBarVis(index) / (float) VIS_BAR_MAX, 0.0F, 1.0F);
+        return Math.clamp(menu.getBarVis(index) / (float) menu.getBarCapacity(), 0.0F, 1.0F);
     }
 
 

@@ -1,8 +1,7 @@
 ---
 navigation:
   title: Thaumic Crystals
-  position: 60
-  parent: thaumicenergistics_ce:index.md
+  position: 30
   icon: thaumicenergistics_ce:mystic_crystal
 item_ids:
 - thaumicenergistics_ce:mystic_crystal
@@ -17,6 +16,14 @@ item_ids:
 
 # Thaumic Crystals
 
-Thaumic Crystals are used in the mod's circuit boards, processors, and tools. The Thaumonomicon shows the infusion recipes for turning budding quartz into budding Thaumic Crystal blocks.
+Save a budding Certus Quartz block for the infusion recipe in your Thaumonomicon. The budding Thaumic Crystal block you get back grows clusters on its exposed faces. Give it some room and put a powered <ItemLink id="ae2:growth_accelerator" /> against one face to speed things up.
 
-Leave space on the faces of a budding block so clusters can grow. An <ItemLink id="ae2:growth_accelerator" /> can speed up a budding Thaumic Crystal block beside it. Harvest the crystals and use them to make circuit boards or upgrade your equipment.
+<TECEGuideLink page="ae2:items-blocks-machines/growth_accelerator.md">AE2 · Growth Accelerator</TECEGuideLink>
+
+Wait for a full cluster before harvesting. Fortune gives you more crystals, while Silk Touch lets you take the cluster home intact. Leave the budding block in place for the next crop.
+
+## From crystal to processor
+
+Make the press using the crucible recipe in your book. Run a crystal through the Inscriber with that press to print the circuit board.
+
+Take out the press. Put the board on top, Printed Silicon on the bottom and **Salis Mundus in the middle**. On an existing processor line, change the middle input from redstone to Salis Mundus.

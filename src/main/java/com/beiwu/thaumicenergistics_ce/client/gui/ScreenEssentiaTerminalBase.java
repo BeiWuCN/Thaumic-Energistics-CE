@@ -51,8 +51,11 @@ public abstract class ScreenEssentiaTerminalBase<M extends MenuEssentiaTerminalB
         graphics.pose().popMatrix();
     }
 
+    private boolean depositPressed;
+
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (event.button() == 1) depositPressed = false;
         Slot hit = null;
         for (Slot slot : menu.slots) {
             if (slot.isActive() && isHovering(slot.x, slot.y, 16, 16, event.x(), event.y())) {
@@ -118,9 +121,19 @@ public abstract class ScreenEssentiaTerminalBase<M extends MenuEssentiaTerminalB
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        if (event.button() == 1 && depositPressed) {
+            depositPressed = false;
+            return true;
+        }
+        return super.mouseReleased(event);
+    }
+
     private boolean handleRightClick(Slot hit, ItemStack container, boolean shift) {
         if (shift && hit != null && menu.isPlayerSideSlot(hit)
                 && EssentiaFillHelper.isSupportedContainer(hit.getItem())) {
+            depositPressed = true;
             ClientPacketDistributor.sendToServer(new EssentiaDepositPayload(menu.containerId, menu.slots.indexOf(hit)));
             return true;
         }
@@ -130,6 +143,7 @@ public abstract class ScreenEssentiaTerminalBase<M extends MenuEssentiaTerminalB
         if (EssentiaFillHelper.isContainerEmpty(container)) {
             return !TcRegistry.isPhial(container);
         }
+        depositPressed = true;
         ClientPacketDistributor.sendToServer(new EssentiaDepositPayload(menu.containerId, whereHeld()));
         return true;
     }

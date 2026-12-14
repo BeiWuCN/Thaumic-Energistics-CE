@@ -19,6 +19,7 @@ final class AssemblerPersistence {
         } finally {
             machine.suppressNotify = false;
         }
+        machine.vis.refreshCapacity();
         machine.upgrades.recalculateGearDiscount();
         machine.upgrades.recountSpeedUpgrades();
         machine.patternCache.invalidate();

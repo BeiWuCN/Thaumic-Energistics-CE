@@ -14,10 +14,10 @@
   ],
   "stages": [
     {
-      "text": "tc.research_text.DISTILLATIONENCODER",
+      "text": "tc.research_text.DISTILLATIONENCODER.intro",
       "required_knowledge": [
         {
-          "type": "observation",
+          "type": "theory",
           "category": "thaumicenergistics_ce:thaumicenergistics_ce",
           "amount": 1
         }
@@ -48,5 +48,5 @@
       "amount": 1
     }
   ],
-  "complexity": 3
+  "complexity": 2
 }

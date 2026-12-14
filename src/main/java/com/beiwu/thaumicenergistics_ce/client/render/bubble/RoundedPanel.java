@@ -1,16 +1,32 @@
 package com.beiwu.thaumicenergistics_ce.client.render.bubble;
 
+import com.beiwu.thaumicenergistics_ce.ThEIds;
+import com.mojang.blaze3d.pipeline.ColorTargetState;
+import com.mojang.blaze3d.pipeline.DepthStencilState;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.platform.CompareOp;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import org.joml.Matrix4f;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.rendertype.RenderSetup;
+import net.minecraft.client.renderer.rendertype.RenderType;
 
 final class RoundedPanel {
 
-    private static final int PANEL_FILL = 0xF0100010;
-    private static final int BORDER_TOP = 0x505000FF;
-    private static final int BORDER_BOTTOM = 0x5028007F;
+    private static final RenderPipeline PANEL_PIPELINE = RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)
+            .withLocation(ThEIds.id("pipeline/occult_monitor_panel"))
+            .withCull(false)
+            .withColorTargetState(ColorTargetState.DEFAULT)
+            .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, true))
+            .build();
+    private static final RenderType PANEL = RenderType.create("tece_occult_monitor_panel",
+            RenderSetup.builder(PANEL_PIPELINE).createRenderSetup());
+
+    private static final int PANEL_FILL = 0xFF100010;
+    private static final int BORDER_TOP = 0xFF250060;
+    private static final int BORDER_BOTTOM = 0xFF180035;
     private static final float CORNER_RADIUS = 2.0F;
 
     private static final float BORDER_Z = -0.08F;
@@ -20,7 +36,7 @@ final class RoundedPanel {
 
     static void submit(
             SubmitNodeCollector collector, PoseStack pose, float left, float top, float right, float bottom) {
-        collector.submitCustomGeometry(pose, RenderTypes.debugQuads(), (entry, quads) -> {
+        collector.submitCustomGeometry(pose, PANEL, (entry, quads) -> {
             Matrix4f matrix = entry.pose();
             roundedFill(
                     quads, matrix, left, top, right, bottom, CORNER_RADIUS, BORDER_TOP, BORDER_BOTTOM, BORDER_Z);
@@ -130,15 +146,5 @@ final class RoundedPanel {
         int g = (int) (((from >> 8) & 0xFF) + (((to >> 8) & 0xFF) - ((from >> 8) & 0xFF)) * f);
         int b = (int) ((from & 0xFF) + ((to & 0xFF) - (from & 0xFF)) * f);
         return (a << 24) | (r << 16) | (g << 8) | b;
-    }
-
-    static int colourOf(int tier) {
-        return switch (tier) {
-            case 1 -> 0xFF55FF55;
-            case 2 -> 0xFFAAFF55;
-            case 3 -> 0xFFFFFF55;
-            case 4 -> 0xFFFFAA55;
-            default -> 0xFFFF5555;
-        };
     }
 }

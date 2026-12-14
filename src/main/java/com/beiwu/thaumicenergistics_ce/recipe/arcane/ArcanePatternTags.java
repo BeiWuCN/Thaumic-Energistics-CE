@@ -80,6 +80,9 @@ final class ArcanePatternTags {
         if (pattern.researchStage() != null) {
             tag.putInt("ResearchStage", pattern.researchStage());
         }
+        if (pattern.negateResearch()) {
+            tag.putBoolean("NegateResearch", true);
+        }
         return tag;
     }
 
@@ -148,6 +151,7 @@ final class ArcanePatternTags {
                 tag.getIntOr("BaseVis", 0),
                 research,
                 stage,
+                tag.getBooleanOr("NegateResearch", false),
                 cellTags,
                 // 旧核心没有这个字段，那几个样板一直是展开标签的。
                 tag.getBooleanOr("Substitution", true));

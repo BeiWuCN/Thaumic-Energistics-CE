@@ -57,6 +57,7 @@ public final class ThaumicEnergisticsCE {
 
         TECEBlocks.register(modBus);
         TECEItems.register(modBus);
+        com.beiwu.thaumicenergistics_ce.integration.megacells.MegaEssentiaCells.register(modBus);
         if (net.neoforged.fml.ModList.get().isLoaded("neoecoae")) {
             EcoEssentiaMatrices.register(modBus);
         }
@@ -170,6 +171,12 @@ public final class ThaumicEnergisticsCE {
 
         event.registerBlockEntity(
                 AspectCapabilities.CONTAINER,
+                com.leclowndu93150.thaumaturge.registry.TTBlockEntities.ESSENTIA_RESERVOIR.get(),
+                (reservoir, side) -> side == null
+                        ? new com.beiwu.thaumicenergistics_ce.compat.thaumaturge.ReservoirInfusionSource(reservoir)
+                        : null);
+        event.registerBlockEntity(
+                AspectCapabilities.CONTAINER,
                 TECEBlockEntities.INFUSION_PROVIDER.get(),
                 (blockEntity, context) -> (IAspectSource)
                         blockEntity);
@@ -215,6 +222,7 @@ public final class ThaumicEnergisticsCE {
     }
 
     private static void registerUpgrades() {
+        com.beiwu.thaumicenergistics_ce.integration.megacells.MegaEssentiaCells.registerUpgrades();
         for (var cell : List.of(
                 TECEItems.ESSENTIA_CELL_1K.get(),
                 TECEItems.ESSENTIA_CELL_4K.get(),
@@ -229,7 +237,7 @@ public final class ThaumicEnergisticsCE {
         Upgrades.add(
                 AEItems.SPEED_CARD,
                 TECEItems.ARCANE_ASSEMBLER.get(),
-                BlockEntityArcaneAssembler.UPGRADE_SLOT_COUNT);
+                com.beiwu.thaumicenergistics_ce.blockentity.assembler.AssemblerUpgrades.MAX_SPEED_UPGRADES);
         Upgrades.add(TECEItems.ESSENTIA_ACCESS_CARD.get(), AEParts.IMPORT_BUS, 1);
         Upgrades.add(TECEItems.ESSENTIA_ACCESS_CARD.get(), AEParts.EXPORT_BUS, 1);
         Upgrades.add(TECEItems.ESSENTIA_ACCESS_CARD.get(), AEParts.STORAGE_BUS, 1);
@@ -252,6 +260,8 @@ public final class ThaumicEnergisticsCE {
                 TECEItems.ARCANE_CRAFTING_TERMINAL.get(),
                 1,
                 ARCANE_TERMINAL_PART_UPGRADE_NAME);
+        Upgrades.add(TECEItems.VIS_CONNECTION_CARD.get(), TECEItems.ARCANE_ASSEMBLER.get(), 1,
+                "block.thaumicenergistics_ce.arcane_assembler");
     }
 
     private static final String CELL_UPGRADE_NAME = "item.thaumicenergistics_ce.essentia_cell";

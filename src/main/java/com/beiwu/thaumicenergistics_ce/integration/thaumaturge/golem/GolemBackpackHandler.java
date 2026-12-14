@@ -14,10 +14,15 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.EquipmentSlot;
+import com.beiwu.thaumicenergistics_ce.compat.thaumaturge.TcGolem;
+import com.beiwu.thaumicenergistics_ce.compat.thaumaturge.TcWand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import org.jetbrains.annotations.Nullable;
 import com.beiwu.thaumicenergistics_ce.ThEIds;
@@ -44,8 +49,19 @@ public final class GolemBackpackHandler {
 
         Player player = event.getEntity();
         ItemStack held = player.getItemInHand(event.getHand());
+        if (TcGolem.isGoggles(held) || TcWand.isWand(held)) {
+            var slot = TcWand.isWand(held) ? EquipmentSlot.MAINHAND : EquipmentSlot.HEAD;
+            if (!event.getLevel().isClientSide() && owns(golem, player)
+                    && golem.getItemBySlot(slot).isEmpty()) {
+                golem.setItemSlot(slot, held.split(1));
+                playEquipSound(golem);
+            }
+            event.setCancellationResult(InteractionResult.SUCCESS);
+            event.setCanceled(true);
+            return;
+        }
         if (held.isEmpty()) {
-            if (player.isShiftKeyDown() && !event.getLevel().isClientSide()) {
+            if (player.isShiftKeyDown() && !event.getLevel().isClientSide() && owns(golem, player)) {
                 salvage(golem);
             }
             return;
@@ -96,6 +112,38 @@ public final class GolemBackpackHandler {
             event.setCancellationResult(InteractionResult.SUCCESS);
             event.setCanceled(true);
         }
+    }
+
+    @SubscribeEvent
+    public static void onLivingDrops(LivingDropsEvent event) {
+        if (!(event.getEntity() instanceof EntityThaumaturgeGolem golem)) {
+            return;
+        }
+        if (TcGolem.goggles(golem)) {
+            addDrop(event, golem, golem.getItemBySlot(EquipmentSlot.HEAD));
+            golem.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+        }
+        GlobalPos link = getLink(golem);
+        if (link == null) {
+            return;
+        }
+        addDrop(event, golem, backpackFor(link));
+        ItemStack facade = getFacade(golem);
+        if (!facade.isEmpty()) {
+            addDrop(event, golem, facade);
+        }
+    }
+
+    private static void addDrop(LivingDropsEvent event, EntityThaumaturgeGolem golem, ItemStack stack) {
+        ItemEntity drop = new ItemEntity(golem.level(), golem.getX(), golem.getY(), golem.getZ(), stack);
+        drop.setDefaultPickUpDelay();
+        event.getDrops().add(drop);
+    }
+
+    private static ItemStack backpackFor(GlobalPos link) {
+        ItemStack backpack = new ItemStack(TECEItems.GOLEM_WIFI_BACKPACK.get());
+        backpack.set(AEComponents.WIRELESS_LINK_TARGET, link);
+        return backpack;
     }
 
     private static boolean equip(EntityThaumaturgeGolem golem, Player player, ItemStack held,
@@ -177,6 +225,16 @@ public final class GolemBackpackHandler {
 
         playEquipSound(golem);
         return true;
+    }
+
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
+    public static void returnGoggles(PlayerInteractEvent.EntityInteract event) {
+        if (event.getLevel().isClientSide() || !event.getEntity().isShiftKeyDown()
+                || !(event.getTarget() instanceof EntityThaumaturgeGolem g)
+                || !owns(g, event.getEntity()) || !TcGolem.goggles(g)) return;
+        var stack = g.getItemBySlot(EquipmentSlot.HEAD);
+        g.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+        drop(g, stack);
     }
 
     private static boolean owns(EntityThaumaturgeGolem golem, Player player) {

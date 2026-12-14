@@ -8,6 +8,8 @@ import appeng.api.networking.energy.IEnergyService;
 import appeng.api.parts.IPartCollisionHelper;
 import appeng.api.parts.IPartItem;
 import appeng.parts.p2p.P2PTunnelPart;
+
+
 import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.api.aura.IVisRelaySource;
 import java.util.List;
@@ -129,7 +131,7 @@ public class PartVisInterface extends P2PTunnelPart<PartVisInterface> implements
         double cost = aeCost(offered);
         double paid = energy.extractAEPower(cost, Actionable.MODULATE, PowerMultiplier.CONFIG);
         if (paid + 1.0e-6 < cost) {
-            energy.injectPower(paid, Actionable.MODULATE);
+            energy.injectPower(PowerMultiplier.CONFIG.multiply(paid), Actionable.MODULATE);
             return 0;
         }
         new net.neoforged.neoforge.transfer.transaction.SnapshotJournal<Double>() {
@@ -137,7 +139,7 @@ public class PartVisInterface extends P2PTunnelPart<PartVisInterface> implements
 
             void record() {
                 updateSnapshots(transaction);
-                charged = paid;
+                charged = PowerMultiplier.CONFIG.multiply(paid);
             }
 
             @Override
@@ -169,6 +171,13 @@ public class PartVisInterface extends P2PTunnelPart<PartVisInterface> implements
 
     private static int centivisFor(double ae) {
         return (int) Math.floor(ae * CENTIVIS_PER_VIS / AE_PER_VIS);
+    }
+
+    public @Nullable IVisRelaySource wandVisSource() {
+        if (!isOutput() || !isActive() || !(visLevel() instanceof ServerLevel server)) {
+            return null;
+        }
+        return TcAura.energizedSource(server, permit());
     }
 
     private @Nullable BlockPos permit() {

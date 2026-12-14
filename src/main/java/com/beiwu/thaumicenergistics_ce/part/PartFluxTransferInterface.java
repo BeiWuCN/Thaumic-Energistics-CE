@@ -131,7 +131,7 @@ public class PartFluxTransferInterface extends P2PTunnelPart<PartFluxTransferInt
         if (storage == null || energy == null || auram == null || ordo == null) {
             return;
         }
-        if (FluxFuel.take(energy, storage, auram, ordo, actionSource(), FLUX_PER_CYCLE)) {
+        if (FluxFuel.take(server, fluxPos(), energy, storage, auram, ordo, actionSource(), FLUX_PER_CYCLE)) {
             TcAura.drainFlux(server, fluxPos(), FLUX_PER_CYCLE, false);
             fluxPool = Math.min(POOL_LIMIT, fluxPool + FLUX_PER_CYCLE);
             workedThisCycle = true;
@@ -184,8 +184,11 @@ public class PartFluxTransferInterface extends P2PTunnelPart<PartFluxTransferInt
     private @Nullable FluxWait releaseBlockedReason(ServerLevel server) {
         FluxWait first = null;
         for (PartFluxTransferInterface output : getOutputStream().toList()) {
-            BlockPos landing = FluxCondensation.landing(server, output.grid(), output.fluxPos());
-            FluxWait block = output.releaseBlock(server, landing);
+            FluxWait block = FluxWait.OUT_UNLOADED;
+            if (output.getLevel() instanceof ServerLevel outputLevel) {
+                BlockPos landing = FluxCondensation.landing(outputLevel, output.grid(), output.fluxPos());
+                block = output.releaseBlock(outputLevel, landing);
+            }
             if (block == null) {
                 return null;
             }

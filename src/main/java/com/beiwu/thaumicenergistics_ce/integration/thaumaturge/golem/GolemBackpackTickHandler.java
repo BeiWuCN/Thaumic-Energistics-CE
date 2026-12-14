@@ -9,6 +9,7 @@ import java.util.UUID;
 import java.util.WeakHashMap;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
+import com.beiwu.thaumicenergistics_ce.blockentity.occultmonitor.GolemInfusion;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -18,6 +19,7 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import com.beiwu.thaumicenergistics_ce.ThEIds;
 import com.beiwu.thaumicenergistics_ce.compat.thaumaturge.TcGolem;
+import com.beiwu.thaumicenergistics_ce.compat.thaumaturge.TcWand;
 import com.beiwu.thaumicenergistics_ce.network.GolemBackpackPayload;
 
 @EventBusSubscriber(modid = ThEIds.MODID)
@@ -25,6 +27,9 @@ public final class GolemBackpackTickHandler {
 
     private static final int SYNC_INTERVAL = 100;
     private static final int WORKING_TICKS = 8;
+    private static final int SEAL_HANDOFF_TICKS = 40;
+    private static final Map<UUID, Long> IDLE_CARGO_SINCE = Collections.synchronizedMap(new WeakHashMap<>());
+
     private static final Map<UUID, Long> WORKING_UNTIL = Collections.synchronizedMap(new WeakHashMap<>());
 
     private static final Map<UUID, int[]> LAST_SENT = Collections.synchronizedMap(new WeakHashMap<>());
@@ -37,6 +42,7 @@ public final class GolemBackpackTickHandler {
         LAST_SENT.remove(golem.getUUID());
         COOLDOWNS.remove(golem.getUUID());
         WORKING_UNTIL.remove(golem.getUUID());
+        IDLE_CARGO_SINCE.remove(golem.getUUID());
         if (!golem.level().isClientSide()) {
             PacketDistributor.sendToPlayersTrackingEntity(golem,
                     new GolemBackpackPayload(golem.getId(), GolemBackpackPayload.STATUS_NO_BACKPACK, 0));
@@ -48,9 +54,10 @@ public final class GolemBackpackTickHandler {
         if (!(event.getEntity() instanceof EntityThaumaturgeGolem golem)) {
             return;
         }
-        if (!(golem.level() instanceof ServerLevel)) {
+        if (!(golem.level() instanceof ServerLevel level)) {
             return;
         }
+        GolemInfusion.tick(level, golem);
         if (!GolemBackpackHandler.hasBackpack(golem)) {
             return;
         }
@@ -62,7 +69,15 @@ public final class GolemBackpackTickHandler {
         syncStatus(golem, link);
 
 
-        if (cooling(golem, 0, ThEConfig.GOLEM_COOLDOWN.get())) {
+        var id = golem.getUUID();
+        if (TcGolem.hasActiveJob(golem) || golem.hands().contents().stream().allMatch(stack -> stack.isEmpty() || TcWand.isWand(stack))) {
+            IDLE_CARGO_SINCE.remove(id);
+            return;
+        }
+        // Give seals time to claim the carried items after the preceding job releases the golem.
+        long now = golem.level().getGameTime();
+        long idleSince = IDLE_CARGO_SINCE.computeIfAbsent(id, ignored -> now);
+        if (now - idleSince < SEAL_HANDOFF_TICKS || cooling(golem, 0, ThEConfig.GOLEM_COOLDOWN.get())) {
             return;
         }
         GolemWirelessLink connection = GolemWirelessLink.open(golem, link);
@@ -74,12 +89,9 @@ public final class GolemBackpackTickHandler {
     }
 
     private static void deposit(EntityThaumaturgeGolem golem, GolemWirelessLink connection) {
-        if (TcGolem.hasActiveJob(golem)) {
-            return;
-        }
         int rate = GolemWirelessLink.itemRate(golem);
         for (ItemStack carried : golem.hands().contents()) {
-            if (carried.isEmpty()) {
+            if (carried.isEmpty() || TcWand.isWand(carried) || TcGolem.hasPendingDelivery(golem, carried)) {
                 continue;
             }
             long inserted = connection.insert(carried, rate);
@@ -98,6 +110,7 @@ public final class GolemBackpackTickHandler {
         Long until = WORKING_UNTIL.get(golem.getUUID());
         if (until != null && golem.level().getGameTime() >= until) {
             WORKING_UNTIL.remove(golem.getUUID());
+        IDLE_CARGO_SINCE.remove(golem.getUUID());
             sendStatus(golem, payloadFor(golem, link));
         }
         if (cooling(golem, 1, SYNC_INTERVAL)) {

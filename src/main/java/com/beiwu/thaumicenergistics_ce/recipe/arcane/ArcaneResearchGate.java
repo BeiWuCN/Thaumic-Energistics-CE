@@ -22,11 +22,11 @@ final class ArcaneResearchGate {
     }
 
     static Optional<ResearchGate> gate(
-            @Nullable Identifier research, @Nullable Integer researchStage) {
+            @Nullable Identifier research, @Nullable Integer researchStage, boolean negate) {
         if (research == null) {
             return Optional.empty();
         }
-        return Optional.of(new ResearchGate(research, Optional.ofNullable(researchStage), false));
+        return Optional.of(new ResearchGate(research, Optional.ofNullable(researchStage), negate));
     }
 
     static int cellCount(List<ItemStack> grid) {

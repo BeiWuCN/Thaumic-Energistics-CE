@@ -6,12 +6,14 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.leclowndu93150.thaumaturge.api.items.IVisDiscountGear;
 import net.minecraft.world.item.ItemStack;
+import appeng.core.definitions.AEItems;
+import com.beiwu.thaumicenergistics_ce.registry.TECEItems;
 
 public final class AssemblerUpgrades {
 
     private static final int TICKS_PER_SPEED_UPGRADE = 4;
     private static final int MIN_TICKS_PER_CRAFT = 4;
-    private static final int MAX_SPEED_UPGRADES = 4;
+    public static final int MAX_SPEED_UPGRADES = 4;
 
     private static final String TAG_SPEED_UPGRADES = "SpeedUpgrades";
 
@@ -24,6 +26,23 @@ public final class AssemblerUpgrades {
         this.owner = owner;
     }
 
+    public boolean hasVisConnection() {
+        return hasVisConnection(owner.inventory);
+    }
+
+    public static boolean hasVisConnection(net.minecraft.world.Container inventory) {
+        for (int i = 0; i < BlockEntityArcaneAssembler.UPGRADE_SLOT_COUNT; i++) {
+            if (inventory.getItem(BlockEntityArcaneAssembler.UPGRADE_SLOT_START + i)
+                    .is(TECEItems.VIS_CONNECTION_CARD.get())) return true;
+        }
+        return false;
+    }
+
+    public static boolean accepts(net.minecraft.world.Container inventory, ItemStack card) {
+        if (card.is(TECEItems.VIS_CONNECTION_CARD.get())) return !hasVisConnection(inventory);
+        return AEItems.SPEED_CARD.is(card) && countSpeedCards(inventory) < MAX_SPEED_UPGRADES;
+    }
+
     public int getSpeedUpgrades() {
         return speedUpgrades;
     }
@@ -33,13 +52,17 @@ public final class AssemblerUpgrades {
     }
 
     void recountSpeedUpgrades() {
+        speedUpgrades = Math.min(MAX_SPEED_UPGRADES, countSpeedCards(owner.inventory));
+    }
+
+    private static int countSpeedCards(net.minecraft.world.Container inventory) {
         int count = 0;
         for (int i = 0; i < BlockEntityArcaneAssembler.UPGRADE_SLOT_COUNT; i++) {
-            if (!owner.inventory.getItem(BlockEntityArcaneAssembler.UPGRADE_SLOT_START + i).isEmpty()) {
+            if (AEItems.SPEED_CARD.is(inventory.getItem(BlockEntityArcaneAssembler.UPGRADE_SLOT_START + i))) {
                 count++;
             }
         }
-        speedUpgrades = Math.clamp(count, 0, MAX_SPEED_UPGRADES);
+        return count;
     }
 
     void refreshSpeedUpgrades() {

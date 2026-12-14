@@ -3,7 +3,6 @@ package com.beiwu.thaumicenergistics_ce.integration.ae2.bus;
 import appeng.api.behaviors.StackTransferContext;
 import appeng.api.config.Actionable;
 import appeng.api.config.PowerMultiplier;
-import appeng.api.networking.energy.IEnergyService;
 import appeng.api.stacks.AEKey;
 import com.leclowndu93150.thaumaturge.api.essentia.IEssentiaStorage;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
@@ -40,7 +39,7 @@ public final class EssentiaBusTransfer {
             wanted = affordable(context, wanted, cost);
             wanted = external.extract(key, wanted, Actionable.SIMULATE, source);
             wanted = network.insert(key, wanted, Actionable.SIMULATE, source);
-            int paid = reserveEnergy(context, wanted, cost);
+            int paid = reserveEnergy(context, buffer, wanted, cost);
             if (paid <= 0) {
                 continue;
             }
@@ -53,7 +52,7 @@ public final class EssentiaBusTransfer {
                 ThELog.LOG.warn("[essentia-bus] source extraction failed; recovering {} committed points of {}",
                         taken, key, failure);
             }
-            refundEnergy(context, paid - taken, cost);
+            refundEnergy(context, buffer, paid - taken, cost);
             if (taken > 0) {
                 buffer.store(key, taken);
                 context.reduceOperationsRemaining(operationsFor(taken));
@@ -77,12 +76,12 @@ public final class EssentiaBusTransfer {
         long wanted = affordable(context, amount, cost);
         wanted = network.extract(key, wanted, Actionable.SIMULATE, source);
         wanted = external.insert(key, wanted, Actionable.SIMULATE, source);
-        int paid = reserveEnergy(context, wanted, cost);
+        int paid = reserveEnergy(context, buffer, wanted, cost);
         if (paid <= 0) {
             return 0;
         }
-        long taken = network.extract(key, paid, Actionable.MODULATE, source);
-        refundEnergy(context, paid - taken, cost);
+        long taken = network.extract(key, paid, Actionable.MODULATE, new EssentiaBusActionSource(source));
+        refundEnergy(context, buffer, paid - taken, cost);
         buffer.store(essentia, taken, PowerMultiplier.CONFIG.multiply(cost));
         var aspect = essentia.resolveAspect();
         long before = storage.amount(aspect);
@@ -116,7 +115,7 @@ public final class EssentiaBusTransfer {
         return Math.min(amount, (long) Math.floor(offered / cost + 1.0e-6));
     }
 
-    private static int reserveEnergy(StackTransferContext context, long amount, double cost) {
+    private static int reserveEnergy(StackTransferContext context, EssentiaBusBuffer buffer, long amount, double cost) {
         if (amount <= 0) {
             return 0;
         }
@@ -126,19 +125,13 @@ public final class EssentiaBusTransfer {
         double paid = context.getEnergySource().extractAEPower(amount * cost,
                 Actionable.MODULATE, PowerMultiplier.CONFIG);
         int points = (int) Math.min(amount, Math.floor(paid / cost + 1.0e-6));
-        refundPower(context, Math.max(0, paid - points * cost));
+        buffer.refundPower(PowerMultiplier.CONFIG.multiply(Math.max(0, paid - points * cost)), context.getEnergySource());
         return points;
     }
 
-    private static void refundEnergy(StackTransferContext context, long points, double cost) {
+    private static void refundEnergy(StackTransferContext context, EssentiaBusBuffer buffer, long points, double cost) {
         if (points > 0) {
-            refundPower(context, points * cost);
-        }
-    }
-
-    private static void refundPower(StackTransferContext context, double amount) {
-        if (amount > 0 && context.getEnergySource() instanceof IEnergyService energy) {
-            energy.injectPower(PowerMultiplier.CONFIG.multiply(amount), Actionable.MODULATE);
+            buffer.refundPower(PowerMultiplier.CONFIG.multiply(points * cost), context.getEnergySource());
         }
     }
 }

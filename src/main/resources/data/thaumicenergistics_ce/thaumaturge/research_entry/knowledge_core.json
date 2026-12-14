@@ -16,7 +16,7 @@
   ],
   "stages": [
     {
-      "text": "tc.research_text.KNOWLEDGECORE",
+      "text": "tc.research_text.KNOWLEDGECORE.intro",
       "required_knowledge": [
         {
           "type": "observation",

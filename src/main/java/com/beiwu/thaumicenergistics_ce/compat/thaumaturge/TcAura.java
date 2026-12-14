@@ -24,6 +24,11 @@ import org.jspecify.annotations.Nullable;
 public final class TcAura {
     private TcAura() {}
 
+    public static @Nullable IVisRelaySource energizedSource(ServerLevel level, @Nullable BlockPos source) {
+        return source != null && level.hasChunkAt(source) && level.getBlockEntity(source) instanceof BlockEntityNode node
+                && node.isEnergized() ? new NodeVisRelaySource(node) : null;
+    }
+
 
     public static float vis(Level level, BlockPos pos) {
         return AuraHelper.getVis(level, pos);
@@ -39,6 +44,48 @@ public final class TcAura {
 
     public static float drainVis(Level level, BlockPos pos, float want, TransactionContext transaction) {
         return AuraHelper.drainVis(level, pos, want, transaction);
+    }
+
+    private static List<BlockPos> auraChunks(Level level, BlockPos center, boolean expanded) {
+        if (!expanded) {
+            return List.of(center);
+        }
+        var chunks = new ArrayList<BlockPos>(9);
+        chunks.add(center);
+        for (int x = -1; x <= 1; x++) {
+            for (int z = -1; z <= 1; z++) {
+                if (x == 0 && z == 0) continue;
+                BlockPos neighbor = center.offset(x * 16, 0, z * 16);
+                if (level.hasChunkAt(neighbor)) chunks.add(neighbor);
+            }
+        }
+        return chunks;
+    }
+
+    public static float vis(Level level, BlockPos center, boolean expanded) {
+        float total = 0;
+        for (BlockPos chunk : auraChunks(level, center, expanded)) {
+            total += Math.max(0, vis(level, chunk));
+        }
+        return total;
+    }
+
+    public static int auraBase(Level level, BlockPos center, boolean expanded) {
+        int total = 0;
+        for (BlockPos chunk : auraChunks(level, center, expanded)) {
+            total += Math.max(0, auraBase(level, chunk));
+        }
+        return total;
+    }
+
+    public static float drainVis(Level level, BlockPos center, float wanted, boolean expanded,
+            TransactionContext transaction) {
+        float drained = 0;
+        for (BlockPos chunk : auraChunks(level, center, expanded)) {
+            if (drained >= wanted) break;
+            drained += Math.max(0, drainVis(level, chunk, wanted - drained, transaction));
+        }
+        return drained;
     }
 
     public static void addFlux(Level level, BlockPos pos, float amount) {

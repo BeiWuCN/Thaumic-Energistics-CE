@@ -34,6 +34,6 @@ public abstract class StorageBusCraftPullMixin extends UpgradeablePart {
             return;
         }
         EssentiaCraftPull.pull(serverLevel, blockEntity.getBlockPos().relative(getSide()),
-                getSide().getOpposite(), node);
+                getSide().getOpposite(), node, ((StorageBusPart) (Object) this).getInternalHandler());
     }
 }

@@ -42,6 +42,7 @@ Thaumic-Energistics-CE-2.0-Renewed.zip
 
 # Keep Markdown documentation local, except the current changelog and the two READMEs.
 *.md
+!/src/main/resources/assets/thaumicenergistics_ce/guides/thaumicenergistics_ce/guide/**/*.md
 !/README.md
 !/README.en.md
 

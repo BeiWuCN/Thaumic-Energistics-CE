@@ -26,8 +26,6 @@ final class EncoderClicks {
                 host.table.select(index);
                 if (player.level().isClientSide()) {
                     host.sendAction(MenuNetwork.ACTION_SELECT, index);
-                } else if (host.encoder != null) {
-                    host.encoder.setSelectedAspect(index);
                 }
             }
             return true;
@@ -36,8 +34,6 @@ final class EncoderClicks {
             host.table.select(-1);
             if (player.level().isClientSide()) {
                 host.sendAction(MenuNetwork.ACTION_SELECT, -1);
-            } else if (host.encoder != null) {
-                host.encoder.setSelectedAspect(-1);
             }
             return true;
         }

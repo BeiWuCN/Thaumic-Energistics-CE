@@ -17,7 +17,7 @@ public final class GuiLayout {
 
     private static final String RESOURCE = "/assets/thaumicenergistics_ce/gui/arcane_assembler_gui.json";
 
-    private static final int FB_WIDTH = 175;
+    private static final int FB_WIDTH = 197;
     private static final int FB_HEIGHT = 231;
 
     public record Anchor(int x, int y) {}
@@ -207,7 +207,7 @@ public final class GuiLayout {
         JsonObject root = new JsonObject();
         root.add("patternGrid", array(26, 15, 7, 3));
         root.add("coreSlot", array(175, 6));
-        root.add("upgradeSlots", array(175, 24, 1, 4));
+        root.add("upgradeSlots", array(175, 24, 1, 5));
         root.add("armorSlots", array(152, 73, 1, 4));
         root.add("previewGrid", array(26, 81, 3, 3));
         root.add("previewResult", array(115, 98));

@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
 import com.beiwu.thaumicenergistics_ce.integration.thaumaturge.golem.BackpackSkins;
 import com.beiwu.thaumicenergistics_ce.network.GolemBackpackPayload;
 
@@ -12,6 +13,28 @@ public final class GolemBackpackClientData {
 
     private static final Map<EntityThaumaturgeGolem, Integer> STATUS = new WeakHashMap<>();
     private static final Map<EntityThaumaturgeGolem, BackpackSkins> SKINS = new WeakHashMap<>();
+
+    private static final Map<EntityThaumaturgeGolem, Integer> PONDER = new WeakHashMap<>();
+
+    public static float ponderTime(EntityThaumaturgeGolem golem, float partial) {
+        var start = PONDER.get(golem);
+        if (start == null) return -1;
+        float elapsed = golem.tickCount - start + partial;
+        if (elapsed < 70) return elapsed;
+        PONDER.remove(golem);
+        return -1;
+    }
+
+    private record Transfer(ItemStack stack, int until) {}
+    private static final Map<EntityThaumaturgeGolem, Transfer> TRANSFERS = new WeakHashMap<>();
+
+    public static ItemStack cargo(EntityThaumaturgeGolem golem) {
+        var transfer = TRANSFERS.get(golem);
+        if (transfer == null) return ItemStack.EMPTY;
+        if (golem.tickCount < transfer.until()) return transfer.stack();
+        TRANSFERS.remove(golem);
+        return ItemStack.EMPTY;
+    }
 
     private GolemBackpackClientData() {}
 
@@ -23,7 +46,16 @@ public final class GolemBackpackClientData {
         if (!(entity instanceof EntityThaumaturgeGolem golem)) {
             return;
         }
+        if (payload.status() == GolemBackpackPayload.STATUS_PONDER) {
+            PONDER.put(golem, golem.tickCount);
+            return;
+        }
+        if (payload.status() == GolemBackpackPayload.STATUS_TRANSFER) {
+            TRANSFERS.put(golem, new Transfer(payload.cargo(), golem.tickCount + 12));
+            return;
+        }
         if (payload.status() == GolemBackpackPayload.STATUS_NO_BACKPACK) {
+            TRANSFERS.remove(golem);
             STATUS.remove(golem);
             SKINS.remove(golem);
         } else {

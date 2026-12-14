@@ -1,0 +1,25 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "key": {
+    "W": "thaumaturge:warded_glass",
+    "R": "minecraft:redstone",
+    "T": "thaumaturge:plate_void"
+  },
+  "pattern": [
+    "WRW",
+    "R R",
+    "TTT"
+  ],
+  "result": {
+    "id": "thaumicenergistics_ce:advanced_storage_casing",
+    "count": 1
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "megacells"
+    }
+  ],
+  "vis": 30,
+  "crystals": []
+}

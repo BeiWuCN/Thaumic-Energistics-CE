@@ -53,6 +53,10 @@ public class MenuEssentiaLevelEmitter extends UpgradeableMenu<PartEssentiaLevelE
         } else {
             reportingValue = value;
             getHost().setReportingValue(Math.max(0, value));
+            var partHost = getHost().getHost();
+            if (partHost != null) {
+                partHost.markForSave();
+            }
         }
     }
 

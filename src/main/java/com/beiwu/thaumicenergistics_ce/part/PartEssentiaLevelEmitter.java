@@ -13,6 +13,7 @@ import appeng.api.stacks.AEKey;
 import appeng.api.stacks.KeyCounter;
 import appeng.api.util.IConfigManagerBuilder;
 import appeng.core.definitions.AEItems;
+import appeng.helpers.IConfigInvHost;
 import appeng.menu.MenuOpener;
 import appeng.menu.locator.MenuLocators;
 import appeng.parts.automation.AbstractLevelEmitterPart;
@@ -39,7 +40,7 @@ import com.beiwu.thaumicenergistics_ce.integration.ae2.AEssentiaKeyType;
  * 登记成可凭空产出，自动合成能拿它当无输入配方的产出目标。两套分支都照抄 AE2 的
  * {@code StorageLevelEmitterPart}，否则同一个界面在两种模组里行为不同。
  */
-public class PartEssentiaLevelEmitter extends AbstractLevelEmitterPart implements ICraftingProvider {
+public class PartEssentiaLevelEmitter extends AbstractLevelEmitterPart implements IConfigInvHost, ICraftingProvider {
 
     public static final Identifier MODEL_BASE_OFF = ThEIds.id("parts/essentia_level_emitter_base_off");
     public static final Identifier MODEL_BASE_ON = ThEIds.id("parts/essentia_level_emitter_base_on");
@@ -55,7 +56,7 @@ public class PartEssentiaLevelEmitter extends AbstractLevelEmitterPart implement
 
     private final ConfigInventory config = ConfigInventory.configTypes(1)
             .supportedTypes(Set.of(AEssentiaKeyType.INSTANCE))
-            .changeListener(this::configureWatchers)
+            .changeListener(this::onConfigChanged)
             .build();
 
     private IStackWatcher storageWatcher;
@@ -126,6 +127,14 @@ public class PartEssentiaLevelEmitter extends AbstractLevelEmitterPart implement
         return key instanceof AEssentiaKey essentia ? essentia : null;
     }
 
+    private void onConfigChanged() {
+        configureWatchers();
+        if (getHost() != null) {
+            getHost().markForSave();
+        }
+    }
+
+    @Override
     public ConfigInventory getConfig() {
         return config;
     }

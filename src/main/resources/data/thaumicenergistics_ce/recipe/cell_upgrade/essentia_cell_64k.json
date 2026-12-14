@@ -1,0 +1,14 @@
+{
+  "type": "ae2:storage_cell_disassembly",
+  "cell": "thaumicenergistics_ce:essentia_cell_64k",
+  "cell_disassembly_items": [
+    {
+      "id": "thaumicenergistics_ce:storage_casing",
+      "count": 1
+    },
+    {
+      "id": "thaumicenergistics_ce:storage_component_64k",
+      "count": 1
+    }
+  ]
+}

@@ -1,7 +1,9 @@
 package com.beiwu.thaumicenergistics_ce.client;
 
 import appeng.recipes.handlers.InscriberRecipeDisplay;
+import com.beiwu.thaumicenergistics_ce.ThEIds;
 import com.leclowndu93150.thaumaturge.client.render.research.RecipeDisplayWidget.ItemHit;
+import com.beiwu.thaumicenergistics_ce.ThEIds;
 import com.leclowndu93150.thaumaturge.client.screen.TTScreenTextures;
 import java.util.ArrayList;
 import java.util.List;
@@ -9,6 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.display.RecipeDisplay;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
@@ -17,6 +20,8 @@ import net.minecraft.world.item.crafting.display.SmithingRecipeDisplay;
 
 /** Machine recipes keep the book's own artwork, output frame and hover targets. */
 public final class ThaumicMachineRecipes {
+    private static final Identifier PRESS = ThEIds.id("textures/research/inscriber.png");
+
     private ThaumicMachineRecipes() {}
     public static boolean supports(RecipeDisplay display) {
         return display instanceof SmithingRecipeDisplay || display instanceof InscriberRecipeDisplay;
@@ -26,9 +31,14 @@ public final class ThaumicMachineRecipes {
         int cx=x+52, cy=y+52;
         graphics.pose().pushMatrix();
         graphics.pose().translate(cx,cy);
-        graphics.pose().scale(2,2);
-        graphics.blit(RenderPipelines.GUI_TEXTURED,TTScreenTextures.RESEARCH_BOOK_OVERLAY,
-                -26,-26,60.0F,15.0F,51,52,51,52,TTScreenTextures.TEX_SIZE,TTScreenTextures.TEX_SIZE,0xFFFFFFFF);
+        if (display instanceof InscriberRecipeDisplay) {
+            graphics.blit(RenderPipelines.GUI_TEXTURED, PRESS, -56, -60, 0.0F, 0.0F, 112, 124, 112, 124, 112, 124, 0xFFFFFFFF);
+            graphics.pose().scale(2, 2);
+        } else {
+            graphics.pose().scale(2,2);
+            graphics.blit(RenderPipelines.GUI_TEXTURED,TTScreenTextures.RESEARCH_BOOK_OVERLAY,
+                    -26,-26,60.0F,15.0F,51,52,51,52,TTScreenTextures.TEX_SIZE,TTScreenTextures.TEX_SIZE,0xFFFFFFFF);
+        }
         graphics.blit(RenderPipelines.GUI_TEXTURED,TTScreenTextures.RESEARCH_BOOK_OVERLAY,
                 -8,-46,20.0F,3.0F,16,16,16,16,TTScreenTextures.TEX_SIZE,TTScreenTextures.TEX_SIZE,0xFFFFFFFF);
         graphics.pose().popMatrix();

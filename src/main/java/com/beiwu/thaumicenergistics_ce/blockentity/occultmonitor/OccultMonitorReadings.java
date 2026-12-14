@@ -1,5 +1,6 @@
 package com.beiwu.thaumicenergistics_ce.blockentity.occultmonitor;
 
+import com.beiwu.thaumicenergistics_ce.compat.thaumaturge.InfusionPreparation.IngredientIcon;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import java.util.List;
@@ -22,14 +23,24 @@ final class OccultMonitorReadings {
     }
 
     void sync(boolean reportable, InfusionRisk risk) {
+        float stability = reportable ? risk.stability()
+                : monitor.hasBook() && monitor.getMainNode().isActive() ? survey.idleStability() : Float.NaN;
         bubble.offer(monitor, new OccultMonitorSync.Snapshot(
                 reportable,
-                risk.tier(),
+                reportable ? risk.recipeTier() : InfusionRisk.liveRiskTier(stability),
                 risk.instability(),
-                Math.round(risk.stability() * 10.0F),
+                Math.round(stability * 10.0F), Float.isNaN(stability) ? 0 : InfusionRisk.stabilityTier(stability),
                 survey.report().crafting(),
-                survey.craftDisplay(),
-                reach.lines()));
+                survey.craftDisplay(), survey.centerIcon(),
+                reach.lines(), survey.preparationLines(), survey.ingredientIcons()));
+    }
+
+    List<IngredientIcon> ingredients() {
+        return bubble.ingredients();
+    }
+
+    List<net.minecraft.network.chat.Component> preparation() {
+        return bubble.preparation();
     }
 
     boolean reporting() {
@@ -44,12 +55,24 @@ final class OccultMonitorReadings {
         return bubble.instability();
     }
 
+    int stabilityTier() {
+        return bubble.stabilityTier();
+    }
+
+    int stabilityTimesTen() {
+        return bubble.stabilityTimesTen();
+    }
+
     String stability() {
         return String.format("%.1f", bubble.stabilityTimesTen() / 10.0F);
     }
 
     boolean crafting() {
         return bubble.crafting();
+    }
+
+    IngredientIcon center() {
+        return bubble.center();
     }
 
     ItemStack craft() {

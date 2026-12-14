@@ -95,15 +95,30 @@ public class BlockEntityInfusionProvider extends AENetworkedBlockEntity implemen
         if (available < amount) {
             return false;
         }
-        long taken = storage.extract(key, amount, Actionable.MODULATE, actionSource);
+        long taken = storage.extract(key, amount, Actionable.MODULATE,
+                new com.beiwu.thaumicenergistics_ce.integration.ae2.bus.EssentiaBusActionSource(actionSource));
         if (taken < amount) {
             if (taken > 0) {
-                storage.insert(key, taken, Actionable.MODULATE, actionSource);
+                long returned = storage.insert(key, taken, Actionable.MODULATE,
+                        new com.beiwu.thaumicenergistics_ce.integration.ae2.bus.EssentiaBusActionSource(actionSource));
+                if (returned < taken && level != null) {
+                    var recovered = new java.util.ArrayList<net.minecraft.world.item.ItemStack>();
+                    key.addDrops(taken - returned, recovered, level, worldPosition);
+                    for (var stack : recovered) {
+                        Block.popResource(level, worldPosition, stack);
+                    }
+                }
             }
             return false;
         }
         setChanged();
         return true;
+    }
+
+    @Override
+    public int getSourcePriority() {
+        // Thaumaturge drains from higher-priority sources first.
+        return Integer.MIN_VALUE;
     }
 
     @Override
@@ -128,7 +143,7 @@ public class BlockEntityInfusionProvider extends AENetworkedBlockEntity implemen
         return false;
     }
 
-    private MEStorage networkStorage() {
+    public MEStorage networkStorage() {
         IGridNode node = getMainNode().getNode();
         if (node == null) {
             return null;

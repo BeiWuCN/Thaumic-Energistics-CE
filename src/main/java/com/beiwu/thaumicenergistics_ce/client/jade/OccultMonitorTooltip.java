@@ -13,7 +13,7 @@ import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
 import snownee.jade.api.ui.JadeUI;
-import com.beiwu.thaumicenergistics_ce.recipe.infusion.InfusionRisk;
+import com.beiwu.thaumicenergistics_ce.client.OccultMonitorText;
 import com.beiwu.thaumicenergistics_ce.integration.jade.OccultMonitorProvider;
 import com.beiwu.thaumicenergistics_ce.integration.jade.JadeGridState;
 
@@ -34,26 +34,14 @@ public final class OccultMonitorTooltip implements IBlockComponentProvider {
             tooltip.add(JadeUI.text(Component.translatable("thaumicenergistics_ce.jade.monitor.no_book")
                     .withStyle(ChatFormatting.GOLD)));
         }
-        if (!tag.getBooleanOr(OccultMonitorProvider.TAG_REPORTING, false)) {
-            if (tag.getBooleanOr(OccultMonitorProvider.TAG_SEARCHED, false)
-                    && !tag.getBooleanOr(OccultMonitorProvider.TAG_FOUND_ALTAR, false)) {
-                tooltip.add(JadeUI.text(Component.translatable("thaumicenergistics_ce.jade.monitor.no_matrix")
-                        .withStyle(ChatFormatting.GRAY)));
-            }
-            return;
+        boolean reporting = tag.getBooleanOr(OccultMonitorProvider.TAG_REPORTING, false);
+        int stabilityTier = tag.getIntOr(OccultMonitorProvider.TAG_STABILITY_TIER, 0);
+        if (stabilityTier > 0) {
+            tooltip.add(JadeUI.text(OccultMonitorText.risk(reporting, tag.getIntOr(OccultMonitorProvider.TAG_TIER, 0))));
+            tooltip.add(JadeUI.text(OccultMonitorText.stability(tag.getIntOr(OccultMonitorProvider.TAG_STABILITY, 0), stabilityTier)));
         }
+        if (!reporting) return;
 
-        int tier = Math.max(1, Math.min(InfusionRisk.MAX_TIER, tag.getIntOr(OccultMonitorProvider.TAG_TIER, 0)));
-        tooltip.add(JadeUI.text(Component.translatable(
-                        "thaumicenergistics_ce.jade.monitor.tier",
-                        Component.translatable("thaumicenergistics_ce.jade.monitor.risk." + tier),
-                        tier)
-                .withStyle(colourOf(tier))));
-        float stability = tag.getIntOr(OccultMonitorProvider.TAG_STABILITY, 0) / 10.0F;
-        tooltip.add(JadeUI.text(Component.translatable(
-                "thaumicenergistics_ce.jade.monitor.stability",
-                String.format("%.1f", stability),
-                Component.translatable("gui.thaumaturge.infusion.stability." + tierKeyOf(stability)))));
         if (accessor.getPlayer().isShiftKeyDown()) {
             tooltip.add(JadeUI.text(Component.translatable(
                         "thaumicenergistics_ce.jade.monitor.instability",
@@ -62,8 +50,7 @@ public final class OccultMonitorTooltip implements IBlockComponentProvider {
                         tag.getIntOr(OccultMonitorProvider.TAG_BASE, 0),
                         tag.getIntOr(OccultMonitorProvider.TAG_ALTAR, 0))
                     .withStyle(ChatFormatting.GRAY)));
-            tooltip.add(JadeUI.text(Component.translatable("thaumicenergistics_ce.jade.monitor.tier." + tier)
-                    .withStyle(ChatFormatting.GRAY)));
+
         }
 
         if (tag.getBooleanOr(OccultMonitorProvider.TAG_CRAFTING, false)) {
@@ -85,26 +72,6 @@ public final class OccultMonitorTooltip implements IBlockComponentProvider {
             tooltip.add(JadeUI.text(Component.translatable("thaumicenergistics_ce.jade.monitor.essence_ok")
                     .withStyle(ChatFormatting.GREEN)));
         }
-    }
-
-    private static String tierKeyOf(float stability) {
-        if (stability > 12.5F) {
-            return "very_stable";
-        }
-        if (stability >= 0.0F) {
-            return "stable";
-        }
-        return stability > -25.0F ? "unstable" : "very_unstable";
-    }
-
-    private static ChatFormatting colourOf(int tier) {
-        return switch (tier) {
-            case 1 -> ChatFormatting.GREEN;
-            case 2 -> ChatFormatting.DARK_GREEN;
-            case 3 -> ChatFormatting.YELLOW;
-            case 4 -> ChatFormatting.GOLD;
-            default -> ChatFormatting.RED;
-        };
     }
 
     private static Component join(List<Component> parts) {

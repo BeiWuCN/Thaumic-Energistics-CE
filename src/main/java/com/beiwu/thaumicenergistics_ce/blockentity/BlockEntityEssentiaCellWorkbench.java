@@ -166,7 +166,7 @@ public class BlockEntityEssentiaCellWorkbench extends ThEBaseBlockEntity impleme
         setChanged();
     }
 
-    private void loadPartitionFromCell() {
+    public void loadPartitionFromCell() {
         syncing = true;
         try {
             for (int slot = 0; slot < PARTITION_SLOTS; slot++) {

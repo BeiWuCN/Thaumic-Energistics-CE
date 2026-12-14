@@ -6,6 +6,12 @@ import appeng.api.networking.energy.IEnergyService;
 import appeng.api.networking.security.IActionSource;
 import appeng.api.stacks.AEKey;
 import appeng.api.storage.MEStorage;
+import com.beiwu.thaumicenergistics_ce.integration.ae2.bus.EssentiaBusActionSource;
+import java.util.ArrayList;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import org.jspecify.annotations.Nullable;
 
 final class FluxFuel {
@@ -15,31 +21,47 @@ final class FluxFuel {
     private FluxFuel() {}
 
     static boolean take(
+            ServerLevel level,
+            BlockPos pos,
             IEnergyService energy,
             MEStorage storage,
             AEKey auram,
             AEKey ordo,
             IActionSource source,
             int points) {
+        if (!hasFuel(storage, auram, ordo, source, points)) {
+            return false;
+        }
         double price = AE_PER_POINT * points;
         double paid = energy.extractAEPower(price, Actionable.MODULATE, PowerMultiplier.CONFIG);
         if (paid + 1.0e-6 < price) {
-            energy.injectPower(paid, Actionable.MODULATE);
+            energy.injectPower(PowerMultiplier.CONFIG.multiply(paid), Actionable.MODULATE);
             return false;
         }
-        long aura = storage.extract(auram, points, Actionable.MODULATE, source);
-        long order = aura == points ? storage.extract(ordo, points, Actionable.MODULATE, source) : 0;
+        long aura = storage.extract(auram, points, Actionable.MODULATE, new EssentiaBusActionSource(source));
+        long order = aura == points ? storage.extract(ordo, points, Actionable.MODULATE, new EssentiaBusActionSource(source)) : 0;
         if (aura != points || order != points) {
-            if (aura > 0) {
-                storage.insert(auram, aura, Actionable.MODULATE, source);
-            }
-            if (order > 0) {
-                storage.insert(ordo, order, Actionable.MODULATE, source);
-            }
-            energy.injectPower(paid, Actionable.MODULATE);
+            returnFuel(level, pos, storage, auram, aura, source);
+            returnFuel(level, pos, storage, ordo, order, source);
+            energy.injectPower(PowerMultiplier.CONFIG.multiply(paid), Actionable.MODULATE);
             return false;
         }
         return true;
+    }
+
+    private static void returnFuel(ServerLevel level, BlockPos pos, MEStorage storage, AEKey key,
+            long amount, IActionSource source) {
+        if (amount <= 0) {
+            return;
+        }
+        long returned = storage.insert(key, amount, Actionable.MODULATE, new EssentiaBusActionSource(source));
+        if (returned < amount) {
+            var drops = new ArrayList<ItemStack>();
+            key.addDrops(amount - returned, drops, level, pos);
+            for (var stack : drops) {
+                Block.popResource(level, pos, stack);
+            }
+        }
     }
 
     static @Nullable FluxWait shortOf(
@@ -54,8 +76,11 @@ final class FluxFuel {
         if (affordable + 1.0e-6 < price) {
             return FluxWait.NO_ENERGY;
         }
-        boolean fuel = storage.extract(auram, points, Actionable.SIMULATE, source) >= points
+        return hasFuel(storage, auram, ordo, source, points) ? null : FluxWait.LOW_ESSENTIA;
+    }
+
+    private static boolean hasFuel(MEStorage storage, AEKey auram, AEKey ordo, IActionSource source, int points) {
+        return storage.extract(auram, points, Actionable.SIMULATE, source) >= points
                 && storage.extract(ordo, points, Actionable.SIMULATE, source) >= points;
-        return fuel ? null : FluxWait.LOW_ESSENTIA;
     }
 }

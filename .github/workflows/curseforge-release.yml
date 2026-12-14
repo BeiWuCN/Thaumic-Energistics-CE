@@ -70,6 +70,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
           ASSET_NAME: ${{ matrix.filename }}
+          EXPECTED_MINECRAFT: ${{ matrix.minecraft }}
           EXPECTED_DIGEST: ${{ matrix.digest }}
         run: |
           mkdir -p dist
@@ -78,6 +79,21 @@ jobs:
             printf '%s  %s\n' "${EXPECTED_DIGEST#sha256:}" "dist/$ASSET_NAME" | sha256sum --check
           fi
           unzip -t "dist/$ASSET_NAME"
+          python3 - "dist/$ASSET_NAME" "$EXPECTED_MINECRAFT" <<'PY'
+          import re
+          import sys
+          import tomllib
+          from zipfile import ZipFile
+
+          jar_path, expected = sys.argv[1:]
+          with ZipFile(jar_path) as jar:
+              metadata = tomllib.loads(jar.read("META-INF/neoforge.mods.toml").decode("utf-8"))
+          dependencies = metadata.get("dependencies", {}).get("thaumicenergistics_ce", [])
+          minecraft = next((entry for entry in dependencies if entry.get("modId") == "minecraft"), {})
+          declared = re.fullmatch(r"\[([^,\]]+),[^\]]*[])]", minecraft.get("versionRange", ""))
+          if not declared or declared.group(1) != expected:
+              raise SystemExit(f"{jar_path} does not declare Minecraft {expected}: {minecraft}")
+          PY
       - name: Validate configuration
         env:
           PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
@@ -100,5 +116,6 @@ jobs:
           dependencies: |
             applied-energistics-2(required)
             thaumaturge(required)
+            ${{ matrix.minecraft == '1.21.1' && 'mega-cells(optional)' || '' }}
           retry-attempts: 2
 

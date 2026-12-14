@@ -114,6 +114,10 @@ public class ArcaneCraftingResultSlot extends CraftingTermSlot {
         return inspectTransferredRecipe(recipeId) != null;
     }
 
+    public boolean matchesTransferredRecipe(String recipeId, List<ItemStack> grid) {
+        return inspectTransferredRecipe(recipeId, buildInput(grid)) != null;
+    }
+
     public AspectList crystalsForTransfer(String recipeId) {
         var inspection = inspectTransferredRecipe(recipeId);
         if (inspection == null) {
@@ -127,7 +131,11 @@ public class ArcaneCraftingResultSlot extends CraftingTermSlot {
     }
 
     private ArcaneCraftingTransaction.@Nullable Inspection inspectTransferredRecipe(String recipeId) {
-        var input = buildInput();
+        return inspectTransferredRecipe(recipeId, buildInput());
+    }
+
+    private ArcaneCraftingTransaction.@Nullable Inspection inspectTransferredRecipe(
+            String recipeId, @Nullable TerminalArcaneCraftingInput input) {
         if (serverPlayer == null || input == null) {
             return null;
         }
@@ -229,7 +237,8 @@ public class ArcaneCraftingResultSlot extends CraftingTermSlot {
                 return true;
             }
         }
-        if (who.getInventory().add(output)) {
+        who.getInventory().add(output);
+        if (output.isEmpty()) {
             return true;
         }
         who.drop(output.copy(), false);
@@ -258,6 +267,10 @@ public class ArcaneCraftingResultSlot extends CraftingTermSlot {
         List<ItemStack> cells = IntStream.range(0, PartArcaneCraftingTerminal.GRID_SIZE)
                 .mapToObj(i -> ownerMenu.getCraftingMatrix().getStackInSlot(i))
                 .toList();
+        return buildInput(cells);
+    }
+
+    private TerminalArcaneCraftingInput buildInput(List<ItemStack> cells) {
         ItemStack wand = ownerMenu.wandInventory().getStackInSlot(PartArcaneCraftingTerminal.WAND_SLOT);
         List<ItemStack> crystals = new ArrayList<>(PartArcaneCraftingTerminal.CRYSTAL_SLOTS);
         for (int i = 0; i < PartArcaneCraftingTerminal.CRYSTAL_SLOTS; i++) {

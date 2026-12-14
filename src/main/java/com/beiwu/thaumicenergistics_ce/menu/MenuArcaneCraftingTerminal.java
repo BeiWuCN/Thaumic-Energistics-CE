@@ -26,6 +26,9 @@ import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.api.recipe.ArcaneCraftCost;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.WeakHashMap;
+import appeng.menu.locator.MenuHostLocator;
 import java.util.LinkedHashMap;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
@@ -102,6 +105,12 @@ public class MenuArcaneCraftingTerminal extends MenuEssentiaTerminalBase
 
     private static final String CRYSTAL_FIRST_PREFERENCE = "thaumicenergistics_ce:arcane_crystal_first";
     private static final ClientActionKey<String> ACTION_FILL_RECIPE_MAX = new ClientActionKey<>("fillRecipeMax");
+    private record PendingCrystalFill(MenuHostLocator locator, String recipeId, long until,
+            List<AutoCraftEntry> ingredients) {}
+
+    private static final WeakHashMap<ServerPlayer, PendingCrystalFill> PENDING_CRYSTAL_FILLS = new WeakHashMap<>();
+    private static final int PENDING_CRYSTAL_FILL_TICKS = 20 * 300;
+    private static final ClientActionKey<String> ACTION_QUEUE_CRYSTALS = new ClientActionKey<>("queueRecipeCrystals");
     private static final ClientActionKey<String> ACTION_FILL_CRYSTALS = new ClientActionKey<>("fillRecipeCrystals");
     private static final ClientActionKey<Void> ACTION_TOGGLE_PAYMENT = new ClientActionKey<>("togglePayment");
     private static final ClientActionKey<Void> ACTION_RETURN_TO_NETWORK = new ClientActionKey<>("returnToNetwork");
@@ -155,6 +164,7 @@ public class MenuArcaneCraftingTerminal extends MenuEssentiaTerminalBase
 
         resultSlot.refresh();
         registerClientAction(ACTION_TOGGLE_PAYMENT, this::togglePaymentSource);
+        registerClientAction(ACTION_QUEUE_CRYSTALS, ByteBufCodecs.STRING_UTF8, this::queueRecipeCrystals);
         registerClientAction(ACTION_FILL_CRYSTALS, ByteBufCodecs.STRING_UTF8, this::fillRecipeCrystals);
         registerClientAction(ACTION_FILL_RECIPE_MAX, ByteBufCodecs.STRING_UTF8, this::fillRecipeMax);
         registerClientAction(ACTION_RETURN_TO_NETWORK, () -> returnCraftingGrid(true));
@@ -170,6 +180,11 @@ public class MenuArcaneCraftingTerminal extends MenuEssentiaTerminalBase
     @Override
     public void startAutoCrafting(List<AutoCraftEntry> entries) {
         if (getPlayer() instanceof net.minecraft.server.level.ServerPlayer player && canCraft()) {
+            var pending = PENDING_CRYSTAL_FILLS.get(player);
+            if (pending != null && Objects.equals(getLocator(), pending.locator())) {
+                PENDING_CRYSTAL_FILLS.put(player, new PendingCrystalFill(
+                        pending.locator(), pending.recipeId(), pending.until(), List.copyOf(entries)));
+            }
             appeng.menu.me.crafting.CraftConfirmMenu.openWithCraftingList(
                     getActionHost(), player, getLocator(), entries);
         }
@@ -211,11 +226,13 @@ public class MenuArcaneCraftingTerminal extends MenuEssentiaTerminalBase
                 && !connectionUnchanged()) { getPlayer().closeContainer(); return; }
         if (!isClientSide()) {
             essentiaAccessEnabled = ThEConfig.ARCANE_ESSENTIA_ACCESS.get();
-            runtime.chargeWand(getPlayer(), part, auraPayer, visCard(), wandInventory);
+            var node = getGridNode();
+            runtime.chargeWand(getPlayer(), node == null ? null : node.getGrid(), part, auraPayer, visCard(), wandInventory);
         }
         updateUpgradeSlotVisibility();
         refreshAvailableAura();
         super.broadcastChanges();
+        completeQueuedCrystalFill();
         if (resultSlot == null) {
             return;
         }
@@ -227,7 +244,7 @@ public class MenuArcaneCraftingTerminal extends MenuEssentiaTerminalBase
     }
 
     public void refreshAvailableAura() {
-        if (!isClientSide()) availableAuraVis = runtime.availableAura(getPlayer(), upgrades.wireless(), part);
+        if (!isClientSide()) availableAuraVis = runtime.availableAura(getPlayer(), upgrades.wireless(), part, !visCard().isEmpty());
     }
 
     public void fillRecipeMax(String recipeId) {
@@ -311,6 +328,83 @@ public class MenuArcaneCraftingTerminal extends MenuEssentiaTerminalBase
             }
         }
         return false;
+    }
+
+    public void queueRecipeCrystals(String recipeId) {
+        if (isClientSide()) {
+            sendClientAction(ACTION_QUEUE_CRYSTALS, recipeId);
+        } else if (getPlayer() instanceof ServerPlayer player && isValidMenu()
+                && stillValid(player) && canCraft() && getLocator() != null && !recipeId.isBlank()) {
+            PENDING_CRYSTAL_FILLS.put(player, new PendingCrystalFill(
+                    getLocator(), recipeId, player.level().getGameTime() + PENDING_CRYSTAL_FILL_TICKS, List.of()));
+        }
+    }
+
+    private void completeQueuedCrystalFill() {
+        if (!(getPlayer() instanceof ServerPlayer player) || resultSlot == null || player.tickCount % 10 != 0) {
+            return;
+        }
+        var pending = PENDING_CRYSTAL_FILLS.get(player);
+        if (pending == null) {
+            return;
+        }
+        if (player.level().getGameTime() > pending.until()) {
+            PENDING_CRYSTAL_FILLS.remove(player);
+            return;
+        }
+        if (Objects.equals(getLocator(), pending.locator()) && isValidMenu() && stillValid(player)
+                && canCraft() && recoverCraftedIngredients(pending)
+                && resultSlot.matchesTransferredRecipe(pending.recipeId())) {
+            PENDING_CRYSTAL_FILLS.remove(player);
+            fillRecipeCrystals(pending.recipeId(), 1);
+        }
+    }
+
+    private boolean recoverCraftedIngredients(PendingCrystalFill pending) {
+        if (resultSlot.matchesTransferredRecipe(pending.recipeId())) {
+            return true;
+        }
+        var node = getGridNode();
+        if (node == null || pending.ingredients().isEmpty()) {
+            return false;
+        }
+        var proposed = new ArrayList<ItemStack>(craftingGrid.size());
+        for (int slot = 0; slot < craftingGrid.size(); slot++) {
+            proposed.add(craftingGrid.getStackInSlot(slot));
+        }
+        var missing = new LinkedHashMap<Integer, AEItemKey>();
+        var counts = new LinkedHashMap<AEItemKey, Integer>();
+        for (var entry : pending.ingredients()) {
+            if (node.getGrid().getCraftingService().isRequesting(entry.what())) {
+                return false;
+            }
+            for (int slot : entry.slots()) {
+                ItemStack existing = proposed.get(slot);
+                if (existing.isEmpty()) {
+                    proposed.set(slot, entry.what().toStack());
+                    missing.put(slot, entry.what());
+                    counts.merge(entry.what(), 1, Integer::sum);
+                } else if (!entry.what().equals(AEItemKey.of(existing))) {
+                    return false;
+                }
+            }
+        }
+        if (!resultSlot.matchesTransferredRecipe(pending.recipeId(), proposed)) {
+            return false;
+        }
+        for (var entry : counts.entrySet()) {
+            if (StorageHelper.poweredExtraction(energySource, storage, entry.getKey(), entry.getValue(),
+                    getActionSource(), Actionable.SIMULATE) < entry.getValue()) {
+                return false;
+            }
+        }
+        for (var entry : missing.entrySet()) {
+            if (!takeExtraIngredient(getPlayerInventory(), entry.getValue())) {
+                return false;
+            }
+            craftingGrid.setItemDirect(entry.getKey(), entry.getValue().toStack());
+        }
+        return true;
     }
 
     public void fillRecipeCrystals(String recipeId) {
@@ -434,7 +528,9 @@ public class MenuArcaneCraftingTerminal extends MenuEssentiaTerminalBase
     }
 
     private int craftInputSignature() {
-        return 31 * runtime.inputSignature(getPlayer(), craftingGrid, crystals, wandInventory, visCard(), availableAuraVis)
+        var node = getGridNode();
+        return 31 * runtime.inputSignature(getPlayer(), node == null ? null : node.getGrid(),
+                craftingGrid, crystals, wandInventory, visCard(), availableAuraVis)
                 + Boolean.hashCode(crystalFirst);
     }
 

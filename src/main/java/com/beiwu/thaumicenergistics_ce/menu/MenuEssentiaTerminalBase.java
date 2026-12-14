@@ -117,9 +117,21 @@ public abstract class MenuEssentiaTerminalBase extends MEStorageMenu implements 
             if (!EssentiaFillHelper.isContainerEmpty(container)) {
                 break;
             }
-            if (!EssentiaFillHelper.fillFromNetwork(
-                    player.level(), storage, energySource, getActionSource(), player, container, aspectId)) {
+            ItemStack filled = EssentiaFillHelper.fillOneFromNetwork(
+                    player.level(), storage, energySource, getActionSource(), player, container, aspectId);
+            if (filled.isEmpty()) {
                 break;
+            }
+            if (container.getCount() == 1) {
+                if (where == ContainerSlot.CURSOR) {
+                    setCarried(filled);
+                } else {
+                    player.setItemInHand(InteractionHand.MAIN_HAND, filled);
+                }
+            } else {
+                container.shrink(1);
+                // Inventory.add can silently discard overflow in creative mode.
+                player.getInventory().placeItemBackInInventory(filled);
             }
             moved = true;
         }
@@ -197,9 +209,7 @@ public abstract class MenuEssentiaTerminalBase extends MEStorageMenu implements 
 
     private static void giveOverflow(Player player, EssentiaFillHelper.DepositResult result) {
         for (ItemStack stack : result.overflow()) {
-            if (!player.getInventory().add(stack)) {
-                player.drop(stack, false);
-            }
+            player.getInventory().placeItemBackInInventory(stack);
         }
     }
 

@@ -21,7 +21,7 @@ public abstract class BusRecoveryItemMixin {
             at = @At("TAIL"))
     private void tce$keepRecoveryInDrop(SettingsFrom mode, DataComponentMap.Builder builder, CallbackInfo callback) {
         if (mode == SettingsFrom.DISMANTLE_ITEM && (Object) this instanceof EssentiaBusHost host
-                && !host.tce$recoveryBuffer().isEmpty()) {
+                && host.tce$recoveryBuffer().hasPendingRecovery()) {
             var part = (AEBasePart) (Object) this;
             var output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, part.getLevel().registryAccess());
             host.tce$recoveryBuffer().write(output);

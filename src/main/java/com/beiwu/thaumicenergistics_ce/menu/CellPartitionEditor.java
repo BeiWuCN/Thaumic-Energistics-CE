@@ -42,6 +42,7 @@ final class CellPartitionEditor {
             return;
         }
         ItemEssentiaCell.partitionToContents(menu.workbench.getCell());
+        menu.workbench.loadPartitionFromCell();
         menu.workbench.setChanged();
         menu.broadcastChanges();
     }
@@ -52,6 +53,7 @@ final class CellPartitionEditor {
             return;
         }
         ItemEssentiaCell.clearPartition(menu.workbench.getCell());
+        menu.workbench.loadPartitionFromCell();
         menu.workbench.setChanged();
         menu.broadcastChanges();
     }

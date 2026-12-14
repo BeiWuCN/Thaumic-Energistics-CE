@@ -163,7 +163,8 @@ public final class TerminalArcaneCraftingStore implements IArcaneCraftingStore {
         if (stack.isEmpty()) {
             return;
         }
-        if (!player.getInventory().add(stack)) {
+        player.getInventory().add(stack);
+        if (!stack.isEmpty()) {
             player.drop(stack, false);
         }
     }

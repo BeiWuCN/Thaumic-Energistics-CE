@@ -1,22 +1,36 @@
 ---
 navigation:
   title: 奥术合成
-  position: 40
-  parent: thaumicenergistics_ce:index.md
+  position: 120
   icon: thaumicenergistics_ce:arcane_crafting_terminal
 item_ids:
 - thaumicenergistics_ce:arcane_crafting_terminal
-- thaumicenergistics_ce:wireless_arcane_crafting_terminal
-- thaumicenergistics_ce:vis_interface
-- thaumicenergistics_ce:vis_connection_card
 ---
 
 # 奥术合成
 
-<ItemLink id="thaumicenergistics_ce:arcane_crafting_terminal" /> 把奥术合成格和 ME 物品库存放在同一界面。合成仍需要解锁对应研究，并支付配方要求的消耗。
+<ItemLink id="thaumicenergistics_ce:arcane_crafting_terminal" />用起来和ME合成终端很像。你可以直接从网络里拿材料摆配方，合成格旁边还多了放法杖和元始水晶的槽。你在奥术工作台上学会的配方，在这里也能用。
 
-## 支付方式
+## 摆一张配方
 
-将法杖和元始水晶放入专用槽。用侧栏按钮选择优先消耗水晶还是法杖 Vis，终端会记住你的选择。若无法合成，可查看产物旁的消耗提示。
+把法杖放进专用槽，摆好材料，看看产物旁边列出的消耗。配方需要元始水晶时，你可以直接放入水晶，也可以让终端优先用法杖里的Vis。侧栏的按钮会记住你的选择。
 
-用 JEI 转移奥术配方时，终端可从 ME 库存补充所需水晶。只有水晶优先时，终端才会自动补充水晶。要清空合成格，点击产物右侧的上方按钮可退回 ME，下方按钮则退回背包。两个按钮都会退回合成格材料和水晶槽中的水晶。放不下的东西会留在原槽。
+常用JEI转移配方的话，选**水晶优先**。这样转移时，终端会连同原料一起从ME物品库存里取出水晶。
+
+如果ME网络能合成缺少的材料，按住Ctrl点击该材料，输入数量并确认<TECEGuideLink page="ae2:ae2-mechanics/autocrafting.md">合成计划</TECEGuideLink>。材料入库后，再从JEI转移一次配方。
+
+换配方时，产物右边的两个按钮都能清空合成格和水晶槽。上面的把材料送回网络，下面的放回背包。放不下的会留在槽里。
+
+## 附近的灵气
+
+装上魔力访问卡，终端就能取用周围3×3个区块的灵气。只有加载中的区块能供魔。固定终端和[奥术装配室](assembly.md)以自己所在的区块为中心，无线奥术合成终端则跟着你走。
+
+给法杖回充还要用到[魔力中继](vis-relay.md)。拿魔力访问卡潜行右击P2P输出端，再把卡装回终端。法杖从这个输出端获得Vis，回充不消耗AE。
+
+批量制作奥术物品的步骤见[奥术自动化](automation.md)。
+
+## 相关教程
+
+- [魔力中继与法杖回充](vis-relay.md)
+- [奥术装配室与知识核心](assembly.md)
+- [咒波传输接口](flux-transfer.md)

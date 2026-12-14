@@ -1,23 +1,28 @@
 ---
 navigation:
-  title: Essentia Terminals
-  position: 30
-  parent: thaumicenergistics_ce:index.md
+  title: Essentia Terminal
+  position: 60
   icon: thaumicenergistics_ce:essentia_terminal
 item_ids:
 - thaumicenergistics_ce:essentia_terminal
-- thaumicenergistics_ce:wireless_essentia_terminal
-- thaumicenergistics_ce:essentia_level_emitter
 ---
 
 # Essentia Terminals
 
-Use an <ItemLink id="thaumicenergistics_ce:essentia_terminal" /> to browse the aspects in your network. The search field accepts localized aspect names when Thaumaturge supplies a translation for the selected language.
+The <ItemLink id="thaumicenergistics_ce:essentia_terminal" /> lists the aspects in ME storage. Type part of an aspect's name to filter the list. To withdraw essentia, pick up an empty container and **left-click** the aspect.
 
-A <ItemLink id="thaumicenergistics_ce:wireless_essentia_terminal" /> gives you the same view away from the cable. Link it to the network and check its charge and range if it will not open.
+## Filling containers
 
-An <ItemLink id="thaumicenergistics_ce:essentia_level_emitter" /> can turn an essentia stock level into a redstone signal. Use it to let a machine know when you have enough of a particular aspect.
+A phial takes exactly 10 points. A jar takes up to 250, which makes it rather handy for getting the last few points out of a cell. With 27 points in storage, **shift-left-clicking** with a stack of empty phials fills two and leaves 7 for the jar.
 
-## Scanning Stored Items
+If your cursor and main hand are both empty, a left click looks for an empty phial in ME item storage.
 
-Pick up a Thaumometer with the cursor and hover over one stored item in a compatible ME terminal. It uses the same discovery rules as scanning a slot in your inventory. A craftable entry with no stock cannot be scanned.
+## Putting essentia back
+
+Right-click anywhere in the list with a filled container, or **shift-right-click** it in your inventory to empty the stack. The whole deposit has to fit. If it doesn't, split the stack or [make room](essentia-storage.md). Leave a free inventory slot for returned containers or you'll find them at your feet.
+
+The <ItemLink id="thaumicenergistics_ce:wireless_essentia_terminal" /> uses the same controls [away from the cable](wireless.md). To switch a machine off when you have enough, use an <ItemLink id="thaumicenergistics_ce:essentia_level_emitter" /> and [set a threshold](level-emitter.md).
+
+## Scanning items
+
+In a compatible ME item terminal, pick up a Thaumometer and hover over a stored item. You'll need at least one in stock to scan it, even if the network knows how to craft it.

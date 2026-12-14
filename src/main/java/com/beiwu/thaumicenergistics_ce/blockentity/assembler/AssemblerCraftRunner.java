@@ -30,6 +30,10 @@ final class AssemblerCraftRunner {
 
 
     TickRateModulation craftingTick(IGrid grid, int ticksSinceLast) {
+        if (!owner.vis.currentFits()) {
+            noteStall(owner.craftJob().cannotPay(owner.craft.craftPrice(), owner.craft.craftRequired()));
+            return TickRateModulation.SAME;
+        }
         if (owner.craft.craftTicks() >= owner.upgrades.ticksPerCraft()) {
             return completeCraft(grid);
         }
@@ -37,14 +41,23 @@ final class AssemblerCraftRunner {
         IEnergyService energy = grid.getService(IEnergyService.class);
         if (energy != null) {
             double needed = ThEConfig.ASSEMBLER_POWER.get() * ticksSinceLast;
+            double available = energy.extractAEPower(needed, Actionable.SIMULATE, PowerMultiplier.CONFIG);
+            if (available < needed * 0.9) {
+                noteStall(AssemblerStatus.waitReason(AssemblerStatus.WAIT_NO_POWER, "no power"));
+                return TickRateModulation.SAME;
+            }
             double extracted = energy.extractAEPower(needed, Actionable.MODULATE, PowerMultiplier.CONFIG);
             if (extracted < needed * 0.9) {
+                if (extracted > 0) {
+                    energy.injectPower(PowerMultiplier.CONFIG.multiply(extracted), Actionable.MODULATE);
+                }
                 noteStall(AssemblerStatus.waitReason(AssemblerStatus.WAIT_NO_POWER, "no power"));
                 return TickRateModulation.SAME;
             }
         }
         owner.craft.clearStall();
         owner.craft.addCraftTicks(ticksSinceLast);
+        owner.setChanged();
         owner.displaySync.markDisplayForUpdate();
         return TickRateModulation.URGENT;
     }
@@ -58,11 +71,7 @@ final class AssemblerCraftRunner {
 
     private TickRateModulation completeCraft(IGrid grid) {
         if (!owner.vis.canPayCraft()) {
-            noteStall(AssemblerStatus.waitReason(
-                    AssemblerStatus.WAIT_NO_VIS,
-                    "Insufficient Vis (%s/%s)",
-                    owner.vis.bufferedVis(),
-                    owner.craft.craftPrice()));
+            noteStall(owner.vis.paymentIssue());
             return TickRateModulation.SAME;
         }
         IStorageService storage = grid.getService(IStorageService.class);
@@ -98,8 +107,7 @@ final class AssemblerCraftRunner {
         // Recheck and deduct the whole resource bill together, only after all
         // output-space and physical-crystal checks have passed.
         if (!owner.vis.payCraft()) {
-            noteStall(AssemblerStatus.waitReason(AssemblerStatus.WAIT_NO_VIS, "Insufficient Vis (%s/%s)",
-                    owner.vis.bufferedVis(), owner.craft.craftPrice()));
+            noteStall(owner.vis.paymentIssue());
             return TickRateModulation.SAME;
         }
         takeCrystals(storage);

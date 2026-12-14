@@ -31,6 +31,7 @@ public record ThEArcanePattern(
         int baseVis,
         @Nullable Identifier research,
         @Nullable Integer researchStage,
+        boolean negateResearch,
         List<TagKey<Item>> cellTags,
         boolean substitution) {
 
@@ -59,17 +60,18 @@ public record ThEArcanePattern(
     /**
      * 关掉替换的样板只认格子里摆的那一个物品，标签在读到这里时就不再生效。
      */
-    public ThEArcanePattern withSubstitution(boolean allowSubstitution) {
+    public ThEArcanePattern withSubstitution(boolean allowSubstitution, List<ItemStack> actualGrid) {
         return new ThEArcanePattern(
                 result,
-                grid,
+                allowSubstitution ? grid : actualGrid.stream().map(stack -> stack.copyWithCount(1)).toList(),
                 ingredients,
-                gridWidth,
-                gridHeight,
+                allowSubstitution ? gridWidth : GRID_SIDE,
+                allowSubstitution ? gridHeight : GRID_SIDE,
                 crystals,
                 baseVis,
                 research,
                 researchStage,
+                negateResearch,
                 cellTags,
                 allowSubstitution);
     }
@@ -131,7 +133,7 @@ public record ThEArcanePattern(
     }
 
     public Optional<ResearchGate> gate() {
-        return ArcaneResearchGate.gate(research, researchStage);
+        return ArcaneResearchGate.gate(research, researchStage, negateResearch);
     }
 
     public int cellCount() {
