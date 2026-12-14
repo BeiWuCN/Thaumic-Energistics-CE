@@ -1,3 +1,19 @@
+# Thaumic Energistics CE 2.7.6.7 / Minecraft 26.1.2 / NeoForge
+
+## 中文
+
+### 修复
+
+- 在奥术合成终端和源质终端里 Shift 点击魔力访问卡、源质访问卡这类升级卡，现在先放进终端的升级卡槽，不再直接插进 ME 网络存储。子网连回主网存储时，卡片会被存进网络里找不到，看起来就像消失了。
+- AE2LT 过载处理和 ExtendedAE 晶体装配器做神秘水晶处理器的兼容配方改用世界盐：AE2LT 要 36 个，ExtendedAE 要 4 个，原来写的是红石块和红石粉。
+
+## English
+
+### Fixes
+
+- Shift-clicking an upgrade card such as the Vis Connection Card or the Essentia Access Card in an Arcane Crafting Terminal or Essentia Terminal now puts it into the terminal's upgrade slot first instead of inserting it into ME network storage. When the subnet had storage behind it, the card would be stored in ME and appear lost.
+- The AE2LT overload processing and ExtendedAE crystal assembler recipes for the Mystic Processor now use Salis Mundus — 36 for AE2LT and 4 for ExtendedAE — instead of a redstone block and redstone dust.
+
 # Thaumic Energistics CE 2.7.6.6 / Minecraft 26.1.2 / NeoForge
 
 ## English
