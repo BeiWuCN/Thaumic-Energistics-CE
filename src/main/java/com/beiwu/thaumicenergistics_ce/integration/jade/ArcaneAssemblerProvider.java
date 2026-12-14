@@ -14,6 +14,7 @@ import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IServerDataProvider;
 import com.beiwu.thaumicenergistics_ce.ThEIds;
 import com.beiwu.thaumicenergistics_ce.blockentity.assembler.BlockEntityArcaneAssembler;
+import com.beiwu.thaumicenergistics_ce.recipe.arcane.ArcanePatternDetails;
 import com.beiwu.thaumicenergistics_ce.util.ThEItemTags;
 
 public class ArcaneAssemblerProvider implements IServerDataProvider<BlockAccessor> {
@@ -29,6 +30,7 @@ public class ArcaneAssemblerProvider implements IServerDataProvider<BlockAccesso
     public static final String TAG_DISCOUNT = "GearDiscount";
     public static final String TAG_SPEED = "SpeedUpgrades";
     public static final String TAG_PATTERNS = "Patterns";
+    public static final String TAG_OUTPUTS = "PatternOutputs";
     public static final String TAG_CRAFTING = "Crafting";
     public static final String TAG_PROGRESS = "CraftProgress";
     public static final String TAG_TARGET = "CraftTarget";
@@ -59,7 +61,22 @@ public class ArcaneAssemblerProvider implements IServerDataProvider<BlockAccesso
         tag.putInt(TAG_AURA, Math.clamp((int) assembler.getAuraAround(), 0, assembler.getCraftVisLimit()));
         tag.putInt(TAG_DISCOUNT, assembler.upgrades().getGearDiscount());
         tag.putInt(TAG_SPEED, assembler.upgrades().getSpeedUpgrades());
-        tag.putInt(TAG_PATTERNS, assembler.getAvailablePatterns().size());
+        var patterns = assembler.getAvailablePatterns();
+        tag.putInt(TAG_PATTERNS, patterns.size());
+        var level = accessor.getLevel();
+        var registries = level == null ? null : level.registryAccess();
+        if (registries != null) {
+            ListTag outputs = new ListTag();
+            for (var details : patterns) {
+                if (details instanceof ArcanePatternDetails arcane) {
+                    ItemStack result = arcane.pattern().result();
+                    if (!result.isEmpty()) {
+                        outputs.add(ThEItemTags.save(result.copyWithCount(1), registries));
+                    }
+                }
+            }
+            tag.put(TAG_OUTPUTS, outputs);
+        }
 
         tag.putBoolean(TAG_CRAFTING, assembler.isCrafting());
         if (assembler.isCrafting()) {
@@ -69,9 +86,7 @@ public class ArcaneAssemblerProvider implements IServerDataProvider<BlockAccesso
             if (!targetStack.isEmpty()) {
                 tag.putString(TAG_TARGET, targetStack.getItem().getDescriptionId());
             }
-            var level = accessor.getLevel();
-            if (level != null) {
-                var registries = level.registryAccess();
+            if (registries != null) {
                 if (!targetStack.isEmpty()) {
                     tag.put(TAG_TARGET_STACK, ThEItemTags.save(targetStack, registries));
                 }

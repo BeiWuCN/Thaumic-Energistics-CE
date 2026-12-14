@@ -35,7 +35,6 @@ public class ItemKnowledgeCore extends Item {
             return;
         }
         lines.accept(core.describeCapacity().copy().withStyle(ChatFormatting.AQUA));
-        core.describePatterns().forEach(lines);
         core.describeUnreadable().forEach(lines);
     }
 

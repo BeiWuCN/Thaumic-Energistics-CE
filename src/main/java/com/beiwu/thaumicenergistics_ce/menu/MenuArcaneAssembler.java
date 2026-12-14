@@ -1,6 +1,7 @@
 package com.beiwu.thaumicenergistics_ce.menu;
 
 import appeng.core.definitions.AEItems;
+import java.util.List;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.Container;
@@ -17,6 +18,8 @@ import com.beiwu.thaumicenergistics_ce.util.layout.GuiLayout;
 import com.beiwu.thaumicenergistics_ce.registry.TECEItems;
 import com.beiwu.thaumicenergistics_ce.registry.TECEMenuTypes;
 import com.beiwu.thaumicenergistics_ce.inventory.GearSlots;
+import com.beiwu.thaumicenergistics_ce.inventory.HandlerKnowledgeCore;
+import com.beiwu.thaumicenergistics_ce.recipe.arcane.ThEArcanePattern;
 import com.beiwu.thaumicenergistics_ce.menu.slot.PreviewSlot;
 import com.beiwu.thaumicenergistics_ce.menu.slot.ReadOnlySlot;
 
@@ -271,6 +274,20 @@ public class MenuArcaneAssembler extends AbstractContainerMenu {
             slot.setChanged();
         }
         return original;
+    }
+
+    public @Nullable ThEArcanePattern patternForSlot(Slot slot) {
+        int index = slots.indexOf(slot) - IDX_PATTERN_START;
+        if (index < 0 || index >= BlockEntityArcaneAssembler.PATTERN_SLOT_COUNT) {
+            return null;
+        }
+        HandlerKnowledgeCore handler = HandlerKnowledgeCore.of(
+                slots.get(IDX_CORE).getItem(), playerInventory.player.level().registryAccess());
+        if (handler == null) {
+            return null;
+        }
+        List<ThEArcanePattern> patterns = handler.patterns();
+        return index < patterns.size() ? patterns.get(index) : null;
     }
 
     @Override

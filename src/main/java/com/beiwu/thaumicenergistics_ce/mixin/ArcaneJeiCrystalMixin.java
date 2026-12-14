@@ -1,14 +1,20 @@
 package com.beiwu.thaumicenergistics_ce.mixin;
 
 import com.beiwu.thaumicenergistics_ce.ThEIds;
+import com.beiwu.thaumicenergistics_ce.compat.thaumaturge.TcRegistry;
+import com.beiwu.thaumicenergistics_ce.compat.thaumaturge.TcWorkbench;
+import com.beiwu.thaumicenergistics_ce.integration.ae2.ClientRegistries;
+import com.beiwu.thaumicenergistics_ce.recipe.arcane.EssentiaCrystals;
 import com.leclowndu93150.thaumaturge.api.aspect.AspectList;
 import com.leclowndu93150.thaumaturge.compat.jei.category.ArcaneWorkbenchCategory;
 import com.leclowndu93150.thaumaturge.content.recipe.workbench.ArcaneCraftingRecipe;
-import com.beiwu.thaumicenergistics_ce.recipe.arcane.EssentiaCrystals;
-import com.beiwu.thaumicenergistics_ce.compat.thaumaturge.TcWorkbench;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import mezz.jei.api.gui.builder.IIngredientAcceptor;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
 import mezz.jei.api.recipe.IFocusGroup;
-
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -17,7 +23,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
 @Mixin(value = ArcaneWorkbenchCategory.class, remap = false)
-abstract class ArcaneJeiCrystalLayoutMixin {
+abstract class ArcaneJeiCrystalMixin {
     @Shadow @Final private static int CRYSTAL_X;
     @Shadow @Final private static int CRYSTAL_Y;
     @Shadow @Final private static int CRYSTAL_SPACING;
@@ -39,7 +45,6 @@ abstract class ArcaneJeiCrystalLayoutMixin {
             return;
         }
 
-
         int row = 0;
         for (int index = 0; index < 6; index++) {
             var primal = TcWorkbench.primalAt(index);
@@ -59,5 +64,13 @@ abstract class ArcaneJeiCrystalLayoutMixin {
         for (; row < 6; row++) {
             builder.addInputSlot(CRYSTAL_X, CRYSTAL_Y + row * CRYSTAL_SPACING);
         }
+    }
+
+    @WrapOperation(method = {"layoutShaped", "layoutShapeless"}, at = @At(value = "INVOKE",
+            target = "Lmezz/jei/api/gui/builder/IRecipeSlotBuilder;add(Lnet/minecraft/world/item/crafting/Ingredient;)Lmezz/jei/api/gui/builder/IIngredientAcceptor;"))
+    private IIngredientAcceptor<?> tece$showCrystalVariants(IRecipeSlotBuilder slot, Ingredient ingredient,
+            Operation<IIngredientAcceptor<?>> original) {
+        var crystals = TcRegistry.crystalIngredientVariants(ingredient, ClientRegistries.get());
+        return crystals.isEmpty() ? original.call(slot, ingredient) : slot.addItemStacks(crystals);
     }
 }

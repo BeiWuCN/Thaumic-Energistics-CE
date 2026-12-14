@@ -1,7 +1,5 @@
 package com.beiwu.thaumicenergistics_ce.inventory;
 
-import com.leclowndu93150.thaumaturge.api.aspect.AspectInstance;
-import com.leclowndu93150.thaumaturge.api.aspect.AspectList;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
@@ -170,44 +168,9 @@ public final class HandlerKnowledgeCore {
                 ChatFormatting.RED));
     }
 
-    public List<Component> describePatterns() {
-        List<Component> lines = new ArrayList<>(patterns.size());
-        for (ThEArcanePattern pattern : patterns) {
-            lines.add(styled(
-                    Component.translatable(
-                            "item.thaumicenergistics_ce.knowledge_core.pattern",
-                            pattern.result().getHoverName(),
-                            pattern.chargedVis()),
-                    ChatFormatting.GRAY));
-            AspectList crystals = pattern.crystals();
-            if (crystals.isEmpty()) {
-                lines.add(styled(
-                        Component.translatable("item.thaumicenergistics_ce.knowledge_core.no_crystals"),
-                        ChatFormatting.DARK_GRAY));
-                continue;
-            }
-            StringBuilder text = new StringBuilder();
-            for (AspectInstance entry : crystals.entries()) {
-                if (text.length() > 0) {
-                    text.append(", ");
-                }
-                text.append(aspectName(entry).getString())
-                        .append(' ')
-                        .append(entry.amount());
-            }
-            lines.add(styled(Component.literal(text.toString()), ChatFormatting.DARK_GRAY));
-        }
-        return lines;
-    }
-
     private static MutableComponent styled(Component text, ChatFormatting colour) {
         MutableComponent mutable = text.copy();
         mutable.setStyle(Style.EMPTY.applyFormat(colour));
         return mutable;
-    }
-
-    private static Component aspectName(AspectInstance entry) {
-        var id = entry.aspect().getKey().identifier();
-        return Component.translatable("aspect." + id.getNamespace() + "." + id.getPath());
     }
 }

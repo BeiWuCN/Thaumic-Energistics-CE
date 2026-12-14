@@ -15,6 +15,7 @@ import org.jspecify.annotations.Nullable;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.ITooltip;
+import snownee.jade.api.JadeIds;
 import snownee.jade.api.config.IPluginConfig;
 import snownee.jade.api.ui.Element;
 import snownee.jade.api.ui.JadeUI;
@@ -32,6 +33,8 @@ public final class ArcaneAssemblerTooltip implements IBlockComponentProvider {
         if (!tag.contains(JadeGridState.TAG)) {
             return;
         }
+        tooltip.remove(JadeIds.UNIVERSAL_ITEM_STORAGE);
+        tooltip.remove(JadeIds.UNIVERSAL_ITEM_STORAGE_DEFAULT);
         
         JadeGridState state = JadeGridState.read(tag);
         tooltip.add(JadeUI.text(state.label().copy().withStyle(state.colour())));
@@ -111,6 +114,29 @@ public final class ArcaneAssemblerTooltip implements IBlockComponentProvider {
                     .withStyle(ChatFormatting.GRAY)));
         }
 
+        ListTag outputs = tag.getListOrEmpty(ArcaneAssemblerProvider.TAG_OUTPUTS);
+        if (!outputs.isEmpty()) {
+            var level = accessor.getLevel();
+            if (level != null) {
+                var registries = level.registryAccess();
+                List<Element> icons = new ArrayList<>();
+                for (int i = 0; i < outputs.size(); i++) {
+                    ItemStack output = ThEItemTags.load(outputs.getCompoundOrEmpty(i), registries);
+                    if (output.isEmpty()) {
+                        continue;
+                    }
+                    icons.add(JadeUI.item(output));
+                    if (icons.size() == 9) {
+                        tooltip.add(icons);
+                        icons = new ArrayList<>();
+                    }
+                }
+                if (!icons.isEmpty()) {
+                    tooltip.add(icons);
+                }
+            }
+        }
+
         Component wait = decode(tag, ArcaneAssemblerProvider.TAG_WAIT);
         if (wait != null) {
             tooltip.add(JadeUI.text(Component.translatable(
@@ -136,5 +162,10 @@ public final class ArcaneAssemblerTooltip implements IBlockComponentProvider {
     @Override
     public Identifier getUid() {
         return ArcaneAssemblerProvider.UID;
+    }
+
+    @Override
+    public int getDefaultPriority() {
+        return 1500;
     }
 }
