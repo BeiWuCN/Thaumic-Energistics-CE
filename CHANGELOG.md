@@ -1,5 +1,17 @@
 # Thaumic Energistics CE 2.7.6.7 / Minecraft 26.1.2 / NeoForge
 
+## English
+
+### Fixes
+
+- Shift-clicking the Vis Connection Card or the Essentia Access Card in an ME Arcane Crafting Terminal or an ME Essentia Terminal now puts it in an upgrade slot first instead of sending it straight to ME storage. With storage on the subnet, the card could end up in the network and look like it had vanished.
+- The Thaumic Processor recipes for the AE2 Lightning Tech Overload Processing Factory and the ExtendedAE Crystal Assembler listed the wrong ingredients (a redstone block and redstone dust). They now use Salis Mundus: 36 for the Overload Processing Factory and 4 for the Crystal Assembler.
+
+### Changes
+
+- Knowledge Core tooltips now show the stored pattern outputs as a 7-column icon grid instead of one text line per pattern. Holding Shift over a pattern in the Arcane Assembly Chamber shows the item's tooltip with a separate Vis line and crystal icons.
+- Jade on the Arcane Assembly Chamber lists the products of the stored patterns instead of the installed Knowledge Core.
+
 ## 中文
 
 ### 修复
@@ -7,12 +19,10 @@
 - 在 ME奥术合成终端和 ME源质终端里，Shift 点击魔力访问卡或源质访问卡现在会先放进升级槽，不再直接送进 ME 存储。子网接回主网存储时，卡会被存进网络里，看起来就像凭空消失。
 - AE2 闪电科技的过载处理工厂和 ExtendedAE 的水晶装配器里，神秘水晶处理器的配方材料写错了（写成了红石块和红石粉），现已改成世界盐：过载处理工厂需要 36 个，水晶装配器需要 4 个。
 
-## English
+### 改动
 
-### Fixes
-
-- Shift-clicking the Vis Connection Card or the Essentia Access Card in an ME Arcane Crafting Terminal or an ME Essentia Terminal now puts it in an upgrade slot first instead of sending it straight to ME storage. With storage on the subnet, the card could end up in the network and look like it had vanished.
-- The Thaumic Processor recipes for the AE2 Lightning Tech Overload Processing Factory and the ExtendedAE Crystal Assembler listed the wrong ingredients (a redstone block and redstone dust). They now use Salis Mundus: 36 for the Overload Processing Factory and 4 for the Crystal Assembler.
+- 知识核心的提示改为 7 列产物图标网格，不再每个样板占一行文字。奥术装配室里按住 Shift 查看样板时，提示会显示完整物品说明，并单独列出 Vis 消耗和水晶图标。
+- 奥术装配室的 Jade 提示改为显示已存样板的产物，不再显示装着的知识核心。
 
 # Thaumic Energistics CE 2.7.6.6 / Minecraft 26.1.2 / NeoForge
 
