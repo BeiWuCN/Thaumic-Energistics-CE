@@ -9,7 +9,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import com.beiwu.thaumicenergistics_ce.ThEIds;
-import com.beiwu.thaumicenergistics_ce.item.ItemWirelessArcaneCraftingTerminal;
 import com.beiwu.thaumicenergistics_ce.network.ArcaneUnbindPayload;
 
 /**
@@ -26,8 +25,7 @@ public final class WirelessArcaneUnbindClick {
     public static void onLeftClickEmpty(PlayerInteractEvent.LeftClickEmpty event) {
         Player player = event.getEntity();
         ItemStack held = player.getItemInHand(InteractionHand.MAIN_HAND);
-        if (player.isSecondaryUseActive() && (held.getItem() instanceof ItemWirelessArcaneCraftingTerminal
-                || held.getItem() instanceof com.beiwu.thaumicenergistics_ce.item.ItemWirelessEssentiaTerminal)) {
+        if (player.isSecondaryUseActive() && ArcaneUnbindPayload.supports(held)) {
             PacketDistributor.sendToServer(ArcaneUnbindPayload.INSTANCE);
         }
     }

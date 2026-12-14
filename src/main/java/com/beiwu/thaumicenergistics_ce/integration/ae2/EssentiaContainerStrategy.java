@@ -101,7 +101,8 @@ public final class EssentiaContainerStrategy
         }
         if (mode == Actionable.MODULATE) {
             // 空瓶仍是安瓿本身，只是去掉内容物组件。
-            ItemStack empty = new ItemStack(stack.getItem());
+            ItemStack empty = stack.copyWithCount(1);
+            ComponentEssentia.phial(empty).setAspects(AspectList.EMPTY);
             swap(context, empty);
             playEmptySound(playerOf(context), what);
         }
@@ -123,7 +124,8 @@ public final class EssentiaContainerStrategy
             return 0;
         }
         if (mode == Actionable.MODULATE) {
-            ItemStack filled = PhialItem.makeFilled(aspect, CHARGE);
+            ItemStack filled = stack.copyWithCount(1);
+            ComponentEssentia.phial(filled).setAspects(AspectList.of(new AspectInstance(aspect, CHARGE)));
             swap(context, filled);
             playFillSound(playerOf(context), what);
         }

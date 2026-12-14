@@ -55,10 +55,8 @@ final class AssemblerCraftJob {
     /** 灵气付不起 {@code pattern} 就拒绝，不保留：合成 CPU 会跳过忙碌的供应器，
      * 保留等于卡死整个计划。灵气低则等待，基础值会回升。 */
     boolean canEverPay(ThEArcanePattern pattern) {
-        if (craftCost(pattern) > AssemblerVisPool.IDLE_TARGET) {
-            return false;
-        }
-        return true;
+        return craftCost(pattern) <= owner.vis.craftLimit()
+                && owner.vis.fits(AssemblerVisSource.requiredOf(pattern));
     }
 
     void noteRefusal(Component why) {
@@ -70,8 +68,23 @@ final class AssemblerCraftJob {
         ThELog.LOG.info("[assembler] at {} turned a job away: {}", owner.getBlockPos(), why.getString());
     }
 
-    Component cannotPay(int price) {
-        return AssemblerStatus.tooExpensive(price, AssemblerVisPool.IDLE_TARGET);
+    Component cannotPay(ThEArcanePattern pattern) {
+        return cannotPay(craftCost(pattern), AssemblerVisSource.requiredOf(pattern));
+    }
+
+    Component cannotPay(int price, int[] counts) {
+        if (counts != null) {
+            for (int i = 0; i < counts.length; i++) {
+                int count = counts[i];
+                long cost = (long) count * ThEArcanePattern.CRYSTAL_SUBSTITUTE_VIS;
+                if (cost > owner.vis.aspectCapacity()) {
+                    return AssemblerStatus.refusalReason(AssemblerStatus.REFUSE_ASPECT,
+                            "Requires %s %s (capacity: %s)", (int) Math.min(cost, Integer.MAX_VALUE),
+                            AssemblerStatus.primalName(i), owner.vis.aspectCapacity());
+                }
+            }
+        }
+        return AssemblerStatus.tooExpensive(price, owner.vis.craftLimit());
     }
 
     @Nullable ThEArcanePattern resolveExternal(IPatternDetails details) {
@@ -149,8 +162,6 @@ final class AssemblerCraftJob {
                     waiting.getHoverName().getString(),
                     owner.craft.craftPrice(),
                     recovered == null ? " (the knowledge core no longer has its pattern)" : "");
-            // 第一个 tick 就交付：合成时间在存档前已经走完。
-            owner.craft.setCraftTicks(owner.upgrades.ticksPerCraft());
             owner.craft.clearStall();
         } else {
             owner.craft.setCrafting(false);
@@ -193,7 +204,7 @@ final class AssemblerCraftJob {
             return false;
         }
         if (!canEverPay(details.pattern())) {
-            noteRefusal(cannotPay(craftCost(details.pattern())));
+            noteRefusal(cannotPay(details.pattern()));
             return false;
         }
         // [AE2] 刚抽走的物品。本机器用 vis 和晶体付账，这些只为归还而留。
@@ -222,7 +233,7 @@ final class AssemblerCraftJob {
         }
         if (patternDetails instanceof ArcanePatternDetails details) {
             if (!canEverPay(details.pattern())) {
-                noteRefusal(cannotPay(craftCost(details.pattern())));
+                noteRefusal(cannotPay(details.pattern()));
                 return false;
             }
             rememberInputs(inputs);
@@ -235,7 +246,7 @@ final class AssemblerCraftJob {
             return false;
         }
         if (!canEverPay(resolved)) {
-            noteRefusal(cannotPay(craftCost(resolved)));
+            noteRefusal(cannotPay(resolved));
             return false;
         }
         rememberInputs(inputs);

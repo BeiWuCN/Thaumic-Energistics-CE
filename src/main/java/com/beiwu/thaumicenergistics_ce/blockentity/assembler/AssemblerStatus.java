@@ -25,6 +25,8 @@ public final class AssemblerStatus {
     // 用常量不用字面量：每个键在这里拼一次，下面再拼上键前缀。
 
     static final String WAIT_NO_POWER = "no_power";
+    static final String WAIT_RELAY = "relay";
+    static final String REFUSE_ASPECT = "aspect_limit";
     static final String WAIT_NO_VIS = "no_vis";
     static final String WAIT_NO_CRYSTALS = "no_crystals";
     static final String WAIT_NO_CRYSTALS_RECHECK = "no_crystals_recheck";
@@ -35,13 +37,13 @@ public final class AssemblerStatus {
     static final String REFUSE_UNRESOLVED = "unresolved";
     static final String REFUSE_TOO_EXPENSIVE = "too_expensive";
 
-    /** vis 消耗超过本区块灵气容量上限的配方在此拒收。 */
+    static Component primalName(int index) {
+        String name = BlockEntityArcaneAssembler.PRIMALS.get(index).location().getPath();
+        return Component.translatableWithFallback("aspect.thaumaturge." + name,
+                Character.toUpperCase(name.charAt(0)) + name.substring(1));
+    }
+
     static Component tooExpensive(int price, int capacity) {
-        return refusalReason(
-                REFUSE_TOO_EXPENSIVE,
-                "the recipe costs %s vis and this chunk's aura can never hold more than %s (aura nodes would"
-                        + " raise it)",
-                price,
-                capacity);
+        return refusalReason(REFUSE_TOO_EXPENSIVE, "Requires %s Vis (limit: %s Vis)", price, capacity);
     }
 }

@@ -1,0 +1,12 @@
+{
+  "type": "ae2:storage_cell_upgrade",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "megacells"
+    }
+  ],  "input_cell": "thaumicenergistics_ce:essentia_cell_4m",
+  "input_component": "thaumicenergistics_ce:storage_component_256m",
+  "result_cell": "thaumicenergistics_ce:essentia_cell_256m",
+  "result_component": "thaumicenergistics_ce:storage_component_4m"
+}

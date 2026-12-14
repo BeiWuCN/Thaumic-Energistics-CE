@@ -16,10 +16,10 @@
   ],
   "stages": [
     {
-      "text": "tc.research_text.VISINTERFACE",
+      "text": "tc.research_text.VISINTERFACE.intro",
       "required_knowledge": [
         {
-          "type": "observation",
+          "type": "theory",
           "category": "thaumicenergistics_ce:thaumicenergistics_ce",
           "amount": 1
         }
@@ -36,6 +36,10 @@
     {
       "aspect": "thaumaturge:auram",
       "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:vinculum",
+      "amount": 1
     },
     {
       "aspect": "thaumaturge:potentia",

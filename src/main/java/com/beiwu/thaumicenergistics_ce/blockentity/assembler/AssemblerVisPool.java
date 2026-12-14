@@ -7,9 +7,33 @@ import net.minecraft.nbt.CompoundTag;
  * 定价读池子，{@link #reconcileAspectVis()} 让两边说的是同一件事。 */
 final class AssemblerVisPool {
 
-    // 300 Vis total, split equally across the six primal tanks.
+    // The base recipe limit and per-primal capacity scale independently.
     static final int IDLE_TARGET = 300;
     static final int ASPECT_CAPACITY = 50;
+    static final int AREA = 9;
+    static final int EXPANDED_ASPECT_CAPACITY = 128;
+    private static final String TAG_EXPANDED = "ExpandedVis";
+    private static final String TAG_LOCKED = "LockedAspectVis";
+    private final int[] locked;
+    private boolean expanded;
+
+    int aspectCapacity() {
+        return expanded ? EXPANDED_ASPECT_CAPACITY : ASPECT_CAPACITY;
+    }
+
+    // Keep excess in the machine, inaccessible until the card is reinstalled.
+    boolean setExpanded(boolean enabled) {
+        if (expanded == enabled) return false;
+        expanded = enabled;
+        bufferedVis = 0;
+        for (int i = 0; i < aspectVis.length; i++) {
+            int total = aspectVis[i] + locked[i];
+            aspectVis[i] = Math.min(total, aspectCapacity());
+            locked[i] = total - aspectVis[i];
+            bufferedVis += aspectVis[i];
+        }
+        return true;
+    }
 
     /** 池子的写入名。存档标签与更新标签共用，Jade 载荷在自己的契约里写明第一个；两个名字得一致。 */
     private static final String TAG_BUFFERED_VIS = "BufferedVis";
@@ -23,6 +47,7 @@ final class AssemblerVisPool {
 
     AssemblerVisPool(int primalCount) {
         this.aspectVis = new int[primalCount];
+        this.locked = new int[primalCount];
     }
 
     int bufferedVis() {
@@ -51,7 +76,7 @@ final class AssemblerVisPool {
     }
 
     private int capacity() {
-        return ASPECT_CAPACITY * aspectVis.length;
+        return aspectCapacity() * aspectVis.length;
     }
 
     /** 把整数 vis 记到某个要素名下并加进池子；进入缓冲只有这一条路。 */
@@ -59,23 +84,39 @@ final class AssemblerVisPool {
         if (amount <= 0 || primalIndex < 0 || primalIndex >= aspectVis.length) {
             return;
         }
-        amount = Math.min(amount, ASPECT_CAPACITY - aspectVis[primalIndex]);
+        amount = Math.min(amount, aspectCapacity() - aspectVis[primalIndex]);
         aspectVis[primalIndex] += amount;
         bufferedVis += amount;
     }
 
-    /** 存不带自身要素的 vis，六个平分：Thaumaturge 的灵气每区块只有一个标量，
-     * 换别的切法等于编出一份游戏里从没有过的分布。 */
-    void bankVisEvenly(int amount) {
-        if (amount <= 0) {
-            return;
+    /** Distribute idle aura only to tanks not supplied by a relay. */
+    void bankVisEvenly(int amount, int excluded) {
+        // Fill the lowest eligible tanks together. At most six different levels.
+        while (amount > 0) {
+            int lowest = aspectCapacity();
+            int next = lowest;
+            int count = 0;
+            for (int i = 0; i < aspectVis.length; i++) {
+                if ((excluded & (1 << i)) != 0) continue;
+                if (aspectVis[i] < lowest) {
+                    next = lowest;
+                    lowest = aspectVis[i];
+                    count = 1;
+                } else if (aspectVis[i] == lowest) {
+                    count++;
+                } else {
+                    next = Math.min(next, aspectVis[i]);
+                }
+            }
+            if (lowest == aspectCapacity()) break;
+            int step = Math.min(next - lowest, Math.max(1, amount / count));
+            for (int i = 0; i < aspectVis.length && amount > 0; i++) {
+                if ((excluded & (1 << i)) == 0 && aspectVis[i] == lowest) {
+                    bankVis(step, i);
+                    amount -= step;
+                }
+            }
         }
-        amount = Math.min(amount, capacity() - bufferedVis);
-        for (int i = 0; i < amount; i++) {
-            aspectVis[lowestAspect()]++;
-        }
-        bufferedVis += amount;
-        reconcileAspectVis();
     }
 
     /** 最小存量的索引，并列取索引最小者。 */
@@ -129,7 +170,7 @@ final class AssemblerVisPool {
     void reconcileAspectVis() {
         int sum = 0;
         for (int i = 0; i < aspectVis.length; i++) {
-            aspectVis[i] = Math.clamp(aspectVis[i], 0, ASPECT_CAPACITY);
+            aspectVis[i] = Math.clamp(aspectVis[i], 0, aspectCapacity());
             sum += aspectVis[i];
         }
         int difference = bufferedVis - sum;
@@ -161,6 +202,12 @@ final class AssemblerVisPool {
     }
 
     void readNbt(CompoundTag input) {
+        expanded = input.getBoolean(TAG_EXPANDED);
+        int[] savedLocked = input.getIntArray(TAG_LOCKED);
+        for (int i = 0; i < locked.length; i++) {
+            locked[i] = !expanded && i < savedLocked.length
+                    ? Math.clamp(savedLocked[i], 0, EXPANDED_ASPECT_CAPACITY - ASPECT_CAPACITY) : 0;
+        }
         bufferedVis = Math.clamp(input.getInt(TAG_BUFFERED_VIS), 0, capacity());
         int[] savedAspects = input.getIntArray(TAG_ASPECT_VIS);
         if (savedAspects.length == aspectVis.length) {
@@ -174,22 +221,18 @@ final class AssemblerVisPool {
     void writeNbt(CompoundTag tag) {
         tag.putInt(TAG_BUFFERED_VIS, bufferedVis);
         tag.putIntArray(TAG_ASPECT_VIS, aspectVis);
+        tag.putBoolean(TAG_EXPANDED, expanded);
+        if (!expanded) tag.putIntArray(TAG_LOCKED, locked);
     }
 
     void readSync(CompoundTag input) {
-        bufferedVis = Math.clamp(input.getInt(TAG_BUFFERED_VIS), 0, capacity());
-        int[] syncedAspects = input.getIntArray(TAG_ASPECT_VIS);
-        if (syncedAspects.length == aspectVis.length) {
-            restoreAspects(syncedAspects);
-        } else {
-            spreadEvenly(bufferedVis);
-        }
+        readNbt(input);
     }
 
     private void restoreAspects(int[] saved) {
         bufferedVis = 0;
         for (int i = 0; i < aspectVis.length; i++) {
-            aspectVis[i] = Math.clamp(saved[i], 0, ASPECT_CAPACITY);
+            aspectVis[i] = Math.clamp(saved[i], 0, aspectCapacity());
             bufferedVis += aspectVis[i];
         }
     }

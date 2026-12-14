@@ -43,10 +43,10 @@ public record TerminalScanPayload(int containerId, AEKey key) implements CustomP
         if (now - server.getData(TTAttachments.SLOT_SCAN_TIME) < ServerboundScanSlotPayload.CHANNEL_TICKS - 5) {
             return;
         }
-        server.setData(TTAttachments.SLOT_SCAN_TIME, now);
 
         // A recipe-only entry or spoofed key cannot be scanned. Simulating also respects storage filters.
         if (menu.getHost().getInventory().extract(item, 1, Actionable.SIMULATE, menu.getActionSource()) > 0) {
+            server.setData(TTAttachments.SLOT_SCAN_TIME, now);
             ScanningManager.scan(server, ScanTarget.stack(item.toStack()));
         }
     }

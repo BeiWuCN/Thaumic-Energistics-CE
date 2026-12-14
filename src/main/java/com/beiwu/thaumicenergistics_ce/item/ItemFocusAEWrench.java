@@ -71,7 +71,7 @@ public class ItemFocusAEWrench extends FocusItem {
 
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
-        // 这里也要做，不能只靠 tick：直接来自配方结果的物品堆从没被 tick 过。
+        // Repair existing focuses that were saved before the recipe included the spell.
         if (!level.isClientSide()) {
             assemble(stack);
         }
@@ -93,7 +93,7 @@ public class ItemFocusAEWrench extends FocusItem {
         }
 
         if (!level.isClientSide()) {
-            // 这里也要做，不能只靠 tick：直接来自配方结果的物品堆从没被 tick 过。
+            // A legacy focus can be equipped before its first inventory tick.
             assemble(stack);
             TcWand.setFocus(otherStack, stack.copyWithCount(1));
             level.playSound(null, player.blockPosition(), SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.PLAYERS,

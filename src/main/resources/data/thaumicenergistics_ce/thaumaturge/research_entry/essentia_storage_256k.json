@@ -23,6 +23,13 @@
           ],
           "amount": 2
         }
+      ],
+      "required_knowledge": [
+        {
+          "type": "observation",
+          "category": "thaumicenergistics_ce:thaumicenergistics_ce",
+          "amount": 1
+        }
       ]
     },
     {

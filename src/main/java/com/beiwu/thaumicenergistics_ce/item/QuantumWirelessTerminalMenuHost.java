@@ -118,7 +118,7 @@ public class QuantumWirelessTerminalMenuHost<T extends WirelessTerminalItem> ext
 
     @Override
     public boolean consumeIdlePower(Actionable action) {
-        if (quantumNode != null && action == Actionable.SIMULATE) {
+        if (quantumNode != null && action == Actionable.MODULATE) {
             var energy = quantumNode.getGrid().getEnergyService();
             double safe = Math.max(0, energy.getStoredPower() - energy.getMaxStoredPower() / 2);
             double missing = getItem().getAEMaxPower(getItemStack()) - getItem().getAECurrentPower(getItemStack());

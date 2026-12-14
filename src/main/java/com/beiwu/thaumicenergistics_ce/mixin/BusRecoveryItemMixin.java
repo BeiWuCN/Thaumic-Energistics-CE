@@ -19,7 +19,7 @@ public abstract class BusRecoveryItemMixin {
             at = @At("TAIL"))
     private void tce$save(SettingsFrom mode, DataComponentMap.Builder builder, CallbackInfo ci) {
         if (mode == SettingsFrom.DISMANTLE_ITEM && (Object) this instanceof EssentiaBusHost host
-                && !host.tce$recoveryBuffer().isEmpty()) {
+                && host.tce$recoveryBuffer().hasPendingRecovery()) {
             var part = (AEBasePart) (Object) this;
             var previous = builder.build().get(DataComponents.CUSTOM_DATA);
             var tag = previous == null ? new CompoundTag() : previous.copyTag();

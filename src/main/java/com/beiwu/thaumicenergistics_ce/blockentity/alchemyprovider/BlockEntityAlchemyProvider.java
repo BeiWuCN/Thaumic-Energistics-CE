@@ -348,7 +348,7 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
         pendingEnergyRefund -= retained;
         IEnergyService energy = networkEnergy();
         if (energy != null && pendingEnergyRefund > 0) {
-            pendingEnergyRefund -= energy.injectPower(pendingEnergyRefund, Actionable.MODULATE);
+            pendingEnergyRefund = energy.injectPower(pendingEnergyRefund, Actionable.MODULATE);
         }
         setChanged();
     }

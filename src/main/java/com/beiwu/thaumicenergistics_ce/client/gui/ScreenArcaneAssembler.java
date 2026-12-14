@@ -31,12 +31,11 @@ public class ScreenArcaneAssembler extends AbstractContainerScreen<MenuArcaneAss
     private static final ResourceLocation FALLBACK_TEXTURE =
             ResourceLocation.fromNamespaceAndPath(ThEIds.MODID, "textures/gui/arcane_assembler.png");
 
-    private static final int VIS_BAR_MAX = BlockEntityArcaneAssembler.aspectVisBufferCapacity();
 
     private static final String[] ASPECT_NAMES = {"air", "water", "fire", "order", "entropy", "earth"};
 
     /** 回退窗口尺寸，与参考实现的常量一致。 */
-    private static final int FB_WIDTH = 175;
+    private static final int FB_WIDTH = 197;
     private static final int FB_HEIGHT = 231;
 
     /** 纹理底部那条填充条第一行的 V。 */
@@ -149,7 +148,7 @@ public class ScreenArcaneAssembler extends AbstractContainerScreen<MenuArcaneAss
             // 只算合成进度：「缓冲到一点 vis 就算满」，空闲组装机会画出满格，被取消的合成看着像还在收尾。
             return menu.isCrafting() ? menu.getProgress() : 0.0F;
         }
-        return Math.clamp(menu.getBarVis(index) / (float) VIS_BAR_MAX, 0.0F, 1.0F);
+        return Math.clamp(menu.getBarVis(index) / (float) menu.getBarCapacity(), 0.0F, 1.0F);
     }
 
     @Override

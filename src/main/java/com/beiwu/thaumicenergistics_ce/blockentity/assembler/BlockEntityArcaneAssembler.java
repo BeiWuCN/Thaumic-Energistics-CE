@@ -61,8 +61,7 @@ public class BlockEntityArcaneAssembler extends ThEBaseBlockEntity
     // 追加在预览之后，理由与预览相同：已保存的槽位索引一挪，
     // 就会把卡读成预览井，或把井读成卡。
     public static final int UPGRADE_SLOT_START = PREVIEW_SLOT_START + PREVIEW_SLOT_COUNT;
-    /** 加速卡槽，一槽一张卡：四个槽就是这台机器的整条速度阶梯。 */
-    public static final int UPGRADE_SLOT_COUNT = 4;
+    public static final int UPGRADE_SLOT_COUNT = AssemblerUpgrades.MAX_SPEED_UPGRADES + 1;
     public static final int SLOT_COUNT = UPGRADE_SLOT_START + UPGRADE_SLOT_COUNT;
 
     /** 元质，按六根 vis 柱绘制的固定顺序。 */
@@ -124,6 +123,8 @@ public class BlockEntityArcaneAssembler extends ThEBaseBlockEntity
     public SimpleContainer getInventory() { return inventory; }
     public boolean isCrafting() { return craft.isCrafting(); }
     public boolean isActive() { return active; }
+    public int getCraftVisLimit() { return vis.craftLimit(); }
+    public int getAspectCapacity() { return vis.aspectCapacity(); }
     public int getBufferedVis() { return vis.bufferedVis(); }
     public int getAspectVis(int index) { return vis.aspectVis(index); }
     public String aspectVisTrace() { return vis.aspectVisTrace(); }

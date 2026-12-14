@@ -18,7 +18,6 @@ import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
 import snownee.jade.api.ui.IElement;
 import snownee.jade.api.ui.IElementHelper;
-import com.beiwu.thaumicenergistics_ce.blockentity.assembler.BlockEntityArcaneAssembler;
 import com.beiwu.thaumicenergistics_ce.integration.jade.ArcaneAssemblerProvider;
 import com.beiwu.thaumicenergistics_ce.integration.jade.JadeGridState;
 
@@ -54,9 +53,11 @@ public final class ArcaneAssemblerTooltip implements IBlockComponentProvider {
         }
 
         if (tag.getBoolean(ArcaneAssemblerProvider.TAG_CRAFTING)) {
-            tooltip.add(helper.text(
+            if (!tag.contains(ArcaneAssemblerProvider.TAG_WAIT)) {
+                tooltip.add(helper.text(
                     Component.translatable("jade.thaumicenergistics_ce.arcane_assembler.crafting")
                             .withStyle(ChatFormatting.WHITE)));
+            }
             // 箭头那一行：左投入右产出，「在做什么」和「用什么做」都不用文字；
             // 图标用全尺寸，Jade 的 sprite 是 22x16。
             ListTag inputs = tag.getList(ArcaneAssemblerProvider.TAG_INPUTS, Tag.TAG_COMPOUND);
@@ -79,7 +80,9 @@ public final class ArcaneAssemblerTooltip implements IBlockComponentProvider {
                     row.add(helper.item(product));
                 }
             }
-            tooltip.add(row);
+            if (row.size() > 1) {
+                tooltip.add(row);
+            }
             String target = tag.getString(ArcaneAssemblerProvider.TAG_TARGET);
             if (!target.isEmpty()) {
                 tooltip.add(helper.text(
@@ -89,13 +92,10 @@ public final class ArcaneAssemblerTooltip implements IBlockComponentProvider {
             }
         }
 
-        // 合并成一行不拆两行：存款和可抽取回答同一个问题，
-        // 拆开会被读成两个可比的事实。第一个数字是缓存，不是单纯的 vis。
         tooltip.add(helper.text(Component.translatable(
-                        "jade.thaumicenergistics_ce.arcane_assembler.vis",
-                        tag.getInt(ArcaneAssemblerProvider.TAG_VIS),
-                        BlockEntityArcaneAssembler.visBufferTarget(),
-                        tag.getInt(ArcaneAssemblerProvider.TAG_AURA))
+                        "jade.thaumicenergistics_ce.arcane_assembler.aura",
+                        tag.getInt(ArcaneAssemblerProvider.TAG_AURA),
+                        tag.getInt(ArcaneAssemblerProvider.TAG_LIMIT))
                 .withStyle(ChatFormatting.GRAY)));
 
         int discount = tag.getInt(ArcaneAssemblerProvider.TAG_DISCOUNT);
@@ -113,10 +113,12 @@ public final class ArcaneAssemblerTooltip implements IBlockComponentProvider {
                     .withStyle(ChatFormatting.GRAY)));
         }
 
-        tooltip.add(helper.text(Component.translatable(
-                        "jade.thaumicenergistics_ce.arcane_assembler.patterns",
-                        tag.getInt(ArcaneAssemblerProvider.TAG_PATTERNS))
-                .withStyle(ChatFormatting.GRAY)));
+        if (tag.getInt(ArcaneAssemblerProvider.TAG_PATTERNS) > 0) {
+            tooltip.add(helper.text(Component.translatable(
+                            "jade.thaumicenergistics_ce.arcane_assembler.patterns",
+                            tag.getInt(ArcaneAssemblerProvider.TAG_PATTERNS))
+                    .withStyle(ChatFormatting.GRAY)));
+        }
 
         // 等待中的机器和空闲的机器从外面看一样；
         // 等着它的合成 CPU 只显示一个停住的计时器。

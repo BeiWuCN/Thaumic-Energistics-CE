@@ -95,11 +95,14 @@ public final class AEssentiaKeyType extends AEKeyType {
      * @return 这些注册表；在任一侧拥有它之前为 {@code null}
      */
     static @Nullable RegistryAccess clientOrServerRegistries() {
+        var server = ServerLifecycleHooks.getCurrentServer();
+        if (server != null && server.isSameThread()) {
+            return server.registryAccess();
+        }
         RegistryAccess client = ClientRegistries.get();
         if (client != null) {
             return client;
         }
-        var server = ServerLifecycleHooks.getCurrentServer();
         return server == null ? null : server.registryAccess();
     }
 

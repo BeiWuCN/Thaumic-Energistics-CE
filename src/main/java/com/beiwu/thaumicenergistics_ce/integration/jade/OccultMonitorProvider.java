@@ -39,6 +39,7 @@ public class OccultMonitorProvider implements IServerDataProvider<BlockAccessor>
     public static final String TAG_BASE = "BaseInstability";
     public static final String TAG_ALTAR = "AltarInstability";
     /** 祭坛当前稳定性乘十后的值。见 [appendServerData]。 */
+    public static final String TAG_STABILITY_TIER = "StabilityTier";
     public static final String TAG_STABILITY = "Stability";
     public static final String TAG_WANTED = "Wanted";
 
@@ -50,7 +51,7 @@ public class OccultMonitorProvider implements IServerDataProvider<BlockAccessor>
         IGridNode node = monitor.getActionableNode();
         JadeGridState.of(node).write(tag, node);
 
-        tag.putBoolean(TAG_REPORTING, monitor.canReport());
+        tag.putBoolean(TAG_REPORTING, monitor.bubbleReporting());
         BlockEntityOccultMonitor.Report report = monitor.report();
         tag.putBoolean(TAG_FOUND_ALTAR, report.foundAltar());
         tag.putBoolean(TAG_SEARCHED, monitor.hasSearchedAltar());
@@ -58,11 +59,12 @@ public class OccultMonitorProvider implements IServerDataProvider<BlockAccessor>
         tag.putBoolean(TAG_CRAFTING, report.crafting());
 
         InfusionRisk risk = monitor.risk();
-        tag.putInt(TAG_TIER, risk.tier());
+        tag.putInt(TAG_TIER, monitor.bubbleTier());
         tag.putInt(TAG_BASE, risk.base());
         tag.putInt(TAG_ALTAR, risk.altar());
         // 祭坛自己的稳定性乘十：它是 float，这标签只能装 int。
-        tag.putInt(TAG_STABILITY, Math.round(risk.stability() * 10.0F));
+        tag.putInt(TAG_STABILITY, monitor.bubbleStabilityTimesTen());
+        tag.putInt(TAG_STABILITY_TIER, monitor.bubbleStabilityTier());
 
         ListTag wanted = new ListTag();
         for (AspectInstance entry : report.remaining().entries()) {

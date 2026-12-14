@@ -19,12 +19,9 @@ import appeng.util.inv.AppEngInternalInventory;
 import appeng.util.inv.filter.IAEItemFilter;
 import java.util.List;
 import java.util.UUID;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
@@ -33,7 +30,6 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 import com.beiwu.thaumicenergistics_ce.ThEIds;
 import com.beiwu.thaumicenergistics_ce.recipe.arcane.ArcaneTerminalHost;
-import com.beiwu.thaumicenergistics_ce.arcane.ArcaneTerminalLink;
 import com.beiwu.thaumicenergistics_ce.recipe.arcane.EssentiaCrystals;
 import com.beiwu.thaumicenergistics_ce.recipe.arcane.TerminalAuraPayment;
 import com.beiwu.thaumicenergistics_ce.compat.thaumaturge.TcWand;
@@ -145,24 +141,6 @@ public class PartArcaneCraftingTerminal extends AbstractTerminalPart
         return true;
     }
 
-    /** 链接物品潜行点到本部件上才写入配对。不潜行不写：手持它路过终端不能重绑。 */
-    @Override
-    public boolean onUseItemOn(ItemStack held, Player player, InteractionHand hand, Vec3 pos) {
-        if (!(held.getItem() instanceof ArcaneTerminalLink link) || !player.isSecondaryUseActive()) {
-            return super.onUseItemOn(held, player, hand, pos);
-        }
-        BlockPos where = getBlockEntity().getBlockPos();
-        if (!player.level().isClientSide) {
-            link.pairWith(held, player.level(), where, getSide());
-        }
-        player.displayClientMessage(
-                Component.translatable(
-                        "item.thaumicenergistics_ce.wireless_arcane_crafting_terminal.paired",
-                        where.getX(), where.getY(), where.getZ()),
-                true);
-        return true;
-    }
-
     @Override
     public PartArcaneCraftingTerminal arcaneTerminal() {
         return this;
@@ -204,7 +182,7 @@ public class PartArcaneCraftingTerminal extends AbstractTerminalPart
      * 无类型的 {@code baseVis} 来自线缆没有的缓冲。
      * @return 提供的 centivis，不超过 {@code needVis}
      */
-    public int supplyAura(int needVis, TransactionContext transaction) {
+    public int supplyAura(int needVis, boolean expanded, TransactionContext transaction) {
         if (needVis <= 0 || !isActive()) {
             return 0;
         }
@@ -213,7 +191,7 @@ public class PartArcaneCraftingTerminal extends AbstractTerminalPart
             return 0;
         }
         return TerminalAuraPayment.payChunkAura(
-                level, getBlockEntity().getBlockPos(), needVis, transaction);
+                level, getBlockEntity().getBlockPos(), needVis, expanded, transaction);
     }
 
     @Override

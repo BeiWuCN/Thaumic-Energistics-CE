@@ -5,7 +5,7 @@
       "item": "thaumicenergistics_ce:mystic_circuit_board"
     },
     "middle": {
-      "item": "minecraft:redstone"
+      "item": "thaumaturge:salis_mundus"
     },
     "bottom": {
       "item": "ae2:printed_silicon"

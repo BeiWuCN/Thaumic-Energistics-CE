@@ -196,6 +196,12 @@ public final class ThaumicEnergisticsCE {
         // 注魔祭坛抽源质时扫的就是 Aspect CONTAINER 这个 [能力]。
         event.registerBlockEntity(
                 AspectCapabilities.CONTAINER,
+                com.leclowndu93150.thaumaturge.registry.TTBlockEntities.ESSENTIA_RESERVOIR.get(),
+                (reservoir, side) -> side == null
+                        ? new com.beiwu.thaumicenergistics_ce.compat.thaumaturge.ReservoirInfusionSource(reservoir)
+                        : null);
+        event.registerBlockEntity(
+                AspectCapabilities.CONTAINER,
                 TECEBlockEntities.INFUSION_PROVIDER.get(),
                 (blockEntity, context) -> (IAspectSource)
                         blockEntity);
@@ -260,14 +266,16 @@ public final class ThaumicEnergisticsCE {
             Upgrades.add(AEItems.EQUAL_DISTRIBUTION_CARD, cell, 1, CELL_UPGRADE_NAME);
             Upgrades.add(AEItems.VOID_CARD, cell, 1, CELL_UPGRADE_NAME);
         }
-        // 每个槽位一张卡：这个数字就是机器自己的槽位数，两边不会对不上。
+
         Upgrades.add(
                 AEItems.SPEED_CARD,
                 TECEItems.ARCANE_ASSEMBLER.get(),
-                BlockEntityArcaneAssembler.UPGRADE_SLOT_COUNT);
+                com.beiwu.thaumicenergistics_ce.blockentity.assembler.AssemblerUpgrades.MAX_SPEED_UPGRADES);
         // 每个 [ME 接口] 一张访问卡，方块形态和线缆部件都要。少了这两条，
         // [AE2] 的升级槽拒收我们的卡。同一个名称键让方块和部件共用一行。
         com.beiwu.thaumicenergistics_ce.integration.ae2.bus.EssentiaBusAccess.registerAddonUpgrades();
+        Upgrades.add(TECEItems.ESSENTIA_ACCESS_CARD.get(), AEBlocks.INTERFACE, 1, INTERFACE_UPGRADE_NAME);
+        Upgrades.add(TECEItems.ESSENTIA_ACCESS_CARD.get(), AEParts.INTERFACE, 1, INTERFACE_UPGRADE_NAME);
         Upgrades.add(TECEItems.ESSENTIA_ACCESS_CARD.get(), AEParts.IMPORT_BUS, 1);
         Upgrades.add(TECEItems.ESSENTIA_ACCESS_CARD.get(), AEParts.EXPORT_BUS, 1);
         Upgrades.add(TECEItems.ESSENTIA_ACCESS_CARD.get(), AEParts.STORAGE_BUS, 1);
@@ -296,6 +304,8 @@ public final class ThaumicEnergisticsCE {
                 TECEItems.ARCANE_CRAFTING_TERMINAL.get(),
                 1,
                 ARCANE_TERMINAL_PART_UPGRADE_NAME);
+        Upgrades.add(TECEItems.VIS_CONNECTION_CARD.get(), TECEItems.ARCANE_ASSEMBLER.get(), 1,
+                "block.thaumicenergistics_ce.arcane_assembler");
         // AE2WTLib 在场时，无线源质终端与无线奥术合成终端均已加入 WTDefinition，
         // 能量卡与量子桥卡由 AE2WTLib 的 UpgradeHelper 自动登记；这里只需补充通用终端（ItemWUT）的专属卡。
         // 缺 AE2WTLib 时退回独立实现，需自行登记 2 张能量卡。

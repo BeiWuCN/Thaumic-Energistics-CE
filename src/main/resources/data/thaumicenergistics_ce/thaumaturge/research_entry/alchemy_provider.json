@@ -21,11 +21,6 @@
           "type": "theory",
           "category": "thaumicenergistics_ce:thaumicenergistics_ce",
           "amount": 1
-        },
-        {
-          "type": "observation",
-          "category": "thaumicenergistics_ce:thaumicenergistics_ce",
-          "amount": 1
         }
       ]
     },
@@ -42,11 +37,11 @@
       "amount": 2
     },
     {
-      "aspect": "thaumaturge:machina",
+      "aspect": "thaumaturge:aqua",
       "amount": 1
     },
     {
-      "aspect": "thaumaturge:aqua",
+      "aspect": "thaumaturge:machina",
       "amount": 1
     },
     {

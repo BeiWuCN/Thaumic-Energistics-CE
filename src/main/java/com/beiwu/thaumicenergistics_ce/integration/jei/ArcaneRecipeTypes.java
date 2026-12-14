@@ -5,11 +5,9 @@ import com.leclowndu93150.thaumaturge.content.recipe.workbench.ArcaneShapedCraft
 import com.leclowndu93150.thaumaturge.content.recipe.workbench.ArcaneShapelessCraftingRecipe;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.jspecify.annotations.Nullable;
 import com.beiwu.thaumicenergistics_ce.recipe.arcane.ThEArcanePattern;
 import com.beiwu.thaumicenergistics_ce.integration.ae2.ClientRegistries;
@@ -32,40 +30,24 @@ public final class ArcaneRecipeTypes {
             return null;
         }
         if (arcane instanceof ArcaneShapedCraftingRecipe shaped) {
-            // 样板的 3x3 布局：直接读 ingredients 会把两格宽的行错位，283 个里错 20 个。
-            ItemStack output = holder.value().getResultItem(registryAccess());
-            if (output.isEmpty()) {
-                return null;
-            }
-            ThEArcanePattern pattern = ThEArcanePattern.fromRecipe(arcane, output);
-            if (pattern == null) {
-                return null;
-            }
+            int width = shaped.getWidth();
+            int height = shaped.getHeight();
             List<Ingredient> ingredients = shaped.getIngredients();
-            List<ItemStack> grid = pattern.grid();
+            if (width < 1 || height < 1 || width > ThEArcanePattern.GRID_SIDE
+                    || height > ThEArcanePattern.GRID_SIDE || ingredients.size() < width * height) {
+                return null;
+            }
             List<List<ItemStack>> cells = new ArrayList<>(ThEArcanePattern.MAX_GRID);
-            for (int i = 0; i < ThEArcanePattern.MAX_GRID; i++) {
-                ItemStack representative = i < grid.size() ? grid.get(i) : ItemStack.EMPTY;
-                if (representative.isEmpty()) {
-                    cells.add(List.of());
-                    continue;
-                }
-                // 那格里原料的每一种变体，转移好挑一个玩家有的。
-                List<ItemStack> variants = new ArrayList<>();
-                for (Ingredient ingredient : ingredients) {
-                    if (ingredient.test(representative)) {
-                        for (ItemStack item : ingredient.getItems()) {
-                            if (!item.isEmpty()) {
-                                variants.add(item.copyWithCount(1));
-                            }
-                        }
-                        break;
+            for (int row = 0; row < ThEArcanePattern.GRID_SIDE; row++) {
+                for (int column = 0; column < ThEArcanePattern.GRID_SIDE; column++) {
+                    if (row >= height || column >= width) {
+                        cells.add(List.of());
+                        continue;
                     }
+                    var ingredient = ingredients.get(row * width + column);
+                    cells.add(ingredient.isEmpty() ? List.of() : java.util.Arrays.stream(ingredient.getItems())
+                            .filter(item -> !item.isEmpty()).map(item -> item.copyWithCount(1)).toList());
                 }
-                if (variants.isEmpty()) {
-                    variants.add(representative.copyWithCount(1));
-                }
-                cells.add(variants);
             }
             return cells;
         }
@@ -108,15 +90,4 @@ public final class ArcaneRecipeTypes {
         return used > 0;
     }
 
-    /**
-     * 为配方结果取注册表访问：有服务端用服务端的，否则经客户端 sink 用本侧的。
-     * 绝不用 Thaumaturge 的 JEI 插件，专用服务端加载不了。
-     */
-    private static HolderLookup.Provider registryAccess() {
-        var server = ServerLifecycleHooks.getCurrentServer();
-        if (server != null) {
-            return server.registryAccess();
-        }
-        return ClientRegistries.get();
-    }
 }

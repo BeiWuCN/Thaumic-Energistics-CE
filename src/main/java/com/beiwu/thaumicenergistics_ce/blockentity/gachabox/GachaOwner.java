@@ -44,7 +44,7 @@ final class GachaOwner {
         if (uuid == null) {
             return null;
         }
-        return server.getPlayerByUUID(uuid) instanceof ServerPlayer bound ? bound : null;
+        return server.getServer().getPlayerList().getPlayer(uuid);
     }
 
     /** 箱子绑定的那个人；箱子持有未认领的脑时谁都可以。 */

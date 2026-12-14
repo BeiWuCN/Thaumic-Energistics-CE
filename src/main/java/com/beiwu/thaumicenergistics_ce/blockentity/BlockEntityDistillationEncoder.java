@@ -80,9 +80,6 @@ public class BlockEntityDistillationEncoder extends ThEBaseBlockEntity {
 
     private ItemStack cachedSource = ItemStack.EMPTY;
 
-    /** 玩家选中的要素，作为 {@link #aspects} 的索引；-1 表示未选。 */
-    private int selectedAspect = -1;
-
     public BlockEntityDistillationEncoder(BlockPos pos, BlockState state) {
         super(TECEBlockEntities.DISTILLATION_ENCODER.get(), pos, state);
     }
@@ -99,9 +96,6 @@ public class BlockEntityDistillationEncoder extends ThEBaseBlockEntity {
         if (!ItemStack.matches(source, cachedSource)) {
             cachedSource = source.copy();
             aspects = source.isEmpty() ? List.of() : readAspects(source);
-            if (selectedAspect >= aspects.size()) {
-                selectedAspect = -1;
-            }
         }
         return aspects;
     }
@@ -127,25 +121,6 @@ public class BlockEntityDistillationEncoder extends ThEBaseBlockEntity {
         return aspect.unwrapKey().map(k -> k.location().toString()).orElse("");
     }
 
-    public @Nullable Holder<IAspect> selectedAspect() {
-        List<Holder<IAspect>> list = availableAspects();
-        return selectedAspect >= 0 && selectedAspect < list.size() ? list.get(selectedAspect) : null;
-    }
-
-    public int selectedAspectIndex() {
-        return selectedAspect;
-    }
-
-    public void setSelectedAspect(int index) {
-        if (index < -1 || index >= MAX_ASPECTS) {
-            return;
-        }
-        if (index != selectedAspect) {
-            selectedAspect = index;
-            setChanged();
-        }
-    }
-
     /** 源物品带多少该要素；样板按这个数输出。 */
     public long yieldFor(Holder<IAspect> aspect) {
         ItemStack source = inventory.getItem(SLOT_SOURCE);
@@ -166,7 +141,7 @@ public class BlockEntityDistillationEncoder extends ThEBaseBlockEntity {
      * 写出样板。前置条件全部先检查，失败不消耗空白样板。
      * @return 是否写入了样板
      */
-    public boolean encode() {
+    public boolean encode(Holder<IAspect> aspect) {
         ItemStack blank = inventory.getItem(SLOT_BLANK);
         if (blank.isEmpty() || !AEItems.BLANK_PATTERN.is(blank)) {
             return false;
@@ -174,8 +149,7 @@ public class BlockEntityDistillationEncoder extends ThEBaseBlockEntity {
         if (!inventory.getItem(SLOT_ENCODED).isEmpty()) {
             return false;
         }
-        Holder<IAspect> aspect = selectedAspect();
-        if (aspect == null) {
+        if (!availableAspects().contains(aspect)) {
             return false;
         }
         ItemStack source = inventory.getItem(SLOT_SOURCE);
@@ -222,7 +196,6 @@ public class BlockEntityDistillationEncoder extends ThEBaseBlockEntity {
     /** 设置幽灵模板；不消耗玩家物品。 */
     public void setSourceTemplate(ItemStack stack) {
         inventory.setItem(SLOT_SOURCE, stack.isEmpty() ? ItemStack.EMPTY : stack.copyWithCount(1));
-        selectedAspect = -1;
         setChanged();
     }
 
@@ -241,7 +214,6 @@ public class BlockEntityDistillationEncoder extends ThEBaseBlockEntity {
         super.saveAdditional(tag, registries);
         // 用 ContainerHelper 存盘，它记槽位号；裸列表会把空隙丢掉。
         ContainerHelper.saveAllItems(tag, inventory.getItems(), registries);
-        tag.putInt("SelectedAspect", selectedAspect);
     }
 
     @Override
@@ -254,7 +226,6 @@ public class BlockEntityDistillationEncoder extends ThEBaseBlockEntity {
             // 旧存档的键：那时只存裸列表，见 loadLegacyInventory。
             loadLegacyInventory(tag.getList("Inventory", Tag.TAG_COMPOUND), registries);
         }
-        selectedAspect = tag.getInt("SelectedAspect");
     }
 
     /**

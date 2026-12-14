@@ -1,4 +1,6 @@
 package com.beiwu.thaumicenergistics_ce.part;
+import com.leclowndu93150.thaumaturge.content.aura.node.NodeVisRelaySource;
+import com.leclowndu93150.thaumaturge.content.aura.node.BlockEntityNode;
 import com.leclowndu93150.thaumaturge.api.transaction.SnapshotJournal;
 import com.leclowndu93150.thaumaturge.api.transaction.TransactionContext;
 
@@ -161,7 +163,7 @@ public class PartVisInterface extends P2PTunnelPart<PartVisInterface> implements
         double cost = aeCost(offered);
         double paid = energy.extractAEPower(cost, Actionable.MODULATE, PowerMultiplier.CONFIG);
         if (paid + 1.0e-6 < cost) {
-            energy.injectPower(paid, Actionable.MODULATE);
+            energy.injectPower(PowerMultiplier.CONFIG.multiply(paid), Actionable.MODULATE);
             return 0;
         }
         new com.leclowndu93150.thaumaturge.api.transaction.SnapshotJournal<Double>() {
@@ -169,7 +171,7 @@ public class PartVisInterface extends P2PTunnelPart<PartVisInterface> implements
 
             void record() {
                 updateSnapshots(transaction);
-                charged = paid;
+                charged = PowerMultiplier.CONFIG.multiply(paid);
             }
 
             @Override
@@ -208,6 +210,19 @@ public class PartVisInterface extends P2PTunnelPart<PartVisInterface> implements
 
     private static int centivisFor(double ae) {
         return (int) Math.floor(ae * CENTIVIS_PER_VIS / AE_PER_VIS);
+    }
+
+    public @Nullable IVisRelaySource wandVisSource() {
+        if (!isOutput() || !isActive() || !(visLevel() instanceof ServerLevel server)) {
+            return null;
+        }
+        BlockPos source = permit();
+        if (source == null || !server.hasChunkAt(source)
+                || !(server.getBlockEntity(source) instanceof BlockEntityNode node)
+                || !node.isEnergized()) {
+            return null;
+        }
+        return new NodeVisRelaySource(node);
     }
 
     private @Nullable BlockPos permit() {

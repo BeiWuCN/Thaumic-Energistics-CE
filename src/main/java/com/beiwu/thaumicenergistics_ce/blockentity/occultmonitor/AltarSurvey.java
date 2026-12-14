@@ -1,15 +1,20 @@
 package com.beiwu.thaumicenergistics_ce.blockentity.occultmonitor;
 
 import com.leclowndu93150.thaumaturge.api.aspect.AspectList;
+import com.leclowndu93150.thaumaturge.content.infusion.BlockEntityInfusionMatrix;
+import java.util.Comparator;
+import com.beiwu.thaumicenergistics_ce.compat.thaumaturge.InfusionPreparation;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 import com.beiwu.thaumicenergistics_ce.blockentity.occultmonitor.BlockEntityOccultMonitor.Report;
 import com.beiwu.thaumicenergistics_ce.compat.thaumaturge.TcInfusion;
 import com.beiwu.thaumicenergistics_ce.compat.thaumaturge.TcInfusion.Altar;
-import com.beiwu.thaumicenergistics_ce.compat.thaumaturge.TcInfusion.Recipe;
 import com.beiwu.thaumicenergistics_ce.recipe.infusion.InfusionRisk;
 
 /**
@@ -20,31 +25,31 @@ import com.beiwu.thaumicenergistics_ce.recipe.infusion.InfusionRisk;
 final class AltarSurvey {
 
     /** 祭坛能站多远。{@code OccultMonitorCraftPulse} 扫同一个立方体，两个距离不能漂开。 */
-    static final int ALTAR_SCAN_RANGE = 12;
 
-    private static final int ALTAR_MISS_INTERVAL = 100;
 
     private static final int SURVEY_INTERVAL = 40;
 
-    private static final int RECIPE_CACHE_TICKS = 40;
+    private static final int RECIPE_CACHE_TICKS = BlockEntityOccultMonitor.SCAN_INTERVAL;
 
     private final BlockEntityOccultMonitor monitor;
     private final EssentiaReach reach;
 
     private @Nullable BlockPos matrixPos;
+    private @Nullable BlockPos idleMatrixPos;
+    private long nextIdleSearch;
 
-    private long nextCubeScan;
+
     private long nextSurvey;
 
     /** 下次搜索前等多久；每空一次翻倍，新祭坛一秒内也能找到。 */
-    private int altarMissBackoff = BlockEntityOccultMonitor.SCAN_INTERVAL;
 
     private List<BlockPos> surveyedProblems = List.of();
     /** {@link #surveyedProblems} 读自哪个祭坛。 */
     private @Nullable BlockPos surveyedAt;
 
-    private ItemStack cachedCatalyst = ItemStack.EMPTY;
-    private @Nullable Recipe cachedRecipe;
+    private @Nullable BlockPos cachedRecipePos;
+    private InfusionPreparation preparation = InfusionPreparation.EMPTY;
+    private long failureUntil;
     private long cachedRecipeAt;
 
     private Report report = Report.NONE;
@@ -62,52 +67,54 @@ final class AltarSurvey {
         this.reach = reach;
     }
 
-    /** 找祭坛并读它；矩阵偏移任意，只能扫立方体。 */
+    /** 更新玩家已选中的祭坛。 */
     void scan() {
         Level level = monitor.getLevel();
-        if (level == null) {
+        if (level == null || matrixPos == null) return;
+        if (!OccultMonitorCraftPulse.inRange(monitor.getBlockPos(), matrixPos)) {
+            stopWatching();
+            monitor.setChanged();
             return;
         }
-        // 找到过的直接复查，省得每轮搜十二个方块。
-        if (matrixPos != null) {
-            Altar altar = TcInfusion.altarAt(level, matrixPos);
-            if (altar != null) {
-                altarSearched = true;
-                report = read(altar, matrixPos);
-                return;
-            }
-        }
-        matrixPos = null;
-
-        // 空一次就退避：一个立方体是 15,625 次查找，找不到也不改变什么。
-        long now = level.getGameTime();
-        if (now < nextCubeScan) {
-            report = Report.NONE;
+        if (!level.hasChunkAt(matrixPos)) return;
+        Altar altar = TcInfusion.altarAt(level, matrixPos);
+        if (altar == null || report.crafting() && !altar.crafting()) {
+            stopWatching();
+            monitor.setChanged();
             return;
         }
-
-        BlockPos centre = monitor.getBlockPos();
-        for (BlockPos pos : BlockPos.betweenClosed(
-                centre.offset(-ALTAR_SCAN_RANGE, -ALTAR_SCAN_RANGE, -ALTAR_SCAN_RANGE),
-                centre.offset(ALTAR_SCAN_RANGE, ALTAR_SCAN_RANGE, ALTAR_SCAN_RANGE))) {
-            Altar altar = TcInfusion.altarAt(level, pos);
-            if (altar != null) {
-                matrixPos = pos.immutable();
-                altarMissBackoff = BlockEntityOccultMonitor.SCAN_INTERVAL;
-                altarSearched = true;
-                report = read(altar, matrixPos);
-                return;
-            }
-        }
-        nextCubeScan = now + altarMissBackoff;
-        altarMissBackoff = Math.min(ALTAR_MISS_INTERVAL, altarMissBackoff * 2);
-        // 立方体搜过且是空的：这是真实读数，跟从没搜过的机器不一样。
         altarSearched = true;
-        report = Report.NONE;
+        report = read(altar, matrixPos);
     }
 
-    /** 读一个祭坛。方块错位是玩家最先修的，仪式之间也照跑。
-     * 不稳定度读触媒的，取矩阵下方两格。 */
+    float idleStability() {
+        if (!(monitor.getLevel() instanceof ServerLevel level)) return Float.NaN;
+        BlockPos center = monitor.getBlockPos();
+        long now = level.getGameTime();
+        if (now >= nextIdleSearch) {
+            nextIdleSearch = now + SURVEY_INTERVAL;
+            idleMatrixPos = OccultMonitorCraftPulse.nearby(level, center, TcInfusion.matrixType()).stream()
+                    .map(BlockEntityInfusionMatrix::getBlockPos)
+                    .min(Comparator.comparingDouble((BlockPos pos) -> pos.distSqr(center)).thenComparing(Comparator.naturalOrder()))
+                    .orElse(null);
+        }
+        if (idleMatrixPos == null) return Float.NaN;
+        var chunk = level.getChunkSource().getChunkNow(idleMatrixPos.getX() >> 4, idleMatrixPos.getZ() >> 4);
+        if (chunk != null && chunk.getBlockEntities().get(idleMatrixPos) instanceof BlockEntityInfusionMatrix matrix
+                && !matrix.isRemoved()) {
+            return matrix.stability();
+        }
+        idleMatrixPos = null;
+        nextIdleSearch = now;
+        return Float.NaN;
+    }
+
+    void stopWatching() {
+        matrixPos = null;
+        failureUntil = 0;
+        forget();
+    }
+
     private Report read(Altar altar, BlockPos pos) {
         boolean crafting = altar.crafting();
         float stability = altar.stability();
@@ -128,61 +135,70 @@ final class AltarSurvey {
         }
         List<BlockPos> problems = surveyedProblems;
         // 短缺指祭坛找不到的源质，不是它还没耗掉的源质。
-        boolean shortages = crafting && reach.shortOf(pos, remaining);
-        risk = new InfusionRisk(readBaseInstability(pos), problems.size(), shortages, stability);
-
         craftDisplay = altar.result();
+        int instability = altar.instability() == null ? 0 : altar.instability();
+        boolean shortages = false;
         if (crafting) {
-            reach.read(remaining, altar.totalCost());
-        } else {
-            reach.clear();
+            failureUntil = 0;
+            shortages = reach.read(pos, remaining, altar.totalCost());
+        } else if (level instanceof ServerLevel server) {
+            long now = server.getGameTime();
+            if (!pos.equals(cachedRecipePos) || now - cachedRecipeAt >= RECIPE_CACHE_TICKS) {
+                cachedRecipePos = pos.immutable();
+                cachedRecipeAt = now;
+                preparation = TcInfusion.preparation(server, pos);
+            }
+            craftDisplay = preparation.result();
+            instability = preparation.instability();
+            reach.readAvailable(pos, preparation.cost());
+            shortages = reach.lines().stream().anyMatch(line -> line.drawn() < line.total());
         }
+        risk = new InfusionRisk(instability, problems.size(), shortages, stability);
         return new Report(true, crafting, stability, remaining, problems);
     }
 
-    /** 触媒配方的不稳定度，没有就是零。刻意不看研究进度：
-     * 还没解锁该配方的玩家才需要这条警告。 */
-    private int readBaseInstability(BlockPos pos) {
-        ItemStack catalyst = pedestalItem(pos);
-        if (catalyst.isEmpty()) {
-            return 0;
+    boolean refreshAttempt(ServerLevel level, boolean failed) {
+        cachedRecipePos = null;
+        reach.invalidateSources();
+        if (failed) {
+            failureUntil = level.getGameTime() + 60;
         }
-        Recipe recipe = recipeFor(catalyst);
-        return recipe == null ? 0 : recipe.instability();
+        scan();
+        return report.foundAltar() && preparation.exact()
+                && reach.lines().stream().anyMatch(line -> line.drawn() < line.total());
     }
 
-    /** 触媒的配方，带缓存：一次扫描问两次，而且是线性遍历。 */
-    private @Nullable Recipe recipeFor(ItemStack catalyst) {
+    InfusionPreparation.IngredientIcon centerIcon() {
+        if (!report.foundAltar()) return InfusionPreparation.IngredientIcon.EMPTY;
+        if (!report.crafting()) return preparation.center();
         Level level = monitor.getLevel();
-        if (level == null || catalyst.isEmpty()) {
-            return null;
-        }
-        // 一次扫描要问两次，还得线性遍历，答案缓存几秒。
-        long now = level.getGameTime();
-        if (now - cachedRecipeAt <= RECIPE_CACHE_TICKS
-                && ItemStack.isSameItemSameComponents(cachedCatalyst, catalyst)) {
-            return cachedRecipe;
-        }
-        Recipe recipe = TcInfusion.recipeFor(level, catalyst);
-        if (recipe == null) {
-            cachedCatalyst = ItemStack.EMPTY;
-            cachedRecipe = null;
-            return null;
-        }
-        cachedCatalyst = catalyst.copy();
-        cachedRecipe = recipe;
-        cachedRecipeAt = now;
-        return recipe;
+        return level == null || matrixPos == null ? InfusionPreparation.IngredientIcon.EMPTY
+                : new InfusionPreparation.IngredientIcon(TcInfusion.centerIngredient(level, matrixPos), true);
     }
 
-    private ItemStack pedestalItem(BlockPos pos) {
-        Level level = monitor.getLevel();
-        if (level == null) {
-            return ItemStack.EMPTY;
+    List<InfusionPreparation.IngredientIcon> ingredientIcons() {
+        if (!report.foundAltar()) return List.of();
+        if (report.crafting() && matrixPos != null && monitor.getLevel() instanceof ServerLevel level) {
+            return TcInfusion.runningIngredients(level, matrixPos);
         }
-        return TcInfusion.catalystUnder(level, pos);
+        return preparation.icons();
     }
 
+    List<Component> preparationLines() {
+        if (!report.foundAltar() || report.crafting()) {
+            return List.of();
+        }
+        if (monitor.getLevel() != null && monitor.getLevel().getGameTime() < failureUntil
+                && (preparation == InfusionPreparation.EMPTY || preparation.exact())
+                && reach.lines().stream().noneMatch(line -> line.drawn() < line.total())) {
+            var lines = new java.util.ArrayList<>(preparation.lines());
+            lines.add(Component.translatable("thaumicenergistics_ce.monitor.bubble."
+                    + (preparation == InfusionPreparation.EMPTY ? "missing_catalyst" : "cannot_start"))
+                    .withStyle(ChatFormatting.RED));
+            return List.copyOf(lines);
+        }
+        return preparation.lines();
+    }
     Report report() {
         return report;
     }
@@ -212,5 +228,9 @@ final class AltarSurvey {
     void forget() {
         altarSearched = false;
         report = Report.NONE;
+        preparation = InfusionPreparation.EMPTY;
+        reach.clear();
+        craftDisplay = ItemStack.EMPTY;
+        cachedRecipePos = null;
     }
 }

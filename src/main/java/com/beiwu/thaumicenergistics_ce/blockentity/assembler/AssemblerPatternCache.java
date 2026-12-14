@@ -56,7 +56,12 @@ final class AssemblerPatternCache {
         }
         List<IPatternDetails> details = new ArrayList<>();
         List<ThEArcanePattern> stored = core.patterns();
+        int overCapacity = 0;
         for (ThEArcanePattern pattern : stored) {
+            if (!machine.craftJob().canEverPay(pattern)) {
+                overCapacity++;
+                continue;
+            }
             ArcanePatternDetails detail = ArcanePatternDetails.of(
                     pattern,
                     machine.getLevel().registryAccess(),
@@ -69,7 +74,7 @@ final class AssemblerPatternCache {
                 details.add(detail);
             }
         }
-        if (details.size() < stored.size()) {
+        if (details.size() + overCapacity < stored.size()) {
             // 否则不可见：机器提供的配方比核心持有的少。
             ThELog.LOG.warn(
                     "[assembler] at {} offers {} of the {} patterns in its knowledge core",

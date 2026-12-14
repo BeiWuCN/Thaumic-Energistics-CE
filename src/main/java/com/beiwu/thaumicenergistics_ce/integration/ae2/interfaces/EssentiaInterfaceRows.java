@@ -10,7 +10,6 @@ import java.util.ArrayList;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 import com.beiwu.thaumicenergistics_ce.integration.ae2.AEssentiaKey;
-import com.beiwu.thaumicenergistics_ce.util.ThELog;
 
 /**
  * 带本访问卡的接口的两个配置行，整体读写：配置行说哪些要素能进来，
@@ -64,11 +63,7 @@ public final class EssentiaInterfaceRows {
                 continue;
             }
             long rest = held.amount() - returnToNetwork(held, network, source);
-            if (rest > 0) {
-                ThELog.LOG.info(
-                        "[essentia-interface] discarding {} of {} as the interface goes", rest, held.what());
-            }
-            storage.setStack(slot, null);
+            storage.setStack(slot, rest > 0 ? new GenericStack(held.what(), rest) : null);
         }
     }
 

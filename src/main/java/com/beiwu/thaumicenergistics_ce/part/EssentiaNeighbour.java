@@ -18,8 +18,6 @@ import com.beiwu.thaumicenergistics_ce.integration.ae2.essentia.ThEImmediateStor
 
 public final class EssentiaNeighbour {
 
-    private static final Direction[] FACES = Direction.values();
-
     private EssentiaNeighbour() {}
 
     public static @Nullable IEssentiaStorage find(Level level, BlockPos target, Direction from) {
@@ -38,17 +36,8 @@ public final class EssentiaNeighbour {
             return null;
         }
 
-        for (Direction accepted : FACES) {
-            if (!transport.isConnectable(accepted)) {
-                continue;
-            }
-            IEssentiaStorage storage = server.getCapability(EssentiaCapabilities.STORAGE, target, accepted);
-            if (storage != null) {
-                return storage;
-            }
-        }
-
-        return new Adapter(transport, from);
+        IEssentiaStorage storage = server.getCapability(EssentiaCapabilities.STORAGE, target, from);
+        return storage != null ? storage : new Adapter(transport, from);
     }
 
     private record Adapter(IEssentiaTransport transport, Direction face)

@@ -104,11 +104,20 @@ public class BlockEntityInfusionProvider extends AENetworkedBlockEntity implemen
         if (available < amount) {
             return false;
         }
-        long taken = storage.extract(key, amount, Actionable.MODULATE, actionSource);
+        long taken = storage.extract(key, amount, Actionable.MODULATE,
+                new com.beiwu.thaumicenergistics_ce.integration.ae2.bus.EssentiaBusActionSource(actionSource));
         if (taken < amount) {
             // 两次调用之间网络变了：把真取出的那部分放回去，不会有东西丢。
             if (taken > 0) {
-                storage.insert(key, taken, Actionable.MODULATE, actionSource);
+                long returned = storage.insert(key, taken, Actionable.MODULATE,
+                        new com.beiwu.thaumicenergistics_ce.integration.ae2.bus.EssentiaBusActionSource(actionSource));
+                if (returned < taken && level != null) {
+                    var recovered = new java.util.ArrayList<net.minecraft.world.item.ItemStack>();
+                    key.addDrops(taken - returned, recovered, level, worldPosition);
+                    for (var stack : recovered) {
+                        Block.popResource(level, worldPosition, stack);
+                    }
+                }
             }
             return false;
         }
@@ -120,6 +129,12 @@ public class BlockEntityInfusionProvider extends AENetworkedBlockEntity implemen
      * 覆写而不是吃默认实现，默认实现读 {@link #getAspects()}：那个方法故意答空，
      * 好让管道不把这个方块当罐子抽；默认实现读它就会向祭坛自己的搜索报零。
      */
+    @Override
+    public int getSourcePriority() {
+        // Thaumaturge drains from higher-priority sources first.
+        return Integer.MIN_VALUE;
+    }
+
     @Override
     public int amountOf(Holder<IAspect> aspect) {
         if (aspect == null || !getMainNode().isActive()) {
@@ -142,7 +157,7 @@ public class BlockEntityInfusionProvider extends AENetworkedBlockEntity implemen
         return false;
     }
 
-    private MEStorage networkStorage() {
+    public MEStorage networkStorage() {
         IGridNode node = getMainNode().getNode();
         if (node == null) {
             return null;

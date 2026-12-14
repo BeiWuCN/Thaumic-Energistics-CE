@@ -112,7 +112,8 @@ public class BlockOccultMonitor extends ThEBaseEntityBlock {
         var takenBack = monitor.interact(held, sneaking);
         if (takenBack != null) {
             // 手册被取下；交给玩家，没空间就掉地上。
-            if (!player.getInventory().add(takenBack)) {
+            player.getInventory().add(takenBack);
+            if (!takenBack.isEmpty()) {
                 player.drop(takenBack, false);
             }
         }

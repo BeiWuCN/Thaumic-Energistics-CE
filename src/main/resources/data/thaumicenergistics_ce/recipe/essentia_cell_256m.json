@@ -1,5 +1,5 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "thaumaturge:arcane_workbench_shaped",
   "key": {
     "a": {
       "item": "thaumaturge:warded_glass"
@@ -29,5 +29,6 @@
       "modid": "megacells"
     }
   ],
-  "category": "misc"
+  "vis": 30,
+  "crystals": []
 }

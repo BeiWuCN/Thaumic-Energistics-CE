@@ -27,6 +27,8 @@ public final class EssentiaBusAccess {
 
     private static final java.util.Set<String> ADDON_BUSES = java.util.Set.of(
             "advanced_ae:import_export_bus_part",
+            "advanced_ae:advanced_io_bus_part",
+            "advanced_ae:stock_export_bus_part",
             "extendedae:ex_import_bus_part",
             "extendedae:ex_export_bus_part");
 

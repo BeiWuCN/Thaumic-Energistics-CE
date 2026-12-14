@@ -220,7 +220,8 @@ public class BlockGachaBox extends ThEBaseEntityBlock {
 
     /** 把物品给玩家，实在放不下才丢到地上。 */
     private static void give(Player player, ItemStack stack) {
-        if (!player.getInventory().add(stack)) {
+        player.getInventory().add(stack);
+        if (!stack.isEmpty()) {
             player.drop(stack, false);
         }
     }

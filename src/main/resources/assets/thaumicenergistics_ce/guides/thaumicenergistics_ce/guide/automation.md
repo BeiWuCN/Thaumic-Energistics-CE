@@ -1,27 +1,22 @@
 ---
 navigation:
-  title: Essentia and Arcane Automation
-  position: 50
-  parent: thaumicenergistics_ce:index.md
+  title: Autocrafting
+  position: 140
   icon: thaumicenergistics_ce:alchemy_provider
-item_ids:
-- thaumicenergistics_ce:arcane_assembler
-- thaumicenergistics_ce:knowledge_core
-- thaumicenergistics_ce:knowledge_inscriber
 ---
 
-# Essentia and Arcane Automation
+# Autocrafting
 
-Start with the part of the process you want the network to take over.
+AE2 uses the outputs of a recipe to decide which device can fulfill a crafting request. An Arcane Assembly Chamber supplies this information from a Knowledge Core. For machines such as the alchemical furnace, you specify the inputs and outputs in a processing pattern.
 
-- [Moving Essentia with ME Buses](essentia-buses.md) explains how to import, export, or expose a container's stock.
-- [Infusion Automation](infusion-automation.md) builds an ME-fed altar and adds a completion signal.
-- [Distillation Patterns](distillation-patterns.md) records the outputs of a distillation setup for ME processing.
+## Arcane workbench recipes
 
-## Alchemy
+For example, record the recipe for an ME Essentia Cell Housing on a Knowledge Core in the <ItemLink id="thaumicenergistics_ce:knowledge_inscriber" /> and put the core in the <ItemLink id="thaumicenergistics_ce:arcane_assembler" />. The [chamber](assembly.md) advertises the recipe to the network and takes care of the Vis when you order the housing.
 
-[Thaumatorium Automation](alchemy-automation.md) shows the tower, ME supply, and catalyst and output routing.
+## Machines outside the network
 
-## Arcane Assembly
+For an alchemical furnace, use a **processing pattern**. A <TECEGuideLink page="ae2:items-blocks-machines/pattern_provider.md">Pattern Provider</TECEGuideLink> sends the item to the furnace. An [import bus](essentia-buses.md) brings the essentia back. The [distillation encoder](distillation-patterns.md) lets you tell the crafting CPU which aspects to expect.
 
-Use an <ItemLink id="thaumicenergistics_ce:knowledge_inscriber" /> to record a researched recipe. Put the Knowledge Core in the inscriber, lay out the ingredients as you would at the arcane workbench, and save once the result matches. Bring the core to an <ItemLink id="thaumicenergistics_ce:arcane_assembler" /> and arrange the item and Vis supply before submitting a job.
+## Supplying essentia to machines
+
+A [Thaumatorium](alchemy-automation.md) can request essentia while you feed it catalysts. An [infusion altar](infusion-automation.md) can do the same, though you'll still need something to put the ingredients on the pedestals.

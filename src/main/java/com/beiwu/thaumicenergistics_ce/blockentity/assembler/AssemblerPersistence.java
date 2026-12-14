@@ -24,6 +24,7 @@ final class AssemblerPersistence {
         } finally {
             machine.suppressNotify = false;
         }
+        machine.vis.refreshCapacity();
         machine.upgrades.recalculateGearDiscount();
         // 在物品之后，不在之前：数量来自刚加载的卡，不来自菜单内容器以前写下的已保存数字。
         machine.upgrades.recountSpeedUpgrades();

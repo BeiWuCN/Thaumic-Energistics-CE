@@ -83,24 +83,28 @@ final class FluxCondensation {
             return null;
         }
         Set<ControllerBlockEntity> controllers = grid.getMachines(ControllerBlockEntity.class);
-        if (!controllers.isEmpty()) {
-            for (ControllerBlockEntity controller : controllers) {
-                if (server.isLoaded(controller.getBlockPos())) {
-                    return controller.getBlockPos();
-                }
+        boolean localController = false;
+        for (ControllerBlockEntity controller : controllers) {
+            if (controller.getLevel() != server) {
+                continue;
             }
-            // 未加载的控制器给不出落点：不采用回退，也不强制加载任何区块。
+            localController = true;
+            if (server.isLoaded(controller.getBlockPos())) {
+                return controller.getBlockPos();
+            }
+        }
+        if (localController) {
             return null;
         }
         for (StorageBusPart bus : grid.getMachines(StorageBusPart.class)) {
             BlockPos pos = bus.getBlockEntity().getBlockPos();
-            if (server.isLoaded(pos)) {
+            if (bus.getLevel() == server && server.isLoaded(pos)) {
                 return pos;
             }
         }
         for (InterfacePart face : grid.getMachines(InterfacePart.class)) {
             BlockPos pos = face.getBlockEntity().getBlockPos();
-            if (server.isLoaded(pos)) {
+            if (face.getLevel() == server && server.isLoaded(pos)) {
                 return pos;
             }
         }

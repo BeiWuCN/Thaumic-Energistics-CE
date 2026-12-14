@@ -1,6 +1,6 @@
 # Development dependencies
 
-The default build resolves Thaumaturge 1.1.0 for Minecraft 1.21.1 from Curse Maven, file 9452543.
+The default build resolves Thaumaturge 1.1.1 for Minecraft 1.21.1 from Curse Maven, file 9815157.
 A local release JAR can be selected with `-Pthaumaturge_jar=/absolute/path/to.jar`.
 Optional development mods belong in `libs/compat/`.
 

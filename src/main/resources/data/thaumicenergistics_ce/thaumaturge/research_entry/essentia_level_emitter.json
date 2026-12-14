@@ -15,10 +15,10 @@
   ],
   "stages": [
     {
-      "text": "tc.research_text.ESSENTIALEVELEMITTER",
+      "text": "tc.research_text.ESSENTIALEVELEMITTER.intro",
       "required_knowledge": [
         {
-          "type": "observation",
+          "type": "theory",
           "category": "thaumicenergistics_ce:thaumicenergistics_ce",
           "amount": 1
         }
@@ -37,11 +37,11 @@
       "amount": 2
     },
     {
-      "aspect": "thaumaturge:lux",
+      "aspect": "thaumaturge:potentia",
       "amount": 1
     },
     {
-      "aspect": "thaumaturge:potentia",
+      "aspect": "thaumaturge:lux",
       "amount": 1
     }
   ],

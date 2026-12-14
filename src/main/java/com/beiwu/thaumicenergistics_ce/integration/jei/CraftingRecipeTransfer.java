@@ -1,12 +1,15 @@
 package com.beiwu.thaumicenergistics_ce.integration.jei;
 
-import appeng.api.stacks.AEKey;
+import appeng.api.stacks.AEItemKey;
+import appeng.core.localization.ItemModText;
 import appeng.core.network.serverbound.FillCraftingGridFromRecipePacket;
 import appeng.menu.SlotSemantics;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.Optional;
 import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
@@ -107,10 +110,16 @@ public class CraftingRecipeTransfer
         if (getRecipeSlots(menu, holder).size() != PartArcaneCraftingTerminal.GRID_SIZE) {
             return helper.createInternalError();
         }
-        boolean craftable = hasCraftableShortfall(menu, recipe);
+        var craftableSlots = findCraftableShortfall(menu, recipe);
+        if (craftableSlots == null) {
+            return helper.createUserErrorWithTooltip(ItemModText.NO_ITEMS.text());
+        }
+        boolean craftable = !craftableSlots.isEmpty();
         boolean craftMissing = craftable && ArcaneCraftingRecipeTransfer.controlDown();
         if (!doTransfer || (craftable && !craftMissing)) {
-            return craftable ? new ArcaneCraftingRecipeTransfer.CraftableIngredients() : null;
+            return craftable
+                    ? new ArcaneCraftingRecipeTransfer.CraftableIngredients(craftableSlots, craftMissing, false)
+                    : null;
         }
 
         NonNullList<ItemStack> templates =
@@ -120,39 +129,56 @@ public class CraftingRecipeTransfer
         return null;
     }
 
-    private static boolean hasCraftableShortfall(MenuArcaneCraftingTerminal menu, CraftingRecipe recipe) {
+    private static @Nullable Set<Integer> findCraftableShortfall(
+            MenuArcaneCraftingTerminal menu, CraftingRecipe recipe) {
         var repo = menu.getClientRepo();
-        if (repo == null) {
-            return false;
-        }
-        var local = new ArrayList<ItemStack>();
+        var ingredients = recipe.getIngredients().stream()
+                .filter(ingredient -> !ingredient.isEmpty()).toList();
+        Map<AEItemKey, Long> counts = new HashMap<>();
         for (var semantic : List.of(SlotSemantics.CRAFTING_GRID, SlotSemantics.PLAYER_INVENTORY,
                 SlotSemantics.PLAYER_HOTBAR)) {
             for (var slot : menu.getSlots(semantic)) {
-                if (slot.hasItem()) {
-                    local.add(slot.getItem().copy());
+                var stack = slot.getItem();
+                if (!stack.isEmpty()) {
+                    counts.merge(AEItemKey.of(stack), (long) stack.getCount(), Long::sum);
                 }
             }
         }
-        Map<AEKey, Long> reserved = new HashMap<>();
-        for (var ingredient : recipe.getIngredients()) {
-            if (ingredient.isEmpty()) {
-                continue;
-            }
-            var carried = local.stream().filter(stack -> !stack.isEmpty() && ingredient.test(stack)).findFirst();
-            if (carried.isPresent()) {
-                carried.get().shrink(1);
-                continue;
-            }
-            var entries = repo.getByIngredient(ingredient);
-            var stocked = entries.stream().filter(entry ->
-                    entry.getStoredAmount() > reserved.getOrDefault(entry.getWhat(), 0L)).findFirst();
-            if (stocked.isPresent()) {
-                reserved.merge(stocked.get().getWhat(), 1L, Long::sum);
-            } else if (entries.stream().anyMatch(entry -> entry.isCraftable())) {
-                return true;
+
+        Map<AEItemKey, Long> networkCounts = new HashMap<>();
+        boolean[] craftable = new boolean[ingredients.size()];
+        if (repo != null) {
+            for (int slot = 0; slot < ingredients.size(); slot++) {
+                for (var entry : repo.getByIngredient(ingredients.get(slot))) {
+                    if (entry.getWhat() instanceof AEItemKey key) {
+                        networkCounts.merge(key, entry.getStoredAmount(), Math::max);
+                        craftable[slot] |= entry.isCraftable();
+                    }
+                }
             }
         }
-        return false;
+        networkCounts.forEach((key, count) -> counts.merge(key, count, Long::sum));
+
+        List<ItemStack> available = new ArrayList<>();
+        counts.forEach((key, count) -> {
+            for (int i = 0; i < Math.min(count, ingredients.size()); i++) {
+                available.add(key.toStack());
+            }
+        });
+        var matching = new IngredientStockMatching(available, (slot, stack) -> ingredients.get(slot).test(stack));
+
+        // Reserve actual stock for ingredients with no crafting fallback first.
+        for (int slot = 0; slot < ingredients.size(); slot++) {
+            if (!craftable[slot] && !matching.assign(slot)) {
+                return null;
+            }
+        }
+        var shortfall = new HashSet<Integer>();
+        for (int slot = 0; slot < ingredients.size(); slot++) {
+            if (craftable[slot] && !matching.assign(slot)) {
+                shortfall.add(slot);
+            }
+        }
+        return shortfall;
     }
 }

@@ -39,7 +39,7 @@ final class ChamberEnergyOutput {
     }
 
     boolean isFull() {
-        return room() <= FULL_MARGIN;
+        return room() < FULL_MARGIN;
     }
 
     /** 把烧出的电力放进去，绝不超过槽位容量。 */

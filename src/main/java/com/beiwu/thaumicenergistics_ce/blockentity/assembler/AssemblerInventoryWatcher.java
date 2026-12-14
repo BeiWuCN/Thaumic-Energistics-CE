@@ -14,6 +14,9 @@ final class AssemblerInventoryWatcher {
         if (machine.suppressNotify) {
             return;
         }
+        if (machine.getLevel() != null && !machine.getLevel().isClientSide() && machine.vis.refreshCapacity()) {
+            machine.displaySync.markForUpdate();
+        }
         machine.patternCache.invalidate();
         // 卡现在在机器自己的槽位里，数量从物品栏读。
         machine.upgrades.refreshSpeedUpgrades();

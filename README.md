@@ -10,7 +10,7 @@
 
 本模组是原版 Thaumic Energistics（止于 1.12.2）在 1.21.1 上的重做，基于 Thaumaturge 的 API 编写。
 
-运行环境：Minecraft 1.21.1、NeoForge 21.1.250 或更高、Applied Energistics 2 19.2.x、Thaumaturge 1.1.0（1.21.1 正式发布包）
+运行环境：Minecraft 1.21.1、NeoForge 21.1.250 或更高、Applied Energistics 2 19.2.x、Thaumaturge 1.1.1（1.21.1 正式发布包）
 
 内容包含源质存储元件、源质终端、若干源质机器、无线连接与奥术合成，以及一套完整的 Thaumaturge 研究树。
 
@@ -22,7 +22,7 @@ IDEA 打开本项目根目录并重新加载 Gradle 后，可在运行配置中�
 
 AE2、JEI、Jade 等依赖由 Modrinth Maven 提供，版本固定在 `gradle.properties`。
 
-Gradle 自动从 Curse Maven 获取 Thaumaturge 1.1.0（CF 文件 9452543）；也可通过 `-Pthaumaturge_jar=绝对路径` 指定本地文件。此依赖不会打包进 TECE。
+Gradle 自动从 Curse Maven 获取 Thaumaturge 1.1.1（CF 文件 9815157）；也可通过 `-Pthaumaturge_jar=绝对路径` 指定本地文件。此依赖不会打包进 TECE。
 
 联动模组按需自行安装。本分支不包含开发工具或本地验证脚本。
 

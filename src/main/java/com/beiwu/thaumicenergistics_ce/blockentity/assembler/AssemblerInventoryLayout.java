@@ -1,6 +1,5 @@
 package com.beiwu.thaumicenergistics_ce.blockentity.assembler;
 
-import appeng.core.definitions.AEItems;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
 import com.beiwu.thaumicenergistics_ce.registry.TECEItems;
@@ -22,8 +21,8 @@ final class AssemblerInventoryLayout extends SimpleContainer {
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
         if (slot >= BlockEntityArcaneAssembler.UPGRADE_SLOT_START) {
-            // 卡槽段：菜单四个卡槽指向的槽位。
-            return AEItems.SPEED_CARD.is(stack);
+
+            return AssemblerUpgrades.accepts(this, stack);
         }
         if (AssemblerDisplaySync.isDisplaySlot(slot)) {
             // 机器自己的显示；不收玩家放进来的物品。

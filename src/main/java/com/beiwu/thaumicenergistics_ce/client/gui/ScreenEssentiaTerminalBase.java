@@ -66,8 +66,11 @@ public abstract class ScreenEssentiaTerminalBase<M extends MenuEssentiaTerminalB
     /** 本界面有没有罐与药瓶手势；装了卡的终端才有。 */
     protected abstract boolean essentiaGesturesAtAll();
 
+    private boolean depositPressed;
+
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 1) depositPressed = false;
         // 槽位用几何位置现算，不读 hoveredSlot：后者由 mouseMoved 更新，
         // 按下的那一刻可能还是 null 或上一格。原版 AbstractContainerScreen.mouseClicked
         // 是用 findSlot 现算后交给 slotClicked 的，AE2 的网格入口同样只认现算结果。
@@ -149,6 +152,15 @@ public abstract class ScreenEssentiaTerminalBase<M extends MenuEssentiaTerminalB
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (button == 1 && depositPressed) {
+            depositPressed = false;
+            return true;
+        }
+        return super.mouseReleased(mouseX, mouseY, button);
+    }
+
     private boolean handleRightClick(Slot hit) {
         // 玩家槽位上 shift 右键：在容器所在处把它倒空
         // （AE2 的 EMPTY_* 只从网格条目上发）。
@@ -164,6 +176,7 @@ public abstract class ScreenEssentiaTerminalBase<M extends MenuEssentiaTerminalB
                 }
                 log("deposit requested: {} from menu slot {}",
                         inSlot.getHoverName().getString(), where);
+                depositPressed = true;
                 PacketDistributor.sendToServer(new EssentiaDepositPayload(menu.containerId, where));
                 return true;
             }
@@ -180,6 +193,7 @@ public abstract class ScreenEssentiaTerminalBase<M extends MenuEssentiaTerminalB
         if (hit instanceof RepoSlot && container != null) {
             if (!EssentiaFillHelper.isContainerEmpty(container)) {
                 log("deposit requested: {} from {}", container.getHoverName().getString(), heldName());
+                depositPressed = true;
                 PacketDistributor.sendToServer(new EssentiaDepositPayload(menu.containerId, whereHeld()));
                 return true;
             }

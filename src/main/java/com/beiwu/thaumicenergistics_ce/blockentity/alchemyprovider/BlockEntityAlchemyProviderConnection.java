@@ -23,7 +23,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import com.beiwu.thaumicenergistics_ce.integration.ae2.AEssentiaKey;
 import org.jspecify.annotations.Nullable;
 import com.beiwu.thaumicenergistics_ce.block.BlockAlchemyProviderConnection;
 import com.beiwu.thaumicenergistics_ce.block.ThEBaseBlockEntity;
@@ -85,6 +87,15 @@ public class BlockEntityAlchemyProviderConnection extends ThEBaseBlockEntity imp
         if (refusal != null) {
             return refusal;
         }
+        if (!toProvider.equals(providerPos)) {
+            if (providerPos != null && level.hasChunkAt(providerPos)
+                    && level.getBlockEntity(providerPos) instanceof BlockEntityAlchemyProvider previous) {
+                previous.removeLinkedReceiver(worldPosition);
+            }
+            if (!toProvider.equals(deliveryOrigin)) {
+                releasePendingDelivery();
+            }
+        }
         providerPos = toProvider.immutable();
         setChanged();
         updateConnectedState();
@@ -92,7 +103,8 @@ public class BlockEntityAlchemyProviderConnection extends ThEBaseBlockEntity imp
     }
 
     public void unlink() {
-        if (level != null && !level.isClientSide() && providerPos != null
+        releasePendingDelivery();
+        if (level != null && !level.isClientSide() && providerPos != null && level.hasChunkAt(providerPos)
                 && level.getBlockEntity(providerPos) instanceof BlockEntityAlchemyProvider provider) {
             provider.removeLinkedReceiver(worldPosition);
         }
@@ -154,6 +166,9 @@ public class BlockEntityAlchemyProviderConnection extends ThEBaseBlockEntity imp
         if (provider == null) {
             return;
         }
+        if (deliveryOrigin != null && !deliveryOrigin.equals(providerPos)) {
+            releasePendingDelivery();
+        }
         pushBufferToProvider(provider);
         drawFromNeighbours();
         feedSuctionMachines(provider);
@@ -210,6 +225,26 @@ public class BlockEntityAlchemyProviderConnection extends ThEBaseBlockEntity imp
             setChanged();
         }
         return changed;
+    }
+
+    public void releasePendingDelivery() {
+        if (level == null || level.isClientSide() || pendingDelivery.isEmpty()) {
+            return;
+        }
+        refundPendingDelivery(Set.of());
+        var drops = new ArrayList<net.minecraft.world.item.ItemStack>();
+        for (var entry : pendingDelivery.entrySet()) {
+            var key = AEssentiaKey.of(entry.getKey());
+            if (key != null) {
+                key.addDrops(entry.getValue(), drops, level, worldPosition);
+            }
+        }
+        pendingDelivery.clear();
+        deliveryOrigin = null;
+        setChanged();
+        for (var stack : drops) {
+            Block.popResource(level, worldPosition, stack);
+        }
     }
 
     private boolean refundPendingDelivery(Set<Holder<IAspect>> requested) {

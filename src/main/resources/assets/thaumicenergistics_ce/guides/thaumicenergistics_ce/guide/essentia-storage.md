@@ -1,8 +1,7 @@
 ---
 navigation:
   title: Essentia Storage
-  position: 20
-  parent: thaumicenergistics_ce:index.md
+  position: 40
   icon: thaumicenergistics_ce:essentia_cell_1k
 item_ids:
 - thaumicenergistics_ce:essentia_cell_1k
@@ -10,18 +9,23 @@ item_ids:
 - thaumicenergistics_ce:essentia_cell_16k
 - thaumicenergistics_ce:essentia_cell_64k
 - thaumicenergistics_ce:essentia_cell_256k
-- thaumicenergistics_ce:essentia_cell_workbench
 ---
 
 # Essentia Storage
 
-An essentia cell stores aspects directly. A filled phial is still an item and belongs in item storage unless you empty it through an essentia-capable device.
+An essentia cell fits in the same ME Drive as your item cells. You can mix them freely. Just remember to empty your [phials](terminals.md) first if you want the altar to have access to what's inside.
 
-## Capacity and Partitioning
+## Cell capacity
 
-Standard cells range from 1k through 256k. When MEGA Cells is installed, additional tiers range from 1M through 256M. Use an <ItemLink id="thaumicenergistics_ce:essentia_cell_workbench" /> to set which aspects a cell accepts.
+Start with 1,024 bytes. The first aspect takes 8 bytes to keep track of its type. Each of the remaining 1,016 bytes holds 8 points, so you can fit **8,128 points of Ignis** in the cell.
 
-- Click a partition slot with a single-aspect phial to mark its contents. The phial stays on the cursor.
-- Click with an empty cursor to clear that slot.
-- Use the gear button to partition by the cell's current contents.
-- Turn on copy mode to keep the partition when you remove the cell. Inserting another cell then overwrites its previous partition.
+Add Aqua and you spend another 8 bytes on the new type. That leaves room for **8,064 points between them**. You get to decide how much of each, right up until the cell runs out of bytes or reaches 63 types.
+
+Regular cells go up to 256k. MEGA Cells adds sizes from 1M to 256M. If you'd like to keep a whole cell for Ignis, use the <ItemLink id="thaumicenergistics_ce:essentia_cell_workbench" />.
+
+<TECEGuideLink page="ae2:ae2-mechanics/bytes-and-types.md">AE2 · Bytes and types</TECEGuideLink>
+
+## Related guides
+
+- [Essentia Vibration Chamber](vibration-chamber.md)
+- [Cell Partitions and Copy Mode](cell-workbench.md)

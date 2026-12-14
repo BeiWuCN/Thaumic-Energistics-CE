@@ -94,7 +94,7 @@ public class ArcaneCraftingResultSlot extends CraftingTermSlot {
             }
         }
         if (!result.successful()) {
-            ThELog.LOG.info("[arcane] no craft offered for the grid: {}", result.failure());
+            ThELog.LOG.debug("[arcane] no craft offered for the grid: {}", result.failure());
         }
         setDisplayedCraftingOutput(result.successful() ? result.output() : ItemStack.EMPTY);
         // 和结果一起发，屏幕就不会给已经变了的网格画开销。
@@ -127,6 +127,10 @@ public class ArcaneCraftingResultSlot extends CraftingTermSlot {
         return inspectTransferredRecipe(recipeId) != null;
     }
 
+    public boolean matchesTransferredRecipe(String recipeId, List<ItemStack> grid) {
+        return inspectTransferredRecipe(recipeId, buildInput(grid)) != null;
+    }
+
     public AspectList crystalsForTransfer(String recipeId) {
         var inspection = inspectTransferredRecipe(recipeId);
         if (inspection == null) {
@@ -140,7 +144,11 @@ public class ArcaneCraftingResultSlot extends CraftingTermSlot {
     }
 
     private ArcaneCraftingTransaction.@Nullable Inspection inspectTransferredRecipe(String recipeId) {
-        var input = buildInput();
+        return inspectTransferredRecipe(recipeId, buildInput());
+    }
+
+    private ArcaneCraftingTransaction.@Nullable Inspection inspectTransferredRecipe(
+            String recipeId, @Nullable TerminalArcaneCraftingInput input) {
         if (serverPlayer == null || input == null) {
             return null;
         }
@@ -260,7 +268,8 @@ public class ArcaneCraftingResultSlot extends CraftingTermSlot {
                 return true;
             }
         }
-        if (who.getInventory().add(output)) {
+        who.getInventory().add(output);
+        if (output.isEmpty()) {
             return true;
         }
         // 费用已扣、产物已存在；调用方把这里读成「停」。
@@ -290,6 +299,10 @@ public class ArcaneCraftingResultSlot extends CraftingTermSlot {
         List<ItemStack> cells = IntStream.range(0, PartArcaneCraftingTerminal.GRID_SIZE)
                 .mapToObj(i -> ownerMenu.craftingInventory().getStackInSlot(i))
                 .toList();
+        return buildInput(cells);
+    }
+
+    private TerminalArcaneCraftingInput buildInput(List<ItemStack> cells) {
         ItemStack wand = ownerMenu.wandInventory().getStackInSlot(PartArcaneCraftingTerminal.WAND_SLOT);
         // 水晶只从自己的槽位取，不从网格取。
         // 网格单元里的水晶是匹配材料，再算一次支付就对不上了。

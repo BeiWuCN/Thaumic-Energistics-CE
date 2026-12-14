@@ -32,7 +32,7 @@ public class ArcaneAssemblerProvider implements IServerDataProvider<BlockAccesso
 
     /** 标签名给绘制那一半读，也是本类的公开约定。
      * {@code AssemblerVisPool}、{@code AssemblerDisplaySync}、{@code AssemblerUpgrades} 机器侧也有一份。 */
-    public static final String TAG_VIS = "BufferedVis";
+    public static final String TAG_LIMIT = "CraftVisLimit";
     public static final String TAG_VIS_SOURCE = "VisSource";
     public static final String TAG_AURA = "AuraAround";
     /** 装备带来的整数百分比 vis 折扣。 */
@@ -68,12 +68,12 @@ public class ArcaneAssemblerProvider implements IServerDataProvider<BlockAccesso
         IGridNode node = assembler.getActionableNode();
         JadeGridState.of(node).write(tag, node);
 
-        tag.putInt(TAG_VIS, assembler.getBufferedVis());
+        tag.putInt(TAG_LIMIT, assembler.getCraftVisLimit());
         Short frequency = assembler.attachedVisSourceFrequency();
         if (frequency != null) {
             tag.putString(TAG_VIS_SOURCE, String.format(java.util.Locale.ROOT, "%04X", Short.toUnsignedInt(frequency)));
         }
-        tag.putInt(TAG_AURA, Math.round(assembler.getAuraAround()));
+        tag.putInt(TAG_AURA, Math.clamp((int) assembler.getAuraAround(), 0, assembler.getCraftVisLimit()));
         tag.putInt(TAG_DISCOUNT, assembler.upgrades().getGearDiscount());
         tag.putInt(TAG_SPEED, assembler.upgrades().getSpeedUpgrades());
         // 发的是可用样板数，回答 “why is nothing being crafted for me” 的就是它。

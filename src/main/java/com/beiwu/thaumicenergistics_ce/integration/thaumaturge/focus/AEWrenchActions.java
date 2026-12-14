@@ -176,7 +176,7 @@ public final class AEWrenchActions {
             return false;
         }
         pay(wand, player, cost, true);
-        effect(level, player, Vec3.atCenterOf(pos));
+        effect(level, player, hit);
         return true;
     }
 
@@ -312,9 +312,8 @@ public final class AEWrenchActions {
         return ring;
     }
 
-    /** 法杖右键本来就有的音效和 END_ROD 光束，让转动看得见。 */
-    public static void effect(Level level, Player player, Vec3 target) {
-        level.playSound(null, BlockPos.containing(target), SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.PLAYERS,
+    static void effect(Level level, Player player, BlockHitResult hit) {
+        level.playSound(null, hit.getBlockPos(), SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.PLAYERS,
                 0.5F, 1.4F);
 
         if (!(level instanceof ServerLevel server)) {
@@ -324,17 +323,15 @@ public final class AEWrenchActions {
             return;
         }
 
-        Vec3 start = player.getEyePosition(1.0F);
-        Vec3 delta = target.subtract(start);
-        double distance = delta.length();
-        if (distance < 0.5) {
-            return;
-        }
-        // 每半格一个粒子，目标多远间距都一样。
-        Vec3 step = delta.normalize().scale(0.5);
-        Vec3 at = start.add(step);
-        for (int i = 0, steps = (int) (distance / 0.5); i < steps; i++, at = at.add(step)) {
-            server.sendParticles(caster, ParticleTypes.END_ROD, true, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
+        Direction face = hit.getDirection();
+        Direction horizontal = face.getAxis().isVertical() ? Direction.EAST : face.getClockWise();
+        Direction vertical = face.getAxis().isVertical() ? Direction.SOUTH : Direction.UP;
+        Vec3 center = Vec3.atCenterOf(hit.getBlockPos()).relative(face, 0.52);
+        if (center.distanceToSqr(player.getEyePosition()) < 0.49) return;
+        for (int sign : new int[] { -1, 1 }) {
+            Vec3 corner = center.relative(horizontal, sign * 0.39).relative(vertical, sign * 0.39);
+            server.sendParticles(caster, ParticleTypes.ELECTRIC_SPARK, false, corner.x, corner.y, corner.z,
+                    1, 0.0, 0.0, 0.0, 0.01);
         }
     }
 

@@ -154,12 +154,12 @@ public class MenuArcaneAssembler extends AbstractContainerMenu {
                     upgrades.columnY(i)) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
-                    return AEItems.SPEED_CARD.is(stack);
+                    return com.beiwu.thaumicenergistics_ce.blockentity.assembler.AssemblerUpgrades.accepts(machine, stack);
                 }
 
                 @Override
                 public int getMaxStackSize() {
-                    // 每个槽一张卡：四个槽、四张卡、四档速度。
+                    // 每个槽一张卡：最多四张加速卡和一张魔力访问卡。
                     return 1;
                 }
             });
@@ -232,6 +232,10 @@ public class MenuArcaneAssembler extends AbstractContainerMenu {
         return readout.getBufferedVis();
     }
 
+    public int getBarCapacity() {
+        return assembler == null ? BlockEntityArcaneAssembler.aspectVisBufferCapacity() : assembler.getAspectCapacity();
+    }
+
     public int getBarVis(int column) {
         return readout.getBarVis(column);
     }
@@ -264,7 +268,7 @@ public class MenuArcaneAssembler extends AbstractContainerMenu {
             if (stack.is(TECEItems.KNOWLEDGE_CORE.get())) {
                 merged = moveItemStackTo(stack, IDX_CORE, IDX_CORE + 1, false);
             }
-            if (!merged && AEItems.SPEED_CARD.is(stack)) {
+            if (!merged && (AEItems.SPEED_CARD.is(stack) || stack.is(TECEItems.VIS_CONNECTION_CARD.get()))) {
                 merged = moveItemStackTo(stack, IDX_UPGRADE_START, IDX_UPGRADE_END, false);
             }
             if (!merged) {

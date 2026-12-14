@@ -14,7 +14,7 @@ import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
 import snownee.jade.api.ui.IElementHelper;
-import com.beiwu.thaumicenergistics_ce.recipe.infusion.InfusionRisk;
+import com.beiwu.thaumicenergistics_ce.client.OccultMonitorText;
 import com.beiwu.thaumicenergistics_ce.integration.jade.OccultMonitorProvider;
 import com.beiwu.thaumicenergistics_ce.integration.jade.JadeGridState;
 
@@ -43,28 +43,14 @@ public final class OccultMonitorTooltip implements IBlockComponentProvider {
             tooltip.add(helper.text(Component.translatable("thaumicenergistics_ce.jade.monitor.no_book")
                     .withStyle(ChatFormatting.GOLD)));
         }
-        if (!tag.getBoolean(OccultMonitorProvider.TAG_REPORTING)) {
-            if (tag.getBoolean(OccultMonitorProvider.TAG_SEARCHED)
-                    && !tag.getBoolean(OccultMonitorProvider.TAG_FOUND_ALTAR)) {
-                tooltip.add(helper.text(Component.translatable("thaumicenergistics_ce.jade.monitor.no_matrix")
-                        .withStyle(ChatFormatting.GRAY)));
-            }
-            return;
+        boolean reporting = tag.getBoolean(OccultMonitorProvider.TAG_REPORTING);
+        int stabilityTier = tag.getInt(OccultMonitorProvider.TAG_STABILITY_TIER);
+        if (stabilityTier > 0) {
+            tooltip.add(helper.text(OccultMonitorText.risk(reporting, tag.getInt(OccultMonitorProvider.TAG_TIER))));
+            tooltip.add(helper.text(OccultMonitorText.stability(tag.getInt(OccultMonitorProvider.TAG_STABILITY), stabilityTier)));
         }
+        if (!reporting) return;
 
-        int tier = Math.max(1, Math.min(InfusionRisk.MAX_TIER, tag.getInt(OccultMonitorProvider.TAG_TIER)));
-        tooltip.add(helper.text(Component.translatable(
-                        "thaumicenergistics_ce.jade.monitor.tier",
-                        Component.translatable("thaumicenergistics_ce.jade.monitor.risk." + tier),
-                        tier)
-                .withStyle(colourOf(tier))));
-        // 先显示实时稳定性，那个数字才在变，仪式背后的两个排在后面。
-        // 负值不是错误：祭坛把值夹在 -100 到 25 之间，低于零就吐出去。
-        float stability = tag.getInt(OccultMonitorProvider.TAG_STABILITY) / 10.0F;
-        tooltip.add(helper.text(Component.translatable(
-                "thaumicenergistics_ce.jade.monitor.stability",
-                String.format("%.1f", stability),
-                Component.translatable("gui.thaumaturge.infusion.stability." + tierKeyOf(stability)))));
         if (accessor.getPlayer() != null && accessor.getPlayer().isShiftKeyDown()) {
             tooltip.add(helper.text(Component.translatable(
                             "thaumicenergistics_ce.jade.monitor.instability",
@@ -73,8 +59,7 @@ public final class OccultMonitorTooltip implements IBlockComponentProvider {
                             tag.getInt(OccultMonitorProvider.TAG_BASE),
                             tag.getInt(OccultMonitorProvider.TAG_ALTAR))
                     .withStyle(ChatFormatting.GRAY)));
-            tooltip.add(helper.text(Component.translatable("thaumicenergistics_ce.jade.monitor.tier." + tier)
-                    .withStyle(ChatFormatting.GRAY)));
+
         }
 
         if (tag.getBoolean(OccultMonitorProvider.TAG_CRAFTING)) {
@@ -97,28 +82,6 @@ public final class OccultMonitorTooltip implements IBlockComponentProvider {
             tooltip.add(helper.text(Component.translatable("thaumicenergistics_ce.jade.monitor.essence_ok")
                     .withStyle(ChatFormatting.GREEN)));
         }
-    }
-
-    /** Thaumaturge 自己给稳定度的档位说法，抄它的阈值和翻译键，护目镜与监控器才对得上。
-     * 阈值出自 {@code BlockEntityInfusionMatrix.stabilityTierKey}。 */
-    private static String tierKeyOf(float stability) {
-        if (stability > 12.5F) {
-            return "very_stable";
-        }
-        if (stability >= 0.0F) {
-            return "stable";
-        }
-        return stability > -25.0F ? "unstable" : "very_unstable";
-    }
-
-    private static ChatFormatting colourOf(int tier) {
-        return switch (tier) {
-            case 1 -> ChatFormatting.GREEN;
-            case 2 -> ChatFormatting.DARK_GREEN;
-            case 3 -> ChatFormatting.YELLOW;
-            case 4 -> ChatFormatting.GOLD;
-            default -> ChatFormatting.RED;
-        };
     }
 
     private static Component join(List<Component> parts) {

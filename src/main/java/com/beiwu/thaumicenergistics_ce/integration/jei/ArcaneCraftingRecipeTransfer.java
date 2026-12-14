@@ -1,15 +1,19 @@
 package com.beiwu.thaumicenergistics_ce.integration.jei;
 
 import appeng.api.stacks.AEItemKey;
+import appeng.core.localization.ItemModText;
 import appeng.core.network.serverbound.FillCraftingGridFromRecipePacket;
+import appeng.integration.modules.itemlists.TransferHelper;
 import appeng.menu.SlotSemantics;
 import appeng.menu.me.common.GridInventoryEntry;
 import appeng.menu.me.common.IClientRepo;
+import appeng.menu.me.items.CraftingTermMenu;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.ingredient.IRecipeSlotView;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
@@ -19,8 +23,8 @@ import mezz.jei.api.recipe.transfer.IRecipeTransferError;
 import mezz.jei.api.recipe.transfer.IRecipeTransferHandler;
 import mezz.jei.api.recipe.transfer.IRecipeTransferHandlerHelper;
 import mezz.jei.api.recipe.transfer.IRecipeTransferInfo;
-import net.minecraft.client.Minecraft;
-import org.lwjgl.glfw.GLFW;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import com.leclowndu93150.thaumaturge.registry.TTItems;
@@ -117,36 +121,58 @@ public class ArcaneCraftingRecipeTransfer
         NonNullList<ItemStack> templates = NonNullList.withSize(PartArcaneCraftingTerminal.GRID_SIZE, ItemStack.EMPTY);
         List<Integer> missingCells = new ArrayList<>();
         List<Integer> craftableCells = new ArrayList<>();
-        Map<AEItemKey, Long> reserved = new HashMap<>();
         List<Slot> grid = getRecipeSlots(menu, holder);
-        for (int cell = 0; cell < PartArcaneCraftingTerminal.GRID_SIZE; cell++) {
+        List<List<ItemStack>> candidatesByCell = new ArrayList<>(grid.size());
+        NonNullList<ItemStack> craftableByCell = NonNullList.withSize(grid.size(), ItemStack.EMPTY);
+        Map<AEItemKey, Long> supplies = new HashMap<>();
+        for (int cell = 0; cell < grid.size(); cell++) {
             List<ItemStack> variants = cell < cells.size() ? cells.get(cell) : List.of();
             ItemStack current = grid.get(cell).getItem();
             var candidates = expandCrystalVariants(variants, repo, player, current);
-            ItemStack template;
-            if (!current.isEmpty() && candidates.stream()
-                    .anyMatch(candidate -> ItemStack.isSameItemSameComponents(candidate, current))) {
-                template = current.copyWithCount(1);
-            } else {
-                template = pickSuppliable(candidates, repo, player, reserved);
-                if (!template.isEmpty()) {
-                    reserved.merge(AEItemKey.of(template), 1L, Long::sum);
-                } else {
-                    template = pickCraftable(candidates, repo);
-                    if (!template.isEmpty()) {
-                        craftableCells.add(cell);
-                    }
-                }
+            candidatesByCell.add(candidates);
+            if (!current.isEmpty() && accepts(candidates, current)) {
+                templates.set(cell, current.copyWithCount(1));
+                continue;
             }
-            templates.set(cell, template);
-            if (templates.get(cell).isEmpty() && asksForSomething(variants)) {
-                missingCells.add(cell);
+            craftableByCell.set(cell, pickCraftable(candidates, repo));
+            for (ItemStack candidate : candidates) {
+                if (!candidate.isEmpty()) {
+                    supplies.computeIfAbsent(AEItemKey.of(candidate), key -> supplyOf(candidate, repo, player));
+                }
             }
         }
 
-        // 摆不下就整次拒绝，不部分填充：半填的网格看着像是这个终端合成不了，
-        // 不像是在说缺料。缺的那几格照 AE2 自己的合成终端那样标红，
-        // 玩家不用读提示就知道是哪一味没凑齐。
+        List<ItemStack> stock = new ArrayList<>();
+        supplies.forEach((key, count) -> {
+            for (int unit = 0; unit < Math.min(count, grid.size()); unit++) {
+                stock.add(key.toStack());
+            }
+        });
+        var matching = new IngredientStockMatching(stock,
+                (cell, stack) -> accepts(candidatesByCell.get(cell), stack));
+        for (int cell = 0; cell < grid.size(); cell++) {
+            if (templates.get(cell).isEmpty() && asksForSomething(candidatesByCell.get(cell))
+                    && craftableByCell.get(cell).isEmpty() && !matching.assign(cell)) {
+                missingCells.add(cell);
+            }
+        }
+        for (int cell = 0; cell < grid.size(); cell++) {
+            if (!templates.get(cell).isEmpty()) {
+                continue;
+            }
+            ItemStack craftable = craftableByCell.get(cell);
+            if (!craftable.isEmpty() && !matching.assign(cell)) {
+                craftableCells.add(cell);
+                templates.set(cell, craftable);
+            }
+        }
+        for (int cell = 0; cell < grid.size(); cell++) {
+            ItemStack assigned = matching.assignedStack(cell);
+            if (!assigned.isEmpty()) {
+                templates.set(cell, assigned.copyWithCount(1));
+            }
+        }
+
         if (!missingCells.isEmpty()) {
             List<IRecipeSlotView> inputs = display.getSlotViews(RecipeIngredientRole.INPUT);
             List<IRecipeSlotView> highlight = new ArrayList<>(missingCells.size());
@@ -155,17 +181,21 @@ public class ArcaneCraftingRecipeTransfer
                     highlight.add(inputs.get(cell));
                 }
             }
-            Component message = Component.translatable("thaumicenergistics_ce.jei.transfer.missing_ingredients");
+            Component message = ItemModText.NO_ITEMS.text();
             return highlight.isEmpty()
                     ? helper.createUserErrorWithTooltip(message)
                     : helper.createUserErrorForMissingSlots(message, highlight);
         }
         boolean craftMissing = !craftableCells.isEmpty() && controlDown();
         if (!doTransfer || (!craftableCells.isEmpty() && !craftMissing)) {
-            return craftableCells.isEmpty() ? null : new CraftableIngredients();
+            return craftableCells.isEmpty() ? null
+                    : new CraftableIngredients(Set.copyOf(craftableCells), craftMissing, true);
         }
 
         // 不传配方 id：配方不在原版管理器里，只能走数据包的模板路径。
+        if (craftMissing) {
+            menu.queueRecipeCrystals(holder.id().toString());
+        }
         PacketDistributor.sendToServer(new FillCraftingGridFromRecipePacket(null, templates, craftMissing));
         if (!craftMissing) {
             if (maxTransfer) {
@@ -183,30 +213,16 @@ public class ArcaneCraftingRecipeTransfer
      * 一个格子的模板：背后供给最多的变体，标签第一个成员没库存也能转移。
      * 没东西能供给这个格子时为空。
      */
-    private static ItemStack pickSuppliable(List<ItemStack> variants, @Nullable IClientRepo repo,
-            Player player, Map<AEItemKey, Long> reserved) {
-        ItemStack best = ItemStack.EMPTY;
-        long bestSupply = 0;
-        for (ItemStack variant : variants) {
-            if (variant.isEmpty()) {
-                continue;
-            }
-            long supply = supplyOf(variant, repo, player) - reserved.getOrDefault(AEItemKey.of(variant), 0L);
-            if (supply > bestSupply) {
-                best = variant.copyWithCount(1);
-                bestSupply = supply;
-            }
-        }
-        return best;
+    private static boolean accepts(List<ItemStack> candidates, ItemStack stack) {
+        return candidates.stream().anyMatch(candidate -> ItemStack.isSameItemSameComponents(candidate, stack));
     }
 
     static boolean controlDown() {
-        var window = Minecraft.getInstance().getWindow();
-        return GLFW.glfwGetKey(window.getWindow(), GLFW.GLFW_KEY_LEFT_CONTROL) == GLFW.GLFW_PRESS
-                || GLFW.glfwGetKey(window.getWindow(), GLFW.GLFW_KEY_RIGHT_CONTROL) == GLFW.GLFW_PRESS;
+        return Screen.hasControlDown();
     }
 
-    record CraftableIngredients() implements IRecipeTransferError {
+    record CraftableIngredients(Set<Integer> slots, boolean craftMissing, boolean showGridHighlights)
+            implements IRecipeTransferError {
         @Override
         public Type getType() {
             return Type.COSMETIC;
@@ -214,12 +230,36 @@ public class ArcaneCraftingRecipeTransfer
 
         @Override
         public int getButtonHighlightColor() {
-            return 0xFF5555FF;
+            return craftMissing ? TransferHelper.BLUE_PLUS_BUTTON_COLOR : TransferHelper.ORANGE_PLUS_BUTTON_COLOR;
+        }
+
+        @Override
+        public int getMissingCountHint() {
+            return slots.size();
+        }
+
+        @Override
+        public void showError(GuiGraphics graphics, int mouseX, int mouseY,
+                IRecipeSlotsView recipe, int recipeX, int recipeY) {
+            if (!showGridHighlights) {
+                return;
+            }
+            var inputs = recipe.getSlotViews(RecipeIngredientRole.INPUT);
+            var pose = graphics.pose();
+            pose.pushPose();
+            pose.translate(recipeX, recipeY, 0);
+            for (int slot : slots) {
+                if (slot < inputs.size()) {
+                    inputs.get(slot).drawHighlight(graphics, TransferHelper.BLUE_SLOT_HIGHLIGHT_COLOR);
+                }
+            }
+            pose.popPose();
         }
 
         @Override
         public void getTooltip(ITooltipBuilder tooltip) {
-            tooltip.add(Component.translatable("thaumicenergistics_ce.jei.transfer.craft_missing"));
+            tooltip.addAll(TransferHelper.createCraftingTooltip(
+                    new CraftingTermMenu.MissingIngredientSlots(Set.of(), slots), craftMissing, true));
         }
     }
 

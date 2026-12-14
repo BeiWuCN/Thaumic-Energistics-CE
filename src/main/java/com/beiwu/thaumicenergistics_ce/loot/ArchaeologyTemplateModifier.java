@@ -20,10 +20,15 @@ public final class ArchaeologyTemplateModifier extends LootModifier {
 
     @Override protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> loot, LootContext context) {
         var table = context.getQueriedLootTableId();
-        if (table != null && table.getPath().startsWith("archaeology/")
+        if (table != null && table.getNamespace().equals("minecraft")
+                && table.getPath().startsWith("archaeology/")
                 && context.getRandom().nextFloat() < 0.015F) {
-            loot.clear();
-            loot.add(new ItemStack(TECEItems.THAUMIC_UPGRADE_TEMPLATE.get()));
+            var template = new ItemStack(TECEItems.THAUMIC_UPGRADE_TEMPLATE.get());
+            if (loot.size() == 1) {
+                loot.set(0, template);
+            } else {
+                loot.add(template);
+            }
         }
         return loot;
     }

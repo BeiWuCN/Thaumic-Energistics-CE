@@ -1,8 +1,7 @@
 ---
 navigation:
-  title: Thaumatorium Automation
-  position: 15
-  parent: thaumicenergistics_ce:automation.md
+  title: Alchemy Automation
+  position: 160
   icon: thaumicenergistics_ce:alchemy_provider
 item_ids:
 - thaumicenergistics_ce:alchemy_provider
@@ -12,21 +11,18 @@ item_ids:
 
 # Thaumatorium Automation
 
-A <ItemLink id="thaumicenergistics_ce:alchemy_provider" /> feeds a Thaumaturge Thaumatorium from ME storage. The tower chooses the recipe and requests its aspects. A separate item path supplies catalysts and collects the output.
-
-## Build the Tower
+Pick a crucible recipe you've researched. The Thaumatorium will ask an <ItemLink id="thaumicenergistics_ce:alchemy_provider" /> for the essentia it needs, leaving you with just two items to move around: the catalyst going in and the result coming out.
 
 <GameScene zoom="2.6" interactive={true} background="transparent">
   <ImportStructure src="assets/alchemy-wired.snbt" />
   <IsometricCamera yaw="22" pitch="22" />
 </GameScene>
 
-1. Stack a magma block, a crucible, and a Thaumatorium in that order from bottom to top. Leave room above the Thaumatorium for its upper half.
-2. Leave the front of the tower clear for the result. Place the Alchemy Provider against one side of the lower half of the tower and cable the provider to your powered ME network. The scene shows an energy acceptor and drive. Supply the acceptor with power and put an essentia cell in the drive.
-3. Put a catalyst in the tower and select an unlocked crucible recipe in its interface. Check the required aspects in the essentia terminal. The tower requests them as it runs.
-4. Once one craft works, feed catalysts into the side of the lower half with a hopper. Put a hopper one block below the space in front of the tower to collect ejected items, then direct it into a chest or import those items into ME.
+Stack a magma block, a crucible and the two-block-tall Thaumatorium as shown. Put the provider against the side of the lower half, hook it up to ME and leave the front clear. Power the Energy Acceptor and put a stocked essentia cell in the drive.
 
-## Use a Wireless Receiver
+Insert one catalyst and select the recipe in the tower. Watch where the result lands. Put a hopper **one block below that space** to catch the next one and feed more catalysts in through the side of the lower half.
+
+## Sharing a provider
 
 <GameScene zoom="2.6" interactive={true} background="transparent">
   <ImportStructure src="assets/alchemy-wireless.snbt" />
@@ -34,13 +30,8 @@ A <ItemLink id="thaumicenergistics_ce:alchemy_provider" /> feeds a Thaumaturge T
   <LineAnnotation color="#9b78ff" from="0.5 2 2.5" to="3.68 3.51 2.5" alwaysOnTop={false} thickness="0.06" />
 </GameScene>
 
-The purple line shows the wireless link. Connect the ME cable only to the provider. The receiver uses no ME channel. The provider stores up to 1.6 kAE.
+Replace the provider at the tower with an <ItemLink id="thaumicenergistics_ce:alchemy_provider_connection" />. The purple line goes to the cabled provider, up to 32 blocks away in the same dimension. With the <ItemLink id="thaumicenergistics_ce:wireless_connector" />, sneak-right-click the receiver, then sneak-right-click the provider. Right-click the receiver normally to check the link.
 
-1. Place an <ItemLink id="thaumicenergistics_ce:alchemy_provider_connection" /> against the side of the lower half of the tower. Place the cabled provider within 32 blocks in the same dimension.
-2. Hold the <ItemLink id="thaumicenergistics_ce:wireless_connector" /> and sneak-right-click the receiver first, then the provider. Right-click the receiver with the tool to check its link.
+One provider serves up to eight receivers. Each adds 5 AE/t and uses no extra channel. The provider buffers 1.6 kAE. Keep it loaded and check for a redstone signal at the tower if it stops asking for essentia.
 
-## If It Stops
-
-- Check the heat source, catalyst, selected recipe, and whether a redstone signal is pausing the tower.
-- Check that the provider is connected to a powered ME network and that the network contains the requested aspect. The source provider must be loaded for a wireless receiver to draw from ME.
-- When the tower stops requesting an aspect, the supplier returns any undelivered essentia to ME as storage becomes available. While the provider is offline or the receiver is unlinked, undelivered essentia stays in the block. Breaking the block discards its buffer. Essentia the tower already accepted stays in the tower.
+Before disconnecting, let the provider return any undelivered essentia to the network. If storage is full, collect the phials when you break it. Anything already delivered stays in the tower.

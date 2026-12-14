@@ -87,6 +87,9 @@ final class ArcanePatternTags {
         if (pattern.researchStage() != null) {
             tag.putInt("ResearchStage", pattern.researchStage());
         }
+        if (pattern.negateResearch()) {
+            tag.putBoolean("NegateResearch", true);
+        }
         return tag;
     }
 
@@ -157,6 +160,7 @@ final class ArcanePatternTags {
                 tag.getInt("BaseVis"),
                 research,
                 stage,
+                tag.getBoolean("NegateResearch"),
                 // 标签会保留下来，正是上面那个例外：标签无法从配方反推得到。
                 cellTags,
                 // 旧核心没有这个字段，那几个样板一直是展开标签的。

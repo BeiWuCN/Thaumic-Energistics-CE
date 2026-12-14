@@ -10,7 +10,7 @@ A Minecraft mod about essentia and networks. It connects Thaumaturge's essentia 
 
 This mod is the original Thaumic Energistics (stopped at 1.12.2) redone on 1.21.1, written against Thaumaturge's API.
 
-Requirements: Minecraft 1.21.1, NeoForge 21.1.250 or newer, Applied Energistics 2 19.2.x, Thaumaturge 1.1.0 (the official Minecraft 1.21.1 release).
+Requirements: Minecraft 1.21.1, NeoForge 21.1.250 or newer, Applied Energistics 2 19.2.x, Thaumaturge 1.1.1 (the official Minecraft 1.21.1 release).
 
 It contains essentia storage components, the essentia terminal, several essentia machines, wireless links and arcane crafting, plus a complete Thaumaturge research tree.
 
@@ -22,7 +22,7 @@ After opening this directory in IDEA and reloading Gradle, select `TECE Client`,
 
 AE2, JEI, Jade and other Maven dependencies are pinned in `gradle.properties`.
 
-Gradle resolves the official Thaumaturge 1.1.0 release from Curse Maven (file 9452543). Override it with `-Pthaumaturge_jar=/absolute/path/to.jar` for local diagnostics. TECE does not bundle this dependency.
+Gradle resolves the official Thaumaturge 1.1.1 release from Curse Maven (file 9815157). Override it with `-Pthaumaturge_jar=/absolute/path/to.jar` for local diagnostics. TECE does not bundle this dependency.
 
 Install optional compatibility mods separately as needed. Development tools and local verification scripts are not included in this repository.
 

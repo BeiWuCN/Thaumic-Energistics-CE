@@ -9,6 +9,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import com.beiwu.thaumicenergistics_ce.ThEIds;
 import com.beiwu.thaumicenergistics_ce.item.ItemWirelessArcaneCraftingTerminal;
+import com.beiwu.thaumicenergistics_ce.registry.TECEItems;
 
 /**
  * 「忘记这件物品绑的终端，连 AE2 的链接一起下掉」，玩家潜行左键点它时发出。对空气左键只存在于客户端，
@@ -31,16 +32,16 @@ public record ArcaneUnbindPayload() implements CustomPacketPayload {
     }
 
     /** 清掉手持终端上的配对与 AE2 链接并告知；两样都没绑的物品不出声。 */
+    public static boolean supports(ItemStack stack) {
+        return stack.is(TECEItems.WIRELESS_ARCANE_CRAFTING_TERMINAL.get())
+                || stack.is(TECEItems.WIRELESS_ESSENTIA_TERMINAL.get());
+    }
+
     public void handle(Player player) {
         ItemStack held = player.getMainHandItem();
-        if (player.isSecondaryUseActive()
-                && (held.getItem() instanceof ItemWirelessArcaneCraftingTerminal
-                || held.getItem() instanceof com.beiwu.thaumicenergistics_ce.item.ItemWirelessEssentiaTerminal)
-                && ItemWirelessArcaneCraftingTerminal.unbind(held)) {
-            player.displayClientMessage(
-                    Component.translatable(
-                            "item.thaumicenergistics_ce.wireless_arcane_crafting_terminal.cleared"),
-                    true);
+        if (player.isSecondaryUseActive() && supports(held) && ItemWirelessArcaneCraftingTerminal.unbind(held)) {
+            Component message = Component.translatable("item.thaumicenergistics_ce.wireless_arcane_crafting_terminal.cleared");
+            player.displayClientMessage(message, true);
         }
     }
 }

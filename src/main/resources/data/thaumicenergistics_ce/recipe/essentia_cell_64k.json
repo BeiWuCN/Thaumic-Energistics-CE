@@ -1,5 +1,5 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "thaumaturge:arcane_workbench_shaped",
   "key": {
     "a": {
       "tag": "thaumicenergistics_ce:essentia_cell_glass"
@@ -23,5 +23,6 @@
     "id": "thaumicenergistics_ce:essentia_cell_64k",
     "count": 1
   },
-  "category": "misc"
+  "vis": 5,
+  "crystals": []
 }

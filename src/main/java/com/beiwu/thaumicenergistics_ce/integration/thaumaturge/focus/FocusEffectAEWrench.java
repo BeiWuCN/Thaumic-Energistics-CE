@@ -6,13 +6,8 @@ import com.leclowndu93150.thaumaturge.api.spell.behavior.SpellBehaviorType;
 import com.leclowndu93150.thaumaturge.api.spell.cast.CastContext;
 import com.leclowndu93150.thaumaturge.api.spell.cast.SpellTarget;
 import com.mojang.serialization.MapCodec;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
@@ -73,7 +68,7 @@ public final class FocusEffectAEWrench extends AbstractEffectBehavior {
             return;
         }
 
-        effect(ctx.level(), player, Vec3.atCenterOf(hit.getBlockPos()));
+        AEWrenchActions.effect(ctx.level(), player, hit);
     }
 
     /**
@@ -87,31 +82,4 @@ public final class FocusEffectAEWrench extends AbstractEffectBehavior {
                 level.clip(new ClipContext(eye, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
         return result.getType() == HitResult.Type.BLOCK ? result : null;
     }
-
-    /**
-     * 从法杖射向刚拆掉的位置；不加这道光束方块就是凭空消失。
-     * 按玩家逐个发，只有施法者看得到。
-     */
-    private static void effect(ServerLevel level, Player player, Vec3 target) {
-        level.playSound(null, BlockPos.containing(target), SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.PLAYERS,
-                0.5F, 1.4F);
-
-        if (!(player instanceof ServerPlayer caster)) {
-            return;
-        }
-
-        Vec3 start = player.getEyePosition(1.0F);
-        Vec3 delta = target.subtract(start);
-        double distance = delta.length();
-        if (distance < 0.5) {
-            return;
-        }
-        // 每半格一个粒子，目标再远间距也一致。
-        Vec3 step = delta.normalize().scale(0.5);
-        Vec3 at = start.add(step);
-        for (int i = 0, steps = (int) (distance / 0.5); i < steps; i++, at = at.add(step)) {
-            level.sendParticles(caster, ParticleTypes.END_ROD, true, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
-        }
-    }
-
 }

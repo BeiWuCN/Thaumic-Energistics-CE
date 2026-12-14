@@ -1,13 +1,16 @@
 package com.beiwu.thaumicenergistics_ce.client;
 
 import appeng.recipes.handlers.InscriberRecipe;
+import com.beiwu.thaumicenergistics_ce.ThEIds;
 import com.leclowndu93150.thaumaturge.client.render.research.RecipeDisplayWidget.ItemHit;
+import com.beiwu.thaumicenergistics_ce.ThEIds;
 import com.leclowndu93150.thaumaturge.client.screen.TTScreenTextures;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -15,6 +18,8 @@ import net.minecraft.world.item.crafting.SmithingRecipe;
 
 /** Machine recipe pages use 1.21.1 holders and preserve the book artwork and hover targets. */
 public final class ThaumicMachineRecipes {
+    private static final ResourceLocation PRESS = ThEIds.id("textures/research/inscriber.png");
+
     private ThaumicMachineRecipes() {}
     public static boolean supports(RecipeHolder<?> holder) {
         return holder.value() instanceof SmithingRecipe || holder.value() instanceof InscriberRecipe;
@@ -23,8 +28,13 @@ public final class ThaumicMachineRecipes {
         int cx=x+52, cy=y+52;
         graphics.pose().pushPose();
         graphics.pose().translate(cx,cy,0);
-        graphics.pose().scale(2,2,1);
-        graphics.blit(TTScreenTextures.RESEARCH_BOOK_OVERLAY,-26,-26,60,15,51,52,TTScreenTextures.TEX_SIZE,TTScreenTextures.TEX_SIZE);
+        if (holder.value() instanceof InscriberRecipe) {
+            graphics.blit(PRESS, -56, -60, 0, 0, 112, 124, 112, 124);
+            graphics.pose().scale(2, 2, 1);
+        } else {
+            graphics.pose().scale(2,2,1);
+            graphics.blit(TTScreenTextures.RESEARCH_BOOK_OVERLAY,-26,-26,60,15,51,52,TTScreenTextures.TEX_SIZE,TTScreenTextures.TEX_SIZE);
+        }
         graphics.blit(TTScreenTextures.RESEARCH_BOOK_OVERLAY,-8,-46,20,3,16,16,TTScreenTextures.TEX_SIZE,TTScreenTextures.TEX_SIZE);
         graphics.pose().popPose();
         var font=Minecraft.getInstance().font;

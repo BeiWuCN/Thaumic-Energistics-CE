@@ -1,5 +1,7 @@
 package com.beiwu.thaumicenergistics_ce.blockentity.occultmonitor;
 
+import com.beiwu.thaumicenergistics_ce.block.BlockOccultMonitor;
+import com.beiwu.thaumicenergistics_ce.compat.thaumaturge.InfusionPreparation.IngredientIcon;
 import appeng.api.networking.GridFlags;
 import appeng.api.networking.IGridNode;
 import appeng.api.networking.ticking.IGridTickable;
@@ -46,6 +48,23 @@ public class BlockEntityOccultMonitor extends AENetworkedBlockEntity implements 
     private final OccultMonitorBookSlot bookSlot = new OccultMonitorBookSlot(this);
 
     // 读取房间分两件事：找祭坛，查什么能为仪式付账。
+
+    private long checkedAt = Long.MIN_VALUE;
+    private BlockPos checkedMatrix;
+    private boolean allowed;
+
+    // A read-only query must not open a bubble or simulate a wand click.
+    boolean allowsInfusion(ServerLevel level, BlockPos matrix) {
+        if (!hasBook() || !getMainNode().isActive()) return false;
+        if (checkedAt != level.getGameTime() || !matrix.equals(checkedMatrix)) {
+            var recipe = com.beiwu.thaumicenergistics_ce.compat.thaumaturge.TcInfusion.preparation(level, matrix);
+            allowed = recipe.exact() && reach.available(matrix, recipe.cost()).stream()
+                    .allMatch(line -> line.drawn() >= line.total());
+            checkedMatrix = matrix;
+            checkedAt = level.getGameTime();
+        }
+        return allowed;
+    }
 
     private final EssentiaReach reach = new EssentiaReach(this);
 
@@ -122,6 +141,45 @@ public class BlockEntityOccultMonitor extends AENetworkedBlockEntity implements 
         return survey.risk();
     }
 
+    public List<IngredientIcon> bubbleIngredients() {
+        return readings.ingredients();
+    }
+
+    public List<net.minecraft.network.chat.Component> bubblePreparation() {
+        return readings.preparation();
+    }
+
+    boolean beginWatching(BlockPos matrix) {
+        if (!hasBook() || !getMainNode().isActive()) {
+            return false;
+        }
+        if (!matrix.equals(survey.matrixPos())) {
+            survey.stopWatching();
+            survey.setMatrixPos(matrix.immutable());
+            setChanged();
+        }
+        return true;
+    }
+
+    void finishWatching() {
+        survey.stopWatching();
+        setChanged();
+        readings.sync(false, survey.risk());
+    }
+
+    boolean inspectAttempt(ServerLevel level, boolean failed) {
+        boolean shortages = survey.refreshAttempt(level, failed);
+        readings.sync(canReport(), survey.risk());
+        return shortages;
+    }
+
+    public boolean bubbleReady() {
+        var state = getBlockState();
+        return state.hasProperty(BlockOccultMonitor.BOOK)
+                && state.getValue(BlockOccultMonitor.BOOK)
+                && state.getValue(BlockOccultMonitor.NETWORK);
+    }
+
     public boolean bubbleReporting() {
         return readings.reporting();
     }
@@ -134,12 +192,24 @@ public class BlockEntityOccultMonitor extends AENetworkedBlockEntity implements 
         return readings.instability();
     }
 
+    public int bubbleStabilityTier() {
+        return readings.stabilityTier();
+    }
+
+    public int bubbleStabilityTimesTen() {
+        return readings.stabilityTimesTen();
+    }
+
     public String bubbleStability() {
         return readings.stability();
     }
 
     public boolean bubbleCrafting() {
         return readings.crafting();
+    }
+
+    public IngredientIcon bubbleCenter() {
+        return readings.center();
     }
 
     public ItemStack bubbleCraft() {
@@ -179,10 +249,13 @@ public class BlockEntityOccultMonitor extends AENetworkedBlockEntity implements 
         readings.apply(tag, registries);
     }
 
-    public record EssentiaLine(String aspect, int drawn, int total) {
+    public record EssentiaLine(String aspect, int drawn, int total, int missing) {
+        public EssentiaLine(String aspect, int drawn, int total) {
+            this(aspect, drawn, total, 0);
+        }
         @Override
         public String toString() {
-            return aspect + "=" + drawn + "/" + total;
+            return aspect + "=" + drawn + "/" + total + " (-" + missing + ")";
         }
     }
 
@@ -197,7 +270,9 @@ public class BlockEntityOccultMonitor extends AENetworkedBlockEntity implements 
 
     public boolean canReport() {
         // 断网后留在屏幕上的气泡会报过期读数。
-        return hasBook() && survey.report().foundAltar() && getMainNode().isActive();
+        BlockPos matrix = survey.matrixPos();
+        return hasBook() && survey.report().foundAltar() && getMainNode().isActive()
+                && level != null && matrix != null && level.hasChunkAt(matrix);
     }
 
     /** 脉冲是否开着；方块把它的值当红石信号上报。 */
@@ -206,8 +281,12 @@ public class BlockEntityOccultMonitor extends AENetworkedBlockEntity implements 
     }
 
     /** 本机是否观察这个 {@code matrix}，即它响应谁的合成完成。 */
-    boolean watches(BlockPos matrix) {
+    boolean tracks(BlockPos matrix) {
         return matrix.equals(survey.matrixPos());
+    }
+
+    boolean watches(BlockPos matrix) {
+        return hasBook() && getMainNode().isActive() && tracks(matrix);
     }
 
     /** 开启完成仪式的脉冲，并通知周围红石。
@@ -251,7 +330,7 @@ public class BlockEntityOccultMonitor extends AENetworkedBlockEntity implements 
         super.saveAdditional(tag, registries);
         bookSlot.save(tag, registries);
         if (survey.matrixPos() != null) {
-            tag.putLong("MatrixPos", survey.matrixPos().asLong());
+            tag.putLong("ObservedMatrix", survey.matrixPos().asLong());
         }
     }
 
@@ -259,7 +338,7 @@ public class BlockEntityOccultMonitor extends AENetworkedBlockEntity implements 
     public void loadTag(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadTag(tag, registries);
         bookSlot.load(tag, registries);
-        survey.setMatrixPos(tag.contains("MatrixPos") ? BlockPos.of(tag.getLong("MatrixPos")) : null);
+        survey.setMatrixPos(tag.contains("ObservedMatrix") ? BlockPos.of(tag.getLong("ObservedMatrix")) : null);
     }
 
     public void dropContents() {

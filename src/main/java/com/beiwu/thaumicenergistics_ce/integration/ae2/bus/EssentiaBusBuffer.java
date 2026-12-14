@@ -19,8 +19,11 @@ public final class EssentiaBusBuffer {
     private final ConfigInventory inventory;
     private boolean reportedFailure;
     private double refundPerPoint;
+    private double pendingPowerRefund;
+    private final Runnable changed;
 
     public EssentiaBusBuffer(Runnable changed) {
+        this.changed = changed;
         inventory = ConfigInventory.storage(1).supportedType(AEssentiaKeyType.INSTANCE)
                 .allowOverstacking(true).changeListener(changed).build();
     }
@@ -33,7 +36,30 @@ public final class EssentiaBusBuffer {
         return held() == null;
     }
 
+    public boolean hasPendingRecovery() {
+        return !isEmpty() || pendingPowerRefund > 0;
+    }
+
+    public void refundPower(double amount, IEnergySource energy) {
+        if (amount > 0) {
+            pendingPowerRefund += amount;
+            changed.run();
+            retryPowerRefund(energy);
+        }
+    }
+
+    public void retryPowerRefund(IEnergySource energy) {
+        if (pendingPowerRefund > 0 && energy instanceof IEnergyService service) {
+            double remainder = service.injectPower(pendingPowerRefund, Actionable.MODULATE);
+            if (remainder != pendingPowerRefund) {
+                pendingPowerRefund = remainder;
+                changed.run();
+            }
+        }
+    }
+
     public void clear() {
+        pendingPowerRefund = 0;
         inventory.setStack(0, null);
         refundPerPoint = 0;
     }
@@ -80,7 +106,7 @@ public final class EssentiaBusBuffer {
         }
         long inserted;
         try {
-            inserted = network.insert(held.what(), Math.min(maximum, held.amount()), Actionable.MODULATE, source);
+            inserted = network.insert(held.what(), Math.min(maximum, held.amount()), Actionable.MODULATE, new EssentiaBusActionSource(source));
             reportedFailure = false;
         } catch (RuntimeException failure) {
             if (!reportedFailure) {
@@ -92,14 +118,15 @@ public final class EssentiaBusBuffer {
         }
         double refund = inserted * refundPerPoint;
         remove(inserted);
-        if (refund > 0 && energy instanceof IEnergyService service) {
-            service.injectPower(refund, Actionable.MODULATE);
-        }
+        refundPower(refund, energy);
         return inserted;
     }
 
     public void write(CompoundTag output, HolderLookup.Provider registries) {
         inventory.writeToChildTag(output, SAVE_KEY, registries);
+        if (pendingPowerRefund > 0) {
+            output.putDouble(SAVE_KEY + "PendingPower", pendingPowerRefund);
+        }
         if (refundPerPoint > 0 && !isEmpty()) {
             output.putDouble(SAVE_KEY + "Refund", refundPerPoint);
         }
@@ -109,5 +136,7 @@ public final class EssentiaBusBuffer {
         inventory.readFromChildTag(input, SAVE_KEY, registries);
         double saved = input.getDouble(SAVE_KEY + "Refund");
         refundPerPoint = isEmpty() || !Double.isFinite(saved) ? 0 : Math.max(0, saved);
+        double owed = input.getDouble(SAVE_KEY + "PendingPower");
+        pendingPowerRefund = Double.isFinite(owed) ? Math.max(0, owed) : 0;
     }
 }

@@ -1,7 +1,10 @@
 package com.beiwu.thaumicenergistics_ce.client.render.bubble;
 
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
 import org.joml.Matrix4f;
 
@@ -10,11 +13,20 @@ import org.joml.Matrix4f;
  * 填充圆角矩形，与 Jade 画 tooltip 的方式相同。
  * 边框和填充放在不同深度，共面的四边形会争同一深度并闪烁。
  */
-final class RoundedPanel {
+final class RoundedPanel extends RenderStateShard {
+    private static final RenderType PANEL = RenderType.create("tece_occult_monitor_panel",
+            DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 1536, false, false,
+            RenderType.CompositeState.builder()
+                    .setShaderState(POSITION_COLOR_SHADER)
+                    .setTransparencyState(NO_TRANSPARENCY)
+                    .setCullState(NO_CULL)
+                    .setDepthTestState(LEQUAL_DEPTH_TEST)
+                    .setWriteMaskState(COLOR_DEPTH_WRITE)
+                    .createCompositeState(false));
 
-    private static final int PANEL_FILL = 0xF0100010;
-    private static final int BORDER_TOP = 0x505000FF;
-    private static final int BORDER_BOTTOM = 0x5028007F;
+    private static final int PANEL_FILL = 0xFF100010;
+    private static final int BORDER_TOP = 0xFF250060;
+    private static final int BORDER_BOTTOM = 0xFF180035;
     /** 圆角半径 2 面板单位，与 Jade 的框一致；10 看起来圆得过分。 */
     private static final float CORNER_RADIUS = 2.0F;
 
@@ -22,12 +34,14 @@ final class RoundedPanel {
     private static final float BORDER_Z = -0.08F;
     private static final float FILL_Z = -0.06F;
 
-    private RoundedPanel() {}
+    private RoundedPanel() {
+        super("tece_occult_monitor_panel", () -> {}, () -> {});
+    }
 
-    /** 绘制该框。{@code debugQuads} 只接受位置和颜色，面板能提供的也只有这些。 */
+    /** 底板写入颜色和深度，使后续绘制的云与流体能被遮挡。 */
     static void draw(
             MultiBufferSource buffers, Matrix4f matrix, float left, float top, float right, float bottom) {
-        VertexConsumer quads = buffers.getBuffer(RenderType.debugQuads());
+        VertexConsumer quads = buffers.getBuffer(PANEL);
         // 边框用渐变画整个形状，填充是向内缩 1 像素的同一形状，半径小 1。
         // 深度分开，同一平面上的 sprite 会争深度并闪烁。
         roundedFill(quads, matrix, left, top, right, bottom, CORNER_RADIUS, BORDER_TOP, BORDER_BOTTOM, BORDER_Z);
@@ -139,13 +153,4 @@ final class RoundedPanel {
     }
 
     /** 风险等级的颜色，从安静祭坛的绿色到撑不过去时的红色。 */
-    static int colourOf(int tier) {
-        return switch (tier) {
-            case 1 -> 0xFF55FF55;
-            case 2 -> 0xFFAAFF55;
-            case 3 -> 0xFFFFFF55;
-            case 4 -> 0xFFFFAA55;
-            default -> 0xFFFF5555;
-        };
-    }
 }

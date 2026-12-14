@@ -1,3 +1,137 @@
+# Thaumic Energistics CE 2.7.6.6 / Minecraft 1.21.1 / NeoForge
+
+## English
+
+### Added
+
+- Added 12 GuideME pages covering research notes, cell partitions, wireless terminals, redstone control, power, Vis relays, arcane assembly, infusion golems and more. The Thaumonomicon now opens the relevant device guide directly. Links to AE2 explain channels, storage, power and autocrafting.
+- **GuideME.** Open Thaumic Energistics CE from the AE2 guide sidebar for links to storage, buses, arcane crafting, infusion and the full guide. Links between the two guides now open directly on the client without running commands.
+- **Golem infusion.** Right-click your golem with a wand or Goggles of Revealing to equip it. Fit the wand with the Focus of the AE Wrench. While the central pedestal holds an item, a golem wearing goggles checks with a nearby online Occult Monitor holding a Thaumonomicon once a second. It approaches the Runic Matrix when the ingredients and essentia are ready. With neither goggles nor a monitor, it studies the matrix, glances at its wand and occasionally gives the matrix a tap. A linked Golem Wireless Backpack sends the finished item to ME storage. Sneak-right-click with an empty hand to pick up the golem and drop its equipment.
+- **Vis Connection Card.** Install it in a wired or wireless Arcane Crafting Terminal or an Arcane Assembly Chamber to draw Vis from a 3×3 area of loaded chunks. Wired terminals and chambers use their own chunk as the center. Wireless terminals use the player’s current chunk.
+- **Occult Monitor.** Click a matrix with a wand to show its recipe on monitors within 12 blocks, including across chunk borders. The panel shows the center ingredient, the result icon and name, and the ingredients on the surrounding pedestals. Identical pedestal ingredients share one icon and show how many are ready, such as 1/2. The number of icons per row is configurable and defaults to four. Missing ingredients and essentia quantities appear in red. If the center ingredient has no infusion recipe, the monitor shows an amber warning. The report tracks pedestal ingredients and available essentia, resumes after rejoining the world, and returns to the idle bubble when the infusion ends.
+- Sneak-left-click now unbinds both the Wireless Arcane Crafting Terminal and the Wireless Essentia Terminal, including their AE2 wireless links.
+- Sneak-right-click an empty essentia storage cell to recover the casing, component, and installed upgrade cards. You can also upgrade a cell at a crafting table without losing its essentia, filters, or installed cards. (#21)
+
+### Fixed
+
+- Golems holding a wand with the Focus of the AE Wrench now look at their wand and turn their head while idle, even with Goggles of Revealing or an Occult Monitor nearby.
+- Jade now shows the Arcane Assembly Chamber's primal buffer, nearby aura and per-recipe vis limit separately.
+- Fixed an error in the message shown when the network runs out of essentia during filling.
+- Fixed a ghost phial or jar appearing on the cursor when closing an Essentia Terminal immediately after filling a stack. This also affected the wireless terminal.
+- Fixed the Essentia Terminal losing filled phials and jars when the creative inventory was full. Single containers now fill in place.
+- Fixed wand-wielding golems repeatedly turning away from the Runic Matrix or snapping their heads from side to side.
+- Fixed stray paragraph markers in the Simplified Chinese Thaumonomicon entries for essentia storage and advanced crystal growth.
+- Added missing Traditional Chinese and Russian translations for Occult Monitor readings, JEI crafting requests and ECO Essentia Storage Matrices.
+- The Focus of the AE Wrench shows its spell in JEI and comes out of the Arcane Workbench already inscribed.
+- Ordinary AE2 terminals hide the Essentia filter option when essentia visibility is restricted.
+- **Essentia Terminal.** Emptying phials and jars into ME returns every empty container to the player, including when the network only has essentia storage.
+- Recipe transfer now counts the actual quantity available for each ingredient. The same stock cannot satisfy multiple slots, and ingredients that fit several slots are reserved for slots with no other source. (#14, #15)
+- After Ctrl-clicking to request missing ingredients, the same Arcane Crafting Terminal can pull the completed ingredients from ME and fill the required Vis crystals. It first checks that the ingredients will still form the requested recipe in the current grid.
+- ME restocking returns ingredients to the crafting grid after a regular craft. Arcane recipes consume the ingredients in the grid and leave matching stock in ME untouched. (#14)
+- **Vis Connection Card.** Wands in an Arcane Crafting Terminal recharge with Vis from the bound P2P output at no AE cost. The input cannot recharge a wand.
+- **ME Essentia Level Emitter.** Keeps its configured aspect after saving and reopening the world. Changes to its redstone threshold are saved too. (#20)
+- **Essentia buses.** Returning undelivered essentia also refunds its energy cost. Energy the network cannot accept is kept for another attempt and survives a world save.
+- **Advanced AE and ExtendedAE.** Fixed essentia filtering and transfer with an Essentia Access Card in Advanced AE's Advanced IO Bus and Stock Export Bus and in ExtendedAE's Extended Import Bus and Extended Export Bus.
+- **Alchemy Provider and Wireless Receiver.** The provider retains outstanding energy refunds when ME can only take back part of the charge. Unlinking, relinking, or removing a receiver returns undelivered essentia to its original network when possible. Any excess drops in phials beside the receiver.
+- **Infusion Provider.** If stock changes between a simulated and an actual withdrawal, the provider returns what it extracted. Essentia that ME cannot take back drops in phials beside the provider.
+- **Arcane Assembly Chamber.** Pauses when there is insufficient power, so a stalled craft does not keep draining energy. Reloading the chunk resumes the craft from its saved progress. The chamber only offers patterns to ME if their Vis cost after equipment discounts fits within its current limit.
+- **Occult Monitor.** The idle bubble shows the stability value and tier of the nearest matrix. The bubble shows essentia icons even for aspects the player has yet to discover. Fixed premature clipping when looking up at the panel. The opaque panel covers clouds and fluids behind it. Jade uses the same risk and stability readouts as the bubble. During infusion, missing ingredients and the amount of essentia still needed are marked in red. Essentia drawn so far is shown separately. When an infusion completes, each online monitor watching that matrix emits a strength-15 redstone pulse for 10 game ticks.
+- Only the owner can recover a wireless backpack when picking up a golem. A golem that dies drops its backpack and installed facade, and the backpack keeps its link. The backpack now gives Store seals time to pick up the next task and lets golems finish Provide and Stock deliveries before depositing their cargo in ME.
+- The Distillation Encoder keeps each player's aspect selection in their own menu, so multiple players can use the same encoder without changing each other's selection.
+- The Essentia Cell Workbench refreshes its filters immediately after setting them from the cell's contents or clearing them.
+- With substitutions disabled, the Knowledge Inscriber records the actual ingredient placed in each slot.
+- Replacing the upper half of a Box of Probability also removes its base. If only part of a reward fits in the inventory, the remainder drops at the player's feet.
+
+### Adjusted
+
+- **Arcane Assembly Chamber.** The fifth upgrade slot lets you install four Acceleration Cards alongside a Vis Connection Card. Jade shows available chunk Vis up to the per-craft limit. It also shows how much Vis is missing, which aspect the chamber is waiting for from a relay, or which aspect exceeds its tank capacity. A Vis Connection Card raises the per-craft limit from 300 to 2700 Vis after armour discounts. Each of the six primal tanks holds 128 instead of 50. Each primal crystal costs 2 points of its own aspect, so the chamber can substitute up to 25 crystals of each type without a card or 64 with one. Recipes that exceed a tank's capacity stay off the crafting list. Removing the card locks the excess in the chamber until a card is installed again.
+- Fully grown Thaumic Crystal Clusters now drop 4 crystals, plus up to 1 extra per level of Fortune, just like Certus Quartz Clusters in AE2. Silk Touch still drops the cluster itself.
+- The Focus of the AE Wrench now has a Certus Quartz texture when mounted on a wand. Rotating or dismantling a device briefly lights up two corners of the targeted face.
+- **Occult Monitor.** The bubble is visible from up to 10 blocks away and sits half a block lower. It has more room between the recipe, risk, pedestal ingredients, and essentia. Item and block icons use Minecraft’s inventory models. The risk line shows the recipe’s Thaumaturge JEI rating. The stability line shows the matrix’s current value and tier, such as 25.0 (Very Stable).
+- The JEI transfer button uses AE2's colors and tooltip for craftable ingredients, and shows how many slots still need materials. (#21)
+- **Essentia Vibration Chamber.** Pauses when its buffer cannot fit one tick of output and resumes the same burn as soon as there is room for exactly one tick.
+
+### Changed
+
+- Solve research notes at the Research Table to unlock machines and terminals. Notes come in three sizes, with random gaps and two to seven fixed aspects to connect. Storage cell upgrades and the Focus of the AE Wrench still cost aspects directly.
+- The Arcane Assembly Chamber now waits for the relay to replenish each aspect it supplies. Each point of chunk Vis fills one point of a single missing aspect. For example, if the relay supplies Water and Fire, only the other four primals draw on local aura.
+- Infusion draws essentia from nearby jars and reservoirs first, then uses Infusion Providers to cover the remainder. The monitor counts those sources in the same order.
+- Craft standard and void essentia cell housings at an Arcane Workbench for 5 and 30 Vis respectively. Crafting a complete cell directly from raw materials costs the same amount.
+- The Inscriber uses Salis Mundus to make a Mystic Processor.
+- **Vis Connection Card.** New bindings record the P2P frequency and prefer the output you clicked when it is still available. If that output is unavailable, the card looks for an active output on the same frequency in the same ME network. Cards bound in earlier versions continue to use their saved output without rebinding. (#21)
+- Essentia storage cells and components use AE2's tier-first naming. Essentia names use Thaumaturge's translations. (#21)
+
+### Other
+
+- Reworked the Simplified Chinese research notes and all 23 GuideME tutorials in English, Russian, Simplified Chinese and Traditional Chinese. The guides cover filling phials, measuring distillation yields before encoding a pattern, and supplying an infusion altar. Updated the English, Traditional Chinese and Russian notes on vis, wand charging and arcane crafting.
+- Thaumic Upgrade Templates can appear in vanilla archaeology. When a loot roll already contains multiple items, it keeps those items alongside the template.
+
+## 中文
+
+### 新增
+
+- GuideME新增12篇教程，介绍研究笔记的解法、元件分区、无线终端、红石补货、源质发电、魔力中继、奥术装配和傀儡注魔等。可从魔导手册直接打开对应设备的教程，也可从教程跳转至AE2指南查看频道、存储、供电和自动合成的说明。
+- **GuideME。** 从AE2指南侧栏打开「神秘能源CE」，可以直达入门、总线、奥术合成、注魔供料或完整目录。英文、俄文和简繁中文教程里也能直接打开AE2的供电、频道和自动合成等章节。
+- **傀儡注魔。** 手持法杖或揭示之护目镜右键自己的傀儡即可装备。给法杖装上AE扳手核心后，只要中心基座上放着物品，戴着护目镜的傀儡就会每秒向附近装有魔导手册的在线蕴魔观测器询问一次。原料和源质备齐后，它才会走近符文矩阵发起注魔。没戴护目镜，周围也没有观测器时，它会盯着矩阵发呆，低头看看手里的法杖，偶尔试着点一下矩阵。背上已绑定的傀儡无线背包后，傀儡会将注魔产物存入ME网络。空手潜行右键收起傀儡时，装备会一并掉落。
+- **魔力访问卡。** 方块奥术合成终端、无线奥术合成终端和奥术装配室装卡后，可以使用周围3×3范围内已加载区块的Vis。方块终端和装配室以自身所在区块为中心，无线终端以玩家当前所在区块为中心。
+- **蕴魔观测器。** 用法杖点击矩阵后，半径12格内的观测器会显示该矩阵的配方，支持跨区块。面板显示中心原料、产物图标及名称和周边基座原料，相同的周边基座原料合用一个图标，显示已备数量和总数，例如1/2。默认每行4个图标，列数可调。缺少的原料和未凑齐的源质数量以红色显示。中心原料找不到注魔配方时会显示橙色提示。面板实时更新基座原料与可用源质，重进存档后继续显示，仪式结束后回到待机气泡。
+- 无线奥术合成终端和无线源质终端现在都能通过潜行左键解除绑定，同时清除AE2的无线链接。
+- 潜行右键空的源质存储元件可取回外壳、组件和已安装的升级卡。也可以在工作台升级元件，保留其中的源质、分区和升级卡。（#21）
+
+### 修复
+
+- 修复了傀儡戴上揭示之护目镜或靠近蕴魔观测器后，待机时不再抬手看法杖、转头张望的问题。
+- Jade现在会分别显示奥术装配室的元始要素缓存、周边灵气和单次合成的魔力上限。
+- 修复了装填途中网络源质耗尽时，缺货提示可能报错的问题。
+- 修复了整组装填后立即关闭ME源质终端或无线源质终端时，光标上偶尔会多显示1个安瓿或罐子的问题。
+- 修复了创造模式下背包已满时，在源质终端左键装填会吞掉安瓿或罐子的问题。单个容器现在会原位装填。
+- 修复了持杖傀儡注视符文矩阵时频繁看向别处、脑袋左右抽动的问题。
+- 修复简中魔导手册里「数字化源质」和「高级水晶培育」换段时显示多余字符的问题。
+- 补齐蕴魔观测器、JEI缺料合成提示和ECO源质存储矩阵缺少的繁体中文与俄文翻译。
+- 修复AE扳手核心在JEI配方和奥术工作台成品上显示「未刻印法术」的问题。
+- 限制源质可见性时，普通AE2终端会隐藏源质筛选选项。
+- **源质终端。** 将安瓿或罐子中的源质倒进ME后，会完整返还空容器。网络只装源质存储元件时也能取回空安瓿和空罐子。
+- 奥术合成终端转移配方时，会按材料的实际可用数量判断缺料。同一份库存不会被重复算给多个格位，能用在多个格位的材料会优先留给没有其他来源的格位。（#14、#15）
+- 用`Ctrl`点击请求合成缺少的材料后，返回同一台奥术合成终端时会从ME补入做好的材料，再补齐配方需要的魔力水晶。终端会先检查补料后的网格能否组成原配方。
+- 普通配方从ME取出的补料会放回合成格。奥术配方只消耗合成格里的材料，ME中备有同种材料时也不会重复扣除。（#14）
+- **魔力访问卡。** 奥术合成终端里的法杖通过绑定的P2P输出端回充Vis，回充不消耗AE。输入端不能给法杖回充。
+- **ME源质发信器。** 保存并重新进入世界后，保留所选要素。修改红石阈值后也会保存新设定。（#20）
+- **源质总线。** 退回未送达的源质时同步返还电费。网络暂时收不下的电费会留下来，保存世界后仍可继续退还。
+- **Advanced AE和ExtendedAE。** 修复源质访问卡联动。Advanced AE的进阶输入输出总线、库存输出总线，以及ExtendedAE的扩展输入总线、扩展输出总线，装卡后可正常筛选和搬运源质。
+- **炼金供应器与炼金无线接收器。** ME只能收回部分电费时，供应器保留剩余退款。接收器解绑、改绑或拆除时，未送达的源质会尝试退回原网络，退不回的部分会装入源质瓶，掉在接收器旁。
+- **注魔供应器。** 模拟抽取和实际抽取之间库存发生变化时，退回已抽出的源质。ME收不下的余量会装入源质瓶，掉在供应器旁。
+- **奥术装配室。** 供电不足时先暂停，避免机器不推进合成却持续扣电。重新加载区块时会按保存的进度继续合成。计算装备折扣后仍超过当前上限的样板不会出现在ME的可合成列表里。
+- **蕴魔观测器。** 待机气泡显示最近一座符文矩阵的稳定度数值和档位。气泡会显示尚未发现的要素图标。修复抬头时气泡提前消失的问题。面板会遮住后方的云层和流体。Jade和气泡共用风险与稳定度读数。注魔途中，缺少的基座原料和仍需补充的源质量会用红色标出，已抽取量单独显示。仪式完成时，在线且正在监视该矩阵的观测器会发出持续10个游戏刻的15级红石信号。
+- 收起傀儡时，只有主人能取下无线背包。傀儡死亡时会掉落背包和已安装的装饰外壳，背包保留原有链接。 无线背包会先等待存放印记接手，并保留供给和补货任务待交付的物品。
+- 蒸馏编码台里选中的要素只对打开菜单的玩家生效，多人同时使用时不会覆盖对方的选择。
+- 源质元件工作台按元件内容设置分区或清空分区后，界面会立即更新过滤条件。
+- 知识记录仪关闭替换时，编码样板会保留各格实际放入的材料。
+- 替换概率之箱上半部时会一并移除底座。背包装不下全部奖励时，剩余奖励会掉在玩家脚边。
+
+### 调整
+
+- **奥术装配室。** 新增第5个升级槽，可同时安装4张加速卡和1张魔力访问卡。Jade按单次合成上限显示可调用的区块灵气。灵气不足时，Jade会显示还缺多少Vis。若装配室正在等待中继供魔，或某种要素的需求超过了容量，提示中也会注明对应的要素和数量。装上魔力访问卡后，单次合成上限从300点Vis提高到2700点Vis，按护甲减免后的消耗计算。6种元始要素的容量从每种50点提高到128点。每颗元始水晶消耗2点对应要素，未装卡时每种最多替代25颗，装卡后最多替代64颗。单种需求超过槽位容量的配方不会列入合成清单。拔卡后，超出的部分仍保存在装配室里，重新装卡即可使用。
+- 成熟的神秘水晶簇现在与AE2的赛特斯石英簇掉落规则一致。基础掉落4颗神秘水晶，每级时运使掉落上限增加1颗。精准采集仍会掉落水晶簇本身。
+- AE扳手核心装上法杖后会显示赛特斯石英的晶面纹理。旋转或拆卸设备时，命中面的两个对角会短暂闪烁。
+- **蕴魔观测器。** 气泡可见距离提高到10格，面板下移半格，配方、风险、基座原料和源质之间增加留白。物品和方块图标沿用Minecraft的物品栏模型。风险一行显示Thaumaturge JEI的配方评级。稳定度一行显示矩阵的实时数值和档位，例如25.0（非常稳定）。
+- JEI转移按钮使用AE2的颜色和提示来区分可合成的缺料，并在按钮上显示缺料格数。（#21）
+- **源质振动室。** 缓冲区装不下一刻的发电量时暂停，腾出刚好够一刻的空间后继续烧完这份燃料。
+
+### 更改
+
+- 解锁机器和终端需要在研究台上解开研究笔记。笔记分为大、中、小3种，盘面上会随机留出空洞，需要连通的固定要素有2至7个。升级存储元件、解锁AE扳手核心等研究仍可直接消耗要素。
+- 奥术装配室按要素种类分配供魔来源。中继能供应的要素只由中继补充，其余要素每补1点消耗1点区块Vis。例如中继只供应水和火时，装配室只会用区块灵气补充另外4种要素。
+- 注魔优先抽取附近罐子和源质库里的源质，再由注魔供应器从ME补足缺口。观测器按同样的顺序统计可用量。
+- 普通和虚空源质元件外壳统一在奥术工作台制作，分别消耗5和30点Vis。用原材料直接制作完整元件时，消耗相同。
+- 在压印器里制作神秘水晶处理器时，中槽改用世界盐。
+- **魔力访问卡。** 新绑定会记录P2P频率，并优先使用绑定时点选的输出端。点选的输出端不可用时，会在同一ME网络中查找同频且在线的输出端。旧版已绑定的卡仍可从原输出端供魔，无需重新绑定。（#21）
+- 源质存储元件和组件改用AE2的等级前置命名，源质名称沿用Thaumaturge的翻译。（#21）
+
+### 其他
+
+- 重写了简体中文魔导手册研究笔记，以及英文、俄文、简体和繁体中文的全部23篇GuideME教程，补充安瓿存取、元件分区、蒸馏产量计算和注魔供料的操作步骤。同步更新英文、繁体中文和俄文研究中有关灵气取用、法杖回充和奥术合成的说明。
+- 原版考古有机会刷出神秘升级模板。若战利品已有多个物品，刷出模板时会保留原有物品。
+
 # Thaumic Energistics CE 2.7.6.5 / Minecraft 1.21.1 / NeoForge
 
 ## 中文

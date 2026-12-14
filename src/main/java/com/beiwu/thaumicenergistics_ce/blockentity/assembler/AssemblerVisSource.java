@@ -16,6 +16,12 @@ import com.beiwu.thaumicenergistics_ce.part.VisReservation;
  * 组装机的 vis 来源：周围灵气、Thaumaturge 中继链、本 mod 的 vis 接口，加上存它们给的东西的池子。
  */
 final class AssemblerVisSource {
+    private static final int EXPANDED_LIMIT = AssemblerVisPool.IDLE_TARGET * AssemblerVisPool.AREA;
+
+    int craftLimit() {
+        return owner.upgrades.hasVisConnection() ? EXPANDED_LIMIT : AssemblerVisPool.IDLE_TARGET;
+    }
+
     private static final int CENTIVIS_PER_VIS = 100;
     static final int RELAY_POLL_INTERVAL = 20;
     private static final String TAG_AURA_RESERVE = "CraftAuraReserve";
@@ -29,8 +35,32 @@ final class AssemblerVisSource {
     // Ordinary chunk Vis is staged for a pending recipe, not mixed into the
     // six elemental bars. Persist fractional Vis so repeated saves lose nothing.
     private float auraReserve;
+    private int relayMask;
+
+    private static int nodeMask(ServerLevel level, @Nullable BlockPos node) {
+        if (node == null) return 0;
+        int mask = 0;
+        for (int i = 0; i < BlockEntityArcaneAssembler.PRIMALS.size(); i++) {
+            if (TcAura.nodeHolds(level, node, BlockEntityArcaneAssembler.PRIMALS.get(i))) mask |= 1 << i;
+        }
+        return mask;
+    }
+
+    private boolean relayOnly(int index) {
+        return (relayMask & (1 << index)) != 0;
+    }
+
+    private int missingFromAura(int[] required) {
+        int missing = 0;
+        for (int i = 0; i < required.length; i++) {
+            if (!relayOnly(i)) missing += Math.max(0, required[i] - pool.aspectVis(i));
+        }
+        return missing;
+    }
 
     AssemblerVisSource(BlockEntityArcaneAssembler owner) { this.owner = owner; }
+    boolean refreshCapacity() { return pool.setExpanded(owner.upgrades.hasVisConnection()); }
+    int aspectCapacity() { return pool.aspectCapacity(); }
     int bufferedVis() { return pool.bufferedVis(); }
     int aspectVis(int index) { return pool.aspectVis(index); }
     int visTarget(boolean crafting, int craftPrice) { return pool.visTarget(crafting, craftPrice); }
@@ -42,7 +72,7 @@ final class AssemblerVisSource {
 
     void readNbt(CompoundTag input) {
         pool.readNbt(input);
-        auraReserve = Math.clamp(input.getFloat(TAG_AURA_RESERVE), 0, AssemblerVisPool.IDLE_TARGET);
+        auraReserve = Math.clamp(input.getFloat(TAG_AURA_RESERVE), 0, EXPANDED_LIMIT * 2);
         int[] carry = input.getIntArray("RelayCentivis");
         for (int i = 0; i < aspectCentivis.length; i++) {
             aspectCentivis[i] = i < carry.length ? Math.clamp(carry[i], 0, 99) : 0;
@@ -57,13 +87,30 @@ final class AssemblerVisSource {
 
     void readSync(CompoundTag input) { pool.readSync(input); }
 
+    // CraftRequired is stored as crystal counts, including in pre-upgrade saves.
     private int[] requirements() {
-        int[] stored = owner.craft.craftRequired();
-        if (stored.length == BlockEntityArcaneAssembler.PRIMALS.size()) {
-            return stored;
+        int[] counts = owner.craft.craftRequired();
+        if (counts.length != BlockEntityArcaneAssembler.PRIMALS.size()) {
+            counts = requiredOf(owner.craft.currentPattern());
         }
-        return requiredOf(owner.craft.currentPattern());
+        if (!fits(counts)) return null;
+        int[] cost = counts.clone();
+        for (int i = 0; i < cost.length; i++) cost[i] *= ThEArcanePattern.CRYSTAL_SUBSTITUTE_VIS;
+        return cost;
     }
+
+    boolean fits(int[] counts) {
+        if (counts == null) return false;
+        for (int count : counts) {
+            if (count < 0 || count > aspectCapacity() / ThEArcanePattern.CRYSTAL_SUBSTITUTE_VIS) return false;
+        }
+        return true;
+    }
+
+    boolean currentFits() {
+        return owner.craft.craftPrice() <= craftLimit() && requirements() != null;
+    }
+
 
     /** 从样板读六要素需求；读不出（无样板、非六要素晶体）时为 {@code null}。 */
     static int[] requiredOf(@Nullable ThEArcanePattern pattern) {
@@ -79,9 +126,36 @@ final class AssemblerVisSource {
     }
 
     private AssemblerVisPayment.Plan payment() {
+        if (owner.craft.craftPrice() > craftLimit()) return null;
         int[] required = requirements();
-        return required == null ? null : AssemblerVisPayment.plan(pool.elements(),
+        if (required == null) return null;
+        for (int i = 0; i < required.length; i++) {
+            if (relayOnly(i) && required[i] > pool.aspectVis(i)) return null;
+        }
+        return AssemblerVisPayment.plan(pool.elements(),
                 (int) Math.floor(auraReserve), owner.craft.craftPrice(), required);
+    }
+
+    net.minecraft.network.chat.Component paymentIssue() {
+        int price = owner.craft.craftPrice();
+        if (price > craftLimit()) return AssemblerStatus.tooExpensive(price, craftLimit());
+        int[] required = requirements();
+        if (required == null) return owner.craftJob().cannotPay(price, owner.craft.craftRequired());
+
+        // Matching primals must be paid first. Only the surplus can cover plain Vis.
+        int missing = 0;
+        int spare = 0;
+        for (int i = 0; i < required.length; i++) {
+            int gap = required[i] - pool.aspectVis(i);
+            if (gap > 0 && relayOnly(i)) {
+                return AssemblerStatus.waitReason(AssemblerStatus.WAIT_RELAY, "Waiting for %s %s from relay",
+                        gap, AssemblerStatus.primalName(i));
+            }
+            missing += Math.max(0, gap);
+            spare += Math.max(0, -gap);
+        }
+        int shortage = missing + Math.max(0, price - spare) - (int) Math.floor(auraReserve);
+        return AssemblerStatus.waitReason(AssemblerStatus.WAIT_NO_VIS, "Needs %s more Vis", shortage);
     }
 
     boolean canPayCraft() { return payment() != null; }
@@ -103,53 +177,54 @@ final class AssemblerVisSource {
         if (now < nextPoll) return;
         nextPoll = now + RELAY_POLL_INTERVAL;
 
-        PartVisInterface source = interfaces.nearby(server, owner.getBlockPos());
+        var sources = interfaces.nearby(server, owner.getBlockPos());
         boolean relayAvailable = relayNetworkInReach();
-        boolean[] chunkFallback = new boolean[aspectCentivis.length];
-        int largestRoom = 0;
+        // A depleted node still owns its aspect types until the link disappears.
+        relayMask = nodeMask(server, TcAura.nodeBehind(server, owner.getBlockPos()));
+        for (PartVisInterface source : sources) {
+            if (source.isActive()) relayMask |= nodeMask(server, source.permitPosition());
+        }
         for (int i = 0; i < aspectCentivis.length; i++) {
-            int room = (AssemblerVisPool.ASPECT_CAPACITY - pool.aspectVis(i)) * 100 - aspectCentivis[i];
+            int room = (pool.aspectCapacity() - pool.aspectVis(i)) * 100 - aspectCentivis[i];
             if (room <= 0) continue;
             var primal = BlockEntityArcaneAssembler.PRIMALS.get(i);
-            int got = source == null ? 0 : reserveFrom(source, primal, room);
+            int got = 0;
+            for (PartVisInterface source : sources) {
+                got += reserveFrom(source, primal, room - got);
+                if (got >= room) {
+                    break;
+                }
+            }
             if (relayAvailable && got < room) {
                 got += TcAura.drainCentivis(server, owner.getBlockPos(), primal, room - got, false);
             }
+            if (got > 0) relayMask |= 1 << i;
             int carried = aspectCentivis[i] + got;
             pool.bankVis(carried / CENTIVIS_PER_VIS, i);
             aspectCentivis[i] = carried % CENTIVIS_PER_VIS;
-            // A supplied type is filled by the interface first. A missing or
-            // insufficient source may fall back to chunk Vis in the same cycle.
-            chunkFallback[i] = pool.aspectVis(i) < AssemblerVisPool.ASPECT_CAPACITY;
-            if (chunkFallback[i]) largestRoom = Math.max(largestRoom,
-                    AssemblerVisPool.ASPECT_CAPACITY - pool.aspectVis(i));
         }
-        // Reserve plain chunk Vis before spending it on conversions, after
-        // interfaces have supplied the actual recipe elements. A fully covered
-        // elemental recipe must not drain unrelated chunk Vis.
+        // Do not convert the same point of aura into several primals.
+        int limit = craftLimit();
         if (owner.craft.isCrafting()) {
             int[] required = requirements();
-            if (required != null) {
-                int deficit = 0;
-                for (int i = 0; i < required.length; i++) {
-                    deficit = Math.max(deficit, Math.max(0, required[i] - pool.aspectVis(i)));
-                }
-                int target = Math.min(AssemblerVisPool.IDLE_TARGET, owner.craft.craftPrice() + deficit);
+            if (required != null && owner.craft.craftPrice() <= limit) {
+                int missing = missingFromAura(required);
+                int target = owner.craft.craftPrice() + missing;
                 if (auraReserve < target) auraReserve += AssemblerAura.drain(owner, target - auraReserve);
             }
-        }
-        // One chunk Vis splits into one of each primal; only missing types are
-        // retained. Never relabel the existing contents of another primal tank.
-        if (largestRoom > 0 && !owner.craft.isCrafting()) {
-            auraReserve += AssemblerAura.drain(owner, Math.max(0, largestRoom - auraReserve));
-        }
-        int split = Math.min(largestRoom, (int) Math.floor(auraReserve));
-        if (split > 0 && !owner.craft.isCrafting()) {
-            auraReserve -= split;
-            for (int i = 0; i < chunkFallback.length; i++) {
-                if (chunkFallback[i]) pool.bankVis(split, i);
+        } else {
+            int room = 0;
+            for (int i = 0; i < aspectCentivis.length; i++) {
+                if (!relayOnly(i)) room += pool.aspectCapacity() - pool.aspectVis(i);
+            }
+            if (auraReserve < room) auraReserve += AssemblerAura.drain(owner, room - auraReserve);
+            int converted = Math.min(room, (int) Math.floor(auraReserve));
+            if (converted > 0) {
+                pool.bankVisEvenly(converted, relayMask);
+                auraReserve -= converted;
             }
         }
+
         owner.setChanged();
         owner.displaySync.markDisplayForUpdate();
     }
@@ -165,10 +240,11 @@ final class AssemblerVisSource {
      * 缓存方式同 {@link #relayNetworkInReach}。 */
     boolean interfaceInReach() {
         if (!(owner.getLevel() instanceof ServerLevel server)) return false;
-        PartVisInterface source = interfaces.nearby(server, owner.getBlockPos());
-        if (source == null) return false;
-        for (var primal : BlockEntityArcaneAssembler.PRIMALS) {
-            if (source.availableCentivis(primal) > 0) return true;
+        var sources = interfaces.nearby(server, owner.getBlockPos());
+        for (PartVisInterface source : sources) {
+            for (var primal : BlockEntityArcaneAssembler.PRIMALS) {
+                if (source.availableCentivis(primal) > 0) return true;
+            }
         }
         return false;
     }

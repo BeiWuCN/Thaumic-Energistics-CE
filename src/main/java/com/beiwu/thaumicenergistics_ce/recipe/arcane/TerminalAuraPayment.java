@@ -1,6 +1,8 @@
 package com.beiwu.thaumicenergistics_ce.recipe.arcane;
 
 import appeng.api.upgrades.IUpgradeInventory;
+import appeng.api.networking.IGrid;
+import org.jspecify.annotations.Nullable;
 import appeng.api.upgrades.IUpgradeableItem;
 import appeng.api.upgrades.IUpgradeableObject;
 import net.minecraft.core.BlockPos;
@@ -29,17 +31,16 @@ public final class TerminalAuraPayment {
         return ItemStack.EMPTY;
     }
 
-    public static int payChunkAura(Level level, BlockPos where, int needVis,
+    public static int payChunkAura(Level level, BlockPos where, int needVis, boolean expanded,
             TransactionContext transaction) {
         if (needVis <= 0 || level.isClientSide()) {
             return 0;
         }
-        // The immediate simulate overload opens a root scope in 1.21.1. This
-        // callback already owns a transaction, so availability must be read directly.
-        int offered = Math.min(needVis, (int) Math.floor(TcAura.vis(level, where)));
-        return offered <= 0 ? 0 : (int) Math.floor(TcAura.drainVis(level, where, offered, transaction));
+        int offered = Math.min(needVis, (int) Math.floor(TcAura.vis(level, where, expanded)));
+        if (offered <= 0) return 0;
+        float drained = TcAura.drainVis(level, where, offered, expanded, transaction);
+        return Math.min(offered, (int) Math.floor(drained + 0.0001F));
     }
-
     public static int payRelay(com.leclowndu93150.thaumaturge.api.aura.IVisRelaySource relay,
             int need, TransactionContext transaction) {
         int supplied = 0;
@@ -52,13 +53,15 @@ public final class TerminalAuraPayment {
         return supplied;
     }
 
-    public static ItemStack chargeWand(Level level, ItemStack card, ItemStack wand) {
+    public static ItemStack chargeWand(Level level, @Nullable IGrid grid,
+            ItemStack card, ItemStack wand) {
         if (!(level instanceof net.minecraft.server.level.ServerLevel server)
                 || !com.beiwu.thaumicenergistics_ce.compat.thaumaturge.TcWand.isWand(wand)) {
             return wand;
         }
-        var relay = com.beiwu.thaumicenergistics_ce.item.ItemVisConnectionCard.resolve(server, card);
-        if (relay == null) {
+        var relay = com.beiwu.thaumicenergistics_ce.item.ItemVisConnectionCard.resolve(server, grid, card);
+        var source = relay == null ? null : relay.wandVisSource();
+        if (source == null) {
             return wand;
         }
         ItemStack charged = wand.copy();
@@ -69,7 +72,7 @@ public final class TerminalAuraPayment {
                 if (room <= 0) {
                     continue;
                 }
-                int supplied = relay.drainCentivis(primal, Math.min(room, CENTIVIS_PER_VIS), transaction);
+                int supplied = source.drainCentivis(primal, Math.min(room, CENTIVIS_PER_VIS), transaction);
                 if (supplied > 0) {
                     com.beiwu.thaumicenergistics_ce.compat.thaumaturge.TcWand.addCentivis(charged, primal, supplied);
                     changed = true;

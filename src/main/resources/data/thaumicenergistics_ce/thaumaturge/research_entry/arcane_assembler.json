@@ -22,11 +22,6 @@
           "type": "theory",
           "category": "thaumicenergistics_ce:thaumicenergistics_ce",
           "amount": 1
-        },
-        {
-          "type": "observation",
-          "category": "thaumicenergistics_ce:thaumicenergistics_ce",
-          "amount": 2
         }
       ],
       "craft": [
@@ -69,6 +64,14 @@
     },
     {
       "aspect": "thaumaturge:praecantatio",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:instrumentum",
       "amount": 1
     }
   ],

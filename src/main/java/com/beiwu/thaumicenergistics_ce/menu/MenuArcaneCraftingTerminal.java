@@ -22,6 +22,9 @@ import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.api.recipe.ArcaneCraftCost;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.WeakHashMap;
+import appeng.menu.locator.MenuHostLocator;
 import java.util.LinkedHashMap;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
@@ -123,6 +126,12 @@ public class MenuArcaneCraftingTerminal extends MenuEssentiaTerminalBase
 
     private static final String CRYSTAL_FIRST_PREFERENCE = "thaumicenergistics_ce:arcane_crystal_first";
     private static final String ACTION_FILL_RECIPE_MAX = "fillRecipeMax";
+    private record PendingCrystalFill(MenuHostLocator locator, String recipeId, long until,
+            List<AutoCraftEntry> ingredients) {}
+
+    private static final WeakHashMap<ServerPlayer, PendingCrystalFill> PENDING_CRYSTAL_FILLS = new WeakHashMap<>();
+    private static final int PENDING_CRYSTAL_FILL_TICKS = 20 * 300;
+    private static final String ACTION_QUEUE_CRYSTALS = "queueRecipeCrystals";
     private static final String ACTION_FILL_CRYSTALS = "fillRecipeCrystals";
     private static final String ACTION_TOGGLE_PAYMENT = "togglePayment";
     private static final String ACTION_RETURN_TO_NETWORK = "returnToNetwork";
@@ -211,6 +220,7 @@ public class MenuArcaneCraftingTerminal extends MenuEssentiaTerminalBase
         // 开菜单时刷一次结果，上次留下的网格才显示得出来。
         resultSlot.refresh();
         registerClientAction(ACTION_TOGGLE_PAYMENT, this::togglePaymentSource);
+        registerClientAction(ACTION_QUEUE_CRYSTALS, String.class, this::queueRecipeCrystals);
         registerClientAction(ACTION_FILL_CRYSTALS, String.class, this::fillRecipeCrystals);
         registerClientAction(ACTION_FILL_RECIPE_MAX, String.class, this::fillRecipeMax);
         registerClientAction(ACTION_RETURN_TO_NETWORK, () -> returnCraftingGrid(true));
@@ -231,6 +241,11 @@ public class MenuArcaneCraftingTerminal extends MenuEssentiaTerminalBase
     @Override
     public void startAutoCrafting(List<AutoCraftEntry> entries) {
         if (getPlayer() instanceof net.minecraft.server.level.ServerPlayer player && canCraft()) {
+            var pending = PENDING_CRYSTAL_FILLS.get(player);
+            if (pending != null && Objects.equals(getLocator(), pending.locator())) {
+                PENDING_CRYSTAL_FILLS.put(player, new PendingCrystalFill(
+                        pending.locator(), pending.recipeId(), pending.until(), List.copyOf(entries)));
+            }
             appeng.menu.me.crafting.CraftConfirmMenu.openWithCraftingList(
                     getActionHost(), player, getLocator(), entries);
         }
@@ -252,12 +267,12 @@ public class MenuArcaneCraftingTerminal extends MenuEssentiaTerminalBase
     @Override
     public void broadcastChanges() {
         if (!isClientSide()) {
-            var pos = part == null ? getPlayer().blockPosition() : part.getBlockEntity().getBlockPos();
-            availableAuraVis = Math.max(0, (int) com.beiwu.thaumicenergistics_ce.compat.thaumaturge.TcAura.vis(getPlayer().level(), pos));
+            availableAuraVis = runtime.availableAura(getPlayer(), part == null, part, TerminalAuraPayment.visConnectionInstalled(getHost()));
         }
         if (!isClientSide()) essentiaAccessEnabled = com.beiwu.thaumicenergistics_ce.config.ThEConfig.ARCANE_ESSENTIA_ACCESS.get();
         updateUpgradeSlotVisibility();
         super.broadcastChanges();
+        completeQueuedCrystalFill();
         if (resultSlot == null) {
             return;
         }
@@ -298,7 +313,9 @@ public class MenuArcaneCraftingTerminal extends MenuEssentiaTerminalBase
         if (!com.beiwu.thaumicenergistics_ce.compat.thaumaturge.TcWand.isWand(wand)) return;
         for (ItemStack card : getHost().getUpgrades()) {
             if (!card.is(TECEItems.VIS_CONNECTION_CARD.get())) continue;
-            ItemStack charged = com.beiwu.thaumicenergistics_ce.recipe.arcane.TerminalAuraPayment.chargeWand(server, card, wand);
+            var node = getGridNode();
+            ItemStack charged = com.beiwu.thaumicenergistics_ce.recipe.arcane.TerminalAuraPayment.chargeWand(
+                    server, node == null ? null : node.getGrid(), card, wand);
             if (charged != wand) wandInventory.setItemDirect(0, charged);
             return;
         }
@@ -400,6 +417,83 @@ public class MenuArcaneCraftingTerminal extends MenuEssentiaTerminalBase
             }
         }
         return false;
+    }
+
+    public void queueRecipeCrystals(String recipeId) {
+        if (isClientSide()) {
+            sendClientAction(ACTION_QUEUE_CRYSTALS, recipeId);
+        } else if (getPlayer() instanceof ServerPlayer player && isValidMenu()
+                && stillValid(player) && canCraft() && getLocator() != null && !recipeId.isBlank()) {
+            PENDING_CRYSTAL_FILLS.put(player, new PendingCrystalFill(
+                    getLocator(), recipeId, player.level().getGameTime() + PENDING_CRYSTAL_FILL_TICKS, List.of()));
+        }
+    }
+
+    private void completeQueuedCrystalFill() {
+        if (!(getPlayer() instanceof ServerPlayer player) || resultSlot == null || player.tickCount % 10 != 0) {
+            return;
+        }
+        var pending = PENDING_CRYSTAL_FILLS.get(player);
+        if (pending == null) {
+            return;
+        }
+        if (player.level().getGameTime() > pending.until()) {
+            PENDING_CRYSTAL_FILLS.remove(player);
+            return;
+        }
+        if (Objects.equals(getLocator(), pending.locator()) && isValidMenu() && stillValid(player)
+                && canCraft() && recoverCraftedIngredients(pending)
+                && resultSlot.matchesTransferredRecipe(pending.recipeId())) {
+            PENDING_CRYSTAL_FILLS.remove(player);
+            fillRecipeCrystals(pending.recipeId(), 1);
+        }
+    }
+
+    private boolean recoverCraftedIngredients(PendingCrystalFill pending) {
+        if (resultSlot.matchesTransferredRecipe(pending.recipeId())) {
+            return true;
+        }
+        var node = getGridNode();
+        if (node == null || pending.ingredients().isEmpty()) {
+            return false;
+        }
+        var proposed = new ArrayList<ItemStack>(craftingGrid.size());
+        for (int slot = 0; slot < craftingGrid.size(); slot++) {
+            proposed.add(craftingGrid.getStackInSlot(slot));
+        }
+        var missing = new LinkedHashMap<Integer, AEItemKey>();
+        var counts = new LinkedHashMap<AEItemKey, Integer>();
+        for (var entry : pending.ingredients()) {
+            if (node.getGrid().getCraftingService().isRequesting(entry.what())) {
+                return false;
+            }
+            for (int slot : entry.slots()) {
+                ItemStack existing = proposed.get(slot);
+                if (existing.isEmpty()) {
+                    proposed.set(slot, entry.what().toStack());
+                    missing.put(slot, entry.what());
+                    counts.merge(entry.what(), 1, Integer::sum);
+                } else if (!entry.what().equals(AEItemKey.of(existing))) {
+                    return false;
+                }
+            }
+        }
+        if (!resultSlot.matchesTransferredRecipe(pending.recipeId(), proposed)) {
+            return false;
+        }
+        for (var entry : counts.entrySet()) {
+            if (StorageHelper.poweredExtraction(energySource, storage, entry.getKey(), entry.getValue(),
+                    getActionSource(), Actionable.SIMULATE) < entry.getValue()) {
+                return false;
+            }
+        }
+        for (var entry : missing.entrySet()) {
+            if (!takeExtraIngredient(getPlayerInventory(), entry.getValue())) {
+                return false;
+            }
+            craftingGrid.setItemDirect(entry.getKey(), entry.getValue().toStack());
+        }
+        return true;
     }
 
     public void fillRecipeCrystals(String recipeId) {
@@ -530,8 +624,9 @@ public class MenuArcaneCraftingTerminal extends MenuEssentiaTerminalBase
                 break;
             }
         }
+        var node = getGridNode();
         return runtime.inputSignature(
-                getPlayer(), craftingGrid, crystals, wandInventory, card, availableAuraVis);
+                getPlayer(), node == null ? null : node.getGrid(), craftingGrid, crystals, wandInventory, card, availableAuraVis);
     }
 
     public @Nullable PartArcaneCraftingTerminal part() {

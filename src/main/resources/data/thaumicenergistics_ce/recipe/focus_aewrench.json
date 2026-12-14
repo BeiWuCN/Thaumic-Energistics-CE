@@ -26,7 +26,17 @@
   "vis": 10,
   "result": {
     "id": "thaumicenergistics_ce:focus_aewrench",
-    "count": 1
+    "count": 1,
+    "components": {
+      "thaumaturge:spell": {
+        "root": {
+          "part": "thaumaturge:origin",
+          "children": [
+            { "part": "thaumaturge:aewrench" }
+          ]
+        }
+      }
+    }
   },
   "research": {
     "entry": "thaumicenergistics_ce:focus_aewrench"

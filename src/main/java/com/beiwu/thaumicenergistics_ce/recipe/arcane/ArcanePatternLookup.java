@@ -93,6 +93,7 @@ final class ArcanePatternLookup {
                 recipe.visCost(),
                 gate == null ? null : gate.entry(),
                 gate == null ? null : gate.stage().orElse(null),
+                gate != null && gate.negate(),
                 gridTags(layout),
                 // 配方能收的都在这里：铭刻机编码时再按面板上的替换开关改写。
                 true);
@@ -263,6 +264,13 @@ final class ArcanePatternLookup {
      */
     private static List<TagKey<Item>> gridTags(Layout layout) {
         List<TagKey<Item>> byCell = new ArrayList<>(ThEArcanePattern.MAX_GRID);
+        if (layout.width() > ThEArcanePattern.GRID_SIDE) {
+            for (int cell = 0; cell < ThEArcanePattern.MAX_GRID; cell++) {
+                byCell.add(cell < layout.ingredients().size()
+                        ? tagOf(Optional.of(layout.ingredients().get(cell))) : null);
+            }
+            return byCell;
+        }
         for (int row = 0; row < ThEArcanePattern.GRID_SIDE; row++) {
             for (int column = 0; column < ThEArcanePattern.GRID_SIDE; column++) {
                 int index = row * layout.width() + column;

@@ -1,8 +1,11 @@
 package com.beiwu.thaumicenergistics_ce.client.render.bubble;
 
-import com.leclowndu93150.thaumaturge.api.aspect.AspectKnowledgeAccess;
+import com.beiwu.thaumicenergistics_ce.client.render.bubble.BubbleCells.ItemCell;
 import com.leclowndu93150.thaumaturge.api.client.AspectRendering;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.leclowndu93150.thaumaturge.client.render.aspect.AspectTagRenderer;
+import net.minecraft.client.renderer.RenderType;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -11,6 +14,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import com.beiwu.thaumicenergistics_ce.blockentity.occultmonitor.BlockEntityOccultMonitor;
@@ -27,17 +31,18 @@ import com.beiwu.thaumicenergistics_ce.util.ThELog;
  */
 public class OccultMonitorBubbleRenderer implements BlockEntityRenderer<BlockEntityOccultMonitor> {
 
-    private static final double HEIGHT = 1.7;
+    private static final double HEIGHT = 1.07;
 
     private static final float SCALE = 0.0125F;
+    private static final float MAX_PANEL_HEIGHT = 1.55F;
     // Positive local Z brings the textured quad toward the camera, clear of the translucent panel.
     private static final float CHIP_Z = 0.5F;
 
-    private static final float PADDING_X = 5.0F;
-    private static final float PADDING_Y = 4.0F;
+    private static final float PADDING_X = 7.0F;
+    private static final float PADDING_Y = 6.0F;
 
     /** 气泡画到多远：8 个方块。超过就是玩家走开了，面板不构建、不测量也不绘制，根本传不到这里。 */
-    private static final int CULL_RANGE = 8;
+    private static final int CULL_RANGE = 10;
 
     /** 穿墙那份文本的颜色，取自命名牌的原版值。 */
     private static final int SEE_THROUGH_TEXT = 553648127;
@@ -52,7 +57,18 @@ public class OccultMonitorBubbleRenderer implements BlockEntityRenderer<BlockEnt
 
     public OccultMonitorBubbleRenderer(BlockEntityRendererProvider.Context context) {}
 
-    /** 同样是 8 个方块，在 {@link #shouldRender} 之前问：机器直接从客户端列表剔除，不是遍历到了才跳过。 */
+    /** 同样是 10 个方块，在 {@link #shouldRender} 之前问：机器直接从客户端列表剔除，不是遍历到了才跳过。 */
+    @Override
+    public boolean shouldRenderOffScreen(BlockEntityOccultMonitor monitor) {
+        return true;
+    }
+
+    @Override
+    public AABB getRenderBoundingBox(BlockEntityOccultMonitor monitor) {
+        // The billboard extends above and beside the monitor as the camera turns.
+        return new AABB(monitor.getBlockPos()).inflate(2.5);
+    }
+
     @Override
     public int getViewDistance() {
         return CULL_RANGE;
@@ -61,7 +77,7 @@ public class OccultMonitorBubbleRenderer implements BlockEntityRenderer<BlockEnt
     /** 剔除的近端：阅读距离，从机器自己那格起算。 */
     @Override
     public boolean shouldRender(BlockEntityOccultMonitor monitor, Vec3 cameraPos) {
-        return Vec3.atCenterOf(monitor.getBlockPos()).closerThan(cameraPos, CULL_RANGE);
+        return Vec3.atCenterOf(monitor.getBlockPos()).distanceToSqr(cameraPos) <= CULL_RANGE * CULL_RANGE;
     }
 
     @Override
@@ -83,7 +99,7 @@ public class OccultMonitorBubbleRenderer implements BlockEntityRenderer<BlockEnt
                         Integer.toHexString(packedLight));
             }
         }
-        if (!monitor.bubbleReporting()) {
+        if (!monitor.bubbleReady()) {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
@@ -105,15 +121,17 @@ public class OccultMonitorBubbleRenderer implements BlockEntityRenderer<BlockEnt
         pose.pushPose();
         pose.translate(0.5, HEIGHT, 0.5);
         pose.mulPose(minecraft.getEntityRenderDispatcher().cameraOrientation());
-        pose.scale(SCALE, -SCALE, SCALE);
+        float scale = Math.min(SCALE, MAX_PANEL_HEIGHT / panelHeight);
+        pose.scale(scale, -scale, scale);
         Matrix4f matrix = pose.last().pose();
 
         // 以锚点居中，面板往两边长，不从方块表面往下伸。
         float left = -panelWidth / 2.0F;
-        float top = -panelHeight / 2.0F;
+        float top = -panelHeight;
         RoundedPanel.draw(buffers, matrix, left, top, left + panelWidth, top + panelHeight);
 
-        float y = top + PADDING_Y;
+        float contentTop = top + PADDING_Y;
+        float y = contentTop;
         for (List<Cell> row : rows) {
             float rowWidth = BubbleCells.rowWidth(font, row);
             float x = -rowWidth / 2.0F;
@@ -126,7 +144,7 @@ public class OccultMonitorBubbleRenderer implements BlockEntityRenderer<BlockEnt
             y += BubbleCells.rowHeight(row);
         }
         // 关掉深度测试再画一遍文字，数字能穿墙看；芯片不重画。
-        y = top + PADDING_Y;
+        y = contentTop;
         for (List<Cell> row : rows) {
             float rowWidth = BubbleCells.rowWidth(font, row);
             float x = -rowWidth / 2.0F;
@@ -154,26 +172,53 @@ public class OccultMonitorBubbleRenderer implements BlockEntityRenderer<BlockEnt
             boolean solid) {
         switch (cell) {
             case TextCell text -> drawText(font, text.text(), x, textY, buffers, pose.last().pose(), solid);
+            case ItemCell item -> {
+                pose.pushPose();
+                float size = item.size();
+                // Keep GUI models in front of the panel and minimize perspective distortion.
+                pose.translate(x + size / 2.0F, rowTop + size / 2.0F, CHIP_Z + 1.0F);
+                pose.scale(size, -size, size);
+                pose.last().pose().scale(1.0F, 1.0F, 1.0F / 16.0F);
+                Minecraft.getInstance().getItemRenderer().renderStatic(item.icon(),
+                        net.minecraft.world.item.ItemDisplayContext.GUI, 0x00F000F0,
+                        net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,
+                        pose, buffers, Minecraft.getInstance().level, 0);
+                pose.popPose();
+            }
             case ChipCell chip -> {
-                // 由 Thaumaturge 自己的世界渲染器画，纹理、混合和未发现要素遮罩才对。
                 // 纵向取负缩放：面板姿态是 (x, -y)，纹理会翻。
                 float size = BubbleCells.CHIP;
                 pose.pushPose();
                 pose.translate(x + size / 2.0F, rowTop + size / 2.0F, CHIP_Z);
                 pose.scale(size, -size, 1.0F);
-                var knowledge = AspectKnowledgeAccess.of(chip.aspect());
-                AspectRendering.renderQuad(
-                        pose.last(),
-                        buffers.getBuffer(AspectRendering.renderType(
-                                chip.aspect(), knowledge, AspectRendering.BlendMode.ALPHA)),
-                        chip.aspect(),
-                        knowledge,
-                        1.0F,
-                        false,
-                        LightTexture.FULL_BRIGHT);
+                var aspect = chip.aspect();
+                if (aspect == null) {
+                    AspectRendering.renderMissingQuad(pose.last(),
+                            buffers.getBuffer(AspectRendering.missingRenderType(AspectRendering.BlendMode.ALPHA)),
+                            1.0F, LightTexture.FULL_BRIGHT);
+                    pose.popPose();
+                    return;
+                }
+                // The monitor identifies recipe essentia even before the player discovers it.
+                var renderType = RenderType.text(aspect.value().texture());
+                int color = AspectTagRenderer.colorOf(aspect.value(), 1.0F, false);
+                drawIcon(pose.last(), buffers.getBuffer(renderType), color);
                 pose.popPose();
             }
         }
+    }
+
+    private static void drawIcon(PoseStack.Pose pose, VertexConsumer vertices, int color) {
+        iconCorner(pose, vertices, -0.5F, -0.5F, 0.0F, 1.0F, color);
+        iconCorner(pose, vertices, 0.5F, -0.5F, 1.0F, 1.0F, color);
+        iconCorner(pose, vertices, 0.5F, 0.5F, 1.0F, 0.0F, color);
+        iconCorner(pose, vertices, -0.5F, 0.5F, 0.0F, 0.0F, color);
+    }
+
+    private static void iconCorner(PoseStack.Pose pose, VertexConsumer vertices,
+            float x, float y, float u, float v, int color) {
+        vertices.addVertex(pose.pose(), x, y, 0).setColor(color).setUv(u, v)
+                .setLight(LightTexture.FULL_BRIGHT);
     }
 
     private static void drawText(
