@@ -17,7 +17,7 @@
       "amount": 4
     },
     {
-      "ingredient": "#c:dusts/redstone",
+      "ingredient": "thaumaturge:salis_mundus",
       "amount": 4
     }
   ],
