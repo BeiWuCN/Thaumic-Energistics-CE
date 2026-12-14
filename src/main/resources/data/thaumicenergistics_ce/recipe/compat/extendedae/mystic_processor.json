@@ -22,7 +22,7 @@
     },
     {
       "ingredient": {
-        "tag": "c:dusts/redstone"
+        "item": "thaumaturge:salis_mundus"
       },
       "amount": 4
     }

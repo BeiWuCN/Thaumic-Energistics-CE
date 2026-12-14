@@ -16,9 +16,9 @@
     },
     {
       "ingredient": {
-        "item": "minecraft:redstone_block"
+        "item": "thaumaturge:salis_mundus"
       },
-      "count": 4
+      "count": 36
     },
     {
       "ingredient": {
