@@ -1,0 +1,35 @@
+﻿{
+    "display":  {
+                    "icon":  {
+                                 "id":  "thaumicenergisticsce:flawless_budding_thaumic_crystal"
+                             },
+                    "title":  {
+                                  "translate":  "advancement.thaumicenergisticsce.crystal_garden.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancement.thaumicenergisticsce.crystal_garden.description"
+                                    },
+                    "frame":  "goal",
+                    "show_toast":  true,
+                    "announce_to_chat":  true,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "has_item":  {
+                                      "trigger":  "minecraft:inventory_changed",
+                                      "conditions":  {
+                                                         "items":  [
+                                                                       {
+                                                                           "items":  [
+                                                                                         "thaumicenergisticsce:flawless_budding_thaumic_crystal",
+                                                                                         "thaumicenergisticsce:flawed_budding_thaumic_crystal",
+                                                                                         "thaumicenergisticsce:chipped_budding_thaumic_crystal",
+                                                                                         "thaumicenergisticsce:damaged_budding_thaumic_crystal"
+                                                                                     ]
+                                                                       }
+                                                                   ]
+                                                     }
+                                  }
+                 },
+    "parent":  "thaumicenergisticsce:thaumic_crystal"
+}

@@ -6,7 +6,7 @@
   "text": {
     "crafting_grid_title": {
       "text": {
-        "translate": "gui.thaumicenergistics_ce.wireless_arcane_crafting_terminal"
+        "translate": "gui.thaumicenergisticsce.wireless_arcane_crafting_terminal"
       },
       "position": {
         "left": 8,

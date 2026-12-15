@@ -1,0 +1,53 @@
+{
+  "category": "thaumicenergisticsce:thaumicenergisticsce",
+  "name": "tc.research_name.OCCULTMONITOR",
+  "parents": [
+    "thaumicenergisticsce:infusion_provider"
+  ],
+  "column": 12,
+  "row": -2,
+  "meta": [
+    "round"
+  ],
+  "icons": [
+    "thaumicenergisticsce:occult_monitor"
+  ],
+  "stages": [
+    {
+      "text": "tc.research_text.OCCULTMONITOR.stage.1",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumicenergisticsce:thaumicenergisticsce",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "tc.research_text.OCCULTMONITOR.stage.2",
+      "recipes": [
+        "thaumicenergisticsce:occult_monitor"
+      ],
+      "warp": 1
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:sensus",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:cognitio",
+      "amount": 1
+    }
+  ],
+  "complexity": 2
+}

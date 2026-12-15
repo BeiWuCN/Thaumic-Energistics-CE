@@ -1,0 +1,43 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "research": {
+    "entry": "thaumicenergisticsce:occult_monitor"
+  },
+  "result": {
+    "id": "thaumicenergisticsce:occult_monitor",
+    "count": 1
+  },
+  "crystals": [],
+  "pattern": [
+    "GTG",
+    "BAB",
+    "VCV"
+  ],
+  "key": {
+    "G": {
+      "item": "thaumaturge:ingot_thaumium"
+    },
+    "T": {
+      "item": "thaumaturge:thaumometer"
+    },
+    "B": {
+      "item": "thaumaturge:stone_arcane_brick"
+    },
+    "A": {
+      "items": "thaumaturge:essentia_crystal",
+      "components": {
+        "thaumaturge:crystal_aspect": {
+          "aspect": "thaumaturge:auram"
+        }
+      },
+      "type": "neoforge:components"
+    },
+    "C": {
+      "item": "thaumicenergisticsce:thaumic_circuit_board"
+    },
+    "V": {
+      "item": "ae2:quartz_vibrant_glass"
+    }
+  },
+  "vis": 60
+}

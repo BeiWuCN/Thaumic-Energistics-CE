@@ -1,0 +1,55 @@
+{
+  "category": "thaumicenergisticsce:thaumicenergisticsce",
+  "name": "tc.research_name.GACHABOX",
+  "parents": [
+    "thaumicenergisticsce:distillation_encoder",
+    "~thaumaturge:jar_brain",
+    "~thaumicenergisticsce:knowledge_core"
+  ],
+  "column": 14,
+  "row": -4,
+  "meta": [
+    "round"
+  ],
+  "icons": [
+    "thaumicenergisticsce:gacha_box"
+  ],
+  "stages": [
+    {
+      "text": "tc.research_text.GACHABOX.stage.1",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumicenergisticsce:thaumicenergisticsce",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "tc.research_text.GACHABOX.stage.2",
+      "recipes": [
+        "thaumicenergisticsce:gacha_box"
+      ],
+      "warp": 1
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:desiderium",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:permutatio",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:vacuos",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:cognitio",
+      "amount": 1
+    }
+  ],
+  "complexity": 2
+}

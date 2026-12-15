@@ -1,0 +1,32 @@
+﻿{
+    "display":  {
+                    "icon":  {
+                                 "id":  "thaumicenergisticsce:gacha_box"
+                             },
+                    "title":  {
+                                  "translate":  "advancement.thaumicenergisticsce.gacha_box.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancement.thaumicenergisticsce.gacha_box.description"
+                                    },
+                    "frame":  "challenge",
+                    "show_toast":  true,
+                    "announce_to_chat":  true,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "has_item":  {
+                                      "trigger":  "minecraft:inventory_changed",
+                                      "conditions":  {
+                                                         "items":  [
+                                                                       {
+                                                                           "items":  [
+                                                                                         "thaumicenergisticsce:gacha_box"
+                                                                                     ]
+                                                                       }
+                                                                   ]
+                                                     }
+                                  }
+                 },
+    "parent":  "thaumicenergisticsce:root"
+}

@@ -1,0 +1,32 @@
+﻿{
+    "display":  {
+                    "icon":  {
+                                 "id":  "thaumicenergisticsce:vis_connection_card"
+                             },
+                    "title":  {
+                                  "translate":  "advancement.thaumicenergisticsce.vis_connection_card.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancement.thaumicenergisticsce.vis_connection_card.description"
+                                    },
+                    "frame":  "task",
+                    "show_toast":  true,
+                    "announce_to_chat":  true,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "has_item":  {
+                                      "trigger":  "minecraft:inventory_changed",
+                                      "conditions":  {
+                                                         "items":  [
+                                                                       {
+                                                                           "items":  [
+                                                                                         "thaumicenergisticsce:vis_connection_card"
+                                                                                     ]
+                                                                       }
+                                                                   ]
+                                                     }
+                                  }
+                 },
+    "parent":  "thaumicenergisticsce:vis_interface"
+}

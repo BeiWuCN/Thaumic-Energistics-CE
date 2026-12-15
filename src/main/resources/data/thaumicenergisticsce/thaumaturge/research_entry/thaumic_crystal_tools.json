@@ -1,0 +1,67 @@
+{
+  "category": "thaumicenergisticsce:thaumicenergisticsce",
+  "name": "tc.research_name.THAUMIC_CRYSTAL_TOOLS",
+  "parents": [
+    "thaumicenergisticsce:thaumic_crystal_growth"
+  ],
+  "column": 2,
+  "row": -4,
+  "meta": [
+    "round"
+  ],
+  "icons": [
+    "thaumicenergisticsce:thaumic_crystal_pickaxe"
+  ],
+  "stages": [
+    {
+      "text": "tc.research_text.THAUMIC_CRYSTAL_TOOLS.stage.1",
+      "obtain": [
+        {
+          "items": [
+            "thaumicenergisticsce:thaumic_crystal"
+          ],
+          "amount": 4
+        }
+      ],
+      "required_knowledge": [
+        {
+          "type": "observation",
+          "category": "thaumicenergisticsce:thaumicenergisticsce",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "tc.research_text.THAUMIC_CRYSTAL_TOOLS.stage.2",
+      "recipes": [
+        "thaumicenergisticsce:thaumic_upgrade_smithing_template_copy",
+        "thaumicenergisticsce:thaumic_crystal_sword",
+        "thaumicenergisticsce:thaumic_crystal_pickaxe",
+        "thaumicenergisticsce:thaumic_crystal_axe",
+        "thaumicenergisticsce:thaumic_crystal_shovel",
+        "thaumicenergisticsce:thaumic_crystal_hoe",
+        "thaumicenergisticsce:thaumic_crystal_wrench",
+        "thaumicenergisticsce:thaumic_crystal_cutting_knife"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:instrumentum",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:vitreus",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:metallum",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 1
+    }
+  ],
+  "complexity": 2
+}

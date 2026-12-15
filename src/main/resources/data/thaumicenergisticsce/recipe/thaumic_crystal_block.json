@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "CC",
+    "CC"
+  ],
+  "key": {
+    "C": {
+      "item": "thaumicenergisticsce:thaumic_crystal"
+    }
+  },
+  "result": {
+    "id": "thaumicenergisticsce:thaumic_crystal_block",
+    "count": 1
+  }
+}

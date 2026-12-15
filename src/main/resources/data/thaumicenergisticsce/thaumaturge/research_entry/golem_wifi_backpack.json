@@ -1,0 +1,57 @@
+{
+  "category": "thaumicenergisticsce:thaumicenergisticsce",
+  "name": "tc.research_name.GOLEMWIFI",
+  "parents": [
+    "thaumicenergisticsce:base_energistics",
+    "~thaumicenergisticsce:thaumic_processor"
+  ],
+  "column": 0,
+  "row": 2,
+  "meta": [
+    "round"
+  ],
+  "icons": [
+    "thaumicenergisticsce:golem_wifi_backpack"
+  ],
+  "stages": [
+    {
+      "text": "tc.research_text.GOLEMWIFI.intro",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumicenergisticsce:thaumicenergisticsce",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "tc.research_text.GOLEMWIFI",
+      "recipes": [
+        "thaumicenergisticsce:golem_wifi_backpack"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:exanimis",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:motus",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:aer",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:vacuos",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:vinculum",
+      "amount": 1
+    }
+  ],
+  "complexity": 3
+}

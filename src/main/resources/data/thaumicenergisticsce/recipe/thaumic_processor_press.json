@@ -1,0 +1,27 @@
+{
+  "type": "thaumaturge:crucible",
+  "catalyst": {
+    "tag": "thaumicenergisticsce:inscriber_presses"
+  },
+  "aspects": [
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 8
+    },
+    {
+      "aspect": "thaumaturge:cognitio",
+      "amount": 8
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 8
+    }
+  ],
+  "research": {
+    "entry": "thaumicenergisticsce:thaumic_crystal_circuit"
+  },
+  "result": {
+    "id": "thaumicenergisticsce:thaumic_processor_press",
+    "count": 1
+  }
+}

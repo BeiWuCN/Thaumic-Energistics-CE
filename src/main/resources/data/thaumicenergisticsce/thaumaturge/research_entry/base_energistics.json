@@ -1,0 +1,21 @@
+{
+  "category": "thaumicenergisticsce:thaumicenergisticsce",
+  "name": "tc.research_name.BASEENERGISTICS",
+  "parents": [
+    "~thaumaturge:unlock_infusion"
+  ],
+  "column": 2,
+  "row": 0,
+  "meta": [
+    "round"
+  ],
+  "icons": [
+    "thaumicenergisticsce:storage_casing"
+  ],
+  "stages": [
+    {
+      "text": "tc.research_text.BASEENERGISTICS"
+    }
+  ],
+  "complexity": 1
+}

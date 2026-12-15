@@ -1,0 +1,54 @@
+{
+  "category": "thaumicenergisticsce:thaumicenergisticsce",
+  "name": "tc.research_name.VISINTERFACE",
+  "parents": [
+    "thaumicenergisticsce:digisentia",
+    "~thaumicenergisticsce:thaumic_crystal_circuit",
+    "~thaumaturge:vis_relay"
+  ],
+  "column": 2,
+  "row": 4,
+  "meta": [
+    "round"
+  ],
+  "icons": [
+    "thaumicenergisticsce:vis_interface"
+  ],
+  "stages": [
+    {
+      "text": "tc.research_text.VISINTERFACE.intro",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumicenergisticsce:thaumicenergisticsce",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "tc.research_text.VISINTERFACE",
+      "recipes": [
+        "thaumicenergisticsce:vis_interface"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:auram",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:vinculum",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:potentia",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:machina",
+      "amount": 1
+    }
+  ],
+  "complexity": 2
+}

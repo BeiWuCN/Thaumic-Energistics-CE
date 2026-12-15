@@ -1,0 +1,40 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "research": {
+    "entry": "thaumicenergisticsce:essentia_storage_16m"
+  },
+  "result": {
+    "id": "thaumicenergisticsce:storage_component_16m",
+    "count": 1
+  },
+  "crystals": [],
+  "pattern": [
+    "LPL",
+    "EGE",
+    "LCL"
+  ],
+  "key": {
+    "E": {
+      "tag": "thaumaturge:vis_crystals"
+    },
+    "P": {
+      "item": "megacells:accumulation_processor"
+    },
+    "L": {
+      "item": "thaumicenergisticsce:storage_component_4m"
+    },
+    "G": {
+      "item": "thaumaturge:warded_glass"
+    },
+    "C": {
+      "item": "thaumicenergisticsce:thaumic_processor"
+    }
+  },
+  "vis": 200,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "megacells"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "thaumicenergisticsce:thaumic_crystal_block"
+    }
+  ],
+  "result": {
+    "id": "thaumicenergisticsce:thaumic_crystal",
+    "count": 4
+  }
+}

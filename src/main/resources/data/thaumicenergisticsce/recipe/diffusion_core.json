@@ -1,0 +1,35 @@
+{
+  "type": "thaumaturge:arcane_workbench_shapeless",
+  "research": {
+    "entry": "thaumicenergisticsce:digisentia"
+  },
+  "result": {
+    "id": "thaumicenergisticsce:diffusion_core",
+    "count": 1
+  },
+  "crystals": [],
+  "ingredients": [
+    {
+      "item": "ae2:annihilation_core"
+    },
+    {
+      "item": "thaumicenergisticsce:thaumic_crystal"
+    },
+    {
+      "item": "thaumaturge:nugget_quicksilver"
+    },
+    {
+      "item": "thaumaturge:nugget_quicksilver"
+    },
+    {
+      "items": "thaumaturge:essentia_crystal",
+      "components": {
+        "thaumaturge:crystal_aspect": {
+          "aspect": "thaumaturge:perditio"
+        }
+      },
+      "type": "neoforge:components"
+    }
+  ],
+  "vis": 20
+}

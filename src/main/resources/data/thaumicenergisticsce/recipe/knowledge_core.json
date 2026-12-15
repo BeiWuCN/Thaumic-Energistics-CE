@@ -1,0 +1,34 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "crystals": [],
+  "key": {
+    "G": {
+      "item": "ae2:quartz_vibrant_glass"
+    },
+    "L": {
+      "item": "minecraft:lapis_lazuli"
+    },
+    "B": {
+      "item": "thaumaturge:brain"
+    },
+    "P": {
+      "item": "ae2:calculation_processor"
+    },
+    "M": {
+      "item": "thaumicenergisticsce:thaumic_circuit_board"
+    }
+  },
+  "pattern": [
+    "GMG",
+    "LBL",
+    "GPG"
+  ],
+  "vis": 60,
+  "result": {
+    "id": "thaumicenergisticsce:knowledge_core",
+    "count": 1
+  },
+  "research": {
+    "entry": "thaumicenergisticsce:knowledge_core"
+  }
+}

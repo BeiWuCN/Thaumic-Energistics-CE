@@ -43,11 +43,11 @@ jobs:
             });
             if (release.draft) throw new Error('Draft releases cannot be published.');
             const artifacts = release.assets.filter(asset =>
-              /^thaumicenergistics_ce-(1\.21\.1|26\.1\.2)-neoforge-.+\.jar$/.test(asset.name)
+              /^thaumicenergisticsce-(1\.21\.1|26\.1\.2)-neoforge-.+\.jar$/.test(asset.name)
               && !/-(sources|javadoc|dev)\.jar$/.test(asset.name)
             ).map(asset => ({
               filename: asset.name,
-              minecraft: asset.name.match(/^thaumicenergistics_ce-(1\.21\.1|26\.1\.2)-/)[1],
+              minecraft: asset.name.match(/^thaumicenergisticsce-(1\.21\.1|26\.1\.2)-/)[1],
               digest: asset.digest || '',
               display_name: `${release.name || tag} / ${asset.name.includes('-26.1.2-') ? '26.1.2' : '1.21.1'} / NeoForge`
             }));
@@ -88,7 +88,7 @@ jobs:
           jar_path, expected = sys.argv[1:]
           with ZipFile(jar_path) as jar:
               metadata = tomllib.loads(jar.read("META-INF/neoforge.mods.toml").decode("utf-8"))
-          dependencies = metadata.get("dependencies", {}).get("thaumicenergistics_ce", [])
+          dependencies = metadata.get("dependencies", {}).get("thaumicenergisticsce", [])
           minecraft = next((entry for entry in dependencies if entry.get("modId") == "minecraft"), {})
           declared = re.fullmatch(r"\[([^,\]]+),[^\]]*[])]", minecraft.get("versionRange", ""))
           if not declared or declared.group(1) != expected:

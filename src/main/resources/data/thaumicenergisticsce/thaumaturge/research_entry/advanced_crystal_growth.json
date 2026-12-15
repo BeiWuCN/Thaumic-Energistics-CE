@@ -1,0 +1,64 @@
+{
+  "category": "thaumicenergisticsce:thaumicenergisticsce",
+  "name": "tc.research_name.ADVANCED_CRYSTAL_GROWTH",
+  "parents": [
+    "thaumicenergisticsce:thaumic_crystal_growth",
+    "~thaumicenergisticsce:thaumic_processor",
+    "~thaumaturge:base_eldritch"
+  ],
+  "column": 2,
+  "row": -6,
+  "meta": [
+    "round"
+  ],
+  "icons": [
+    "thaumicenergisticsce:flawless_budding_thaumic_crystal"
+  ],
+  "stages": [
+    {
+      "text": "tc.research_text.ADVANCED_CRYSTAL_GROWTH.stage.1",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumicenergisticsce:thaumicenergisticsce",
+          "amount": 1
+        }
+      ],
+      "obtain": [
+        {
+          "items": [
+            "thaumicenergisticsce:thaumic_processor"
+          ],
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "tc.research_text.ADVANCED_CRYSTAL_GROWTH.stage.2",
+      "recipes": [
+        "thaumicenergisticsce:flawless_budding_thaumic_crystal",
+        "thaumicenergisticsce:restore_void_crystal_matrix",
+        "thaumicenergisticsce:flawed_budding_thaumic_crystal"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:vitreus",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:terra",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:victus",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 1
+    }
+  ],
+  "complexity": 2
+}

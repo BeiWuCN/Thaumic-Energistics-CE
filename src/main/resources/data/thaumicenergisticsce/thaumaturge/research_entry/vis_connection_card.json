@@ -1,0 +1,56 @@
+{
+  "category": "thaumicenergisticsce:thaumicenergisticsce",
+  "name": "tc.research_name.VISCONNECTIONCARD",
+  "parents": [
+    "thaumicenergisticsce:arcane_terminal",
+    "~thaumicenergisticsce:thaumic_crystal_circuit"
+  ],
+  "column": 8,
+  "row": 4,
+  "meta": [
+    "round"
+  ],
+  "icons": [
+    "thaumicenergisticsce:vis_connection_card"
+  ],
+  "stages": [
+    {
+      "text": "tc.research_text.VISCONNECTIONCARD.stage.1",
+      "required_knowledge": [
+        {
+          "type": "observation",
+          "category": "thaumicenergisticsce:thaumicenergisticsce",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "tc.research_text.VISCONNECTIONCARD.stage.2",
+      "recipes": [
+        "thaumicenergisticsce:vis_connection_card"
+      ],
+      "knowledge": [
+        {
+          "type": "observation",
+          "category": "thaumicenergisticsce:thaumicenergisticsce",
+          "amount": 1
+        }
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:vinculum",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:auram",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:aer",
+      "amount": 1
+    }
+  ],
+  "complexity": 1
+}

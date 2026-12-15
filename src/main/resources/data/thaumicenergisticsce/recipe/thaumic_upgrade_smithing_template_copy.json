@@ -1,0 +1,28 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "pattern": [
+    "CTC",
+    "CIC",
+    "CCC"
+  ],
+  "key": {
+    "T": {
+      "item": "thaumicenergisticsce:thaumic_upgrade_smithing_template"
+    },
+    "C": {
+      "item": "thaumicenergisticsce:thaumic_crystal_block"
+    },
+    "I": {
+      "item": "thaumaturge:ingot_thaumium"
+    }
+  },
+  "result": {
+    "id": "thaumicenergisticsce:thaumic_upgrade_smithing_template",
+    "count": 2
+  },
+  "vis": 1,
+  "crystals": [],
+  "research": {
+    "entry": "thaumicenergisticsce:thaumic_crystal_tools"
+  }
+}

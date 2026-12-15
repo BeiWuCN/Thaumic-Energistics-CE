@@ -1,0 +1,32 @@
+﻿{
+    "display":  {
+                    "icon":  {
+                                 "id":  "thaumicenergisticsce:knowledge_inscriber"
+                             },
+                    "title":  {
+                                  "translate":  "advancement.thaumicenergisticsce.knowledge_inscriber.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancement.thaumicenergisticsce.knowledge_inscriber.description"
+                                    },
+                    "frame":  "goal",
+                    "show_toast":  true,
+                    "announce_to_chat":  true,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "has_item":  {
+                                      "trigger":  "minecraft:inventory_changed",
+                                      "conditions":  {
+                                                         "items":  [
+                                                                       {
+                                                                           "items":  [
+                                                                                         "thaumicenergisticsce:knowledge_inscriber"
+                                                                                     ]
+                                                                       }
+                                                                   ]
+                                                     }
+                                  }
+                 },
+    "parent":  "thaumicenergisticsce:knowledge_core"
+}

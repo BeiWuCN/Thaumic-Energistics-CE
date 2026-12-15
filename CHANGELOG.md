@@ -1,3 +1,37 @@
+# Thaumic Energistics CE 2.7.6.8 / Minecraft 1.21.1 / NeoForge
+
+## English
+
+### Fixes
+
+- The Arcane Assembly Chamber's Vis bars now use the upgraded capacity after a Vis Connection Card is installed. The client always assumed 50 per aspect, so the bars still looked full at 50/50; with the card each aspect holds 128 points (768 total).
+- When chunk Vis cannot be split evenly across the six aspects, the leftover points (fewer than six) now go to random aspects and stay in the saved Vis buffer instead of always going to the first aspects.
+- The Arcane Assembly Chamber now uses Vis left in its primal reserves (from a Vis Relay Interface or relay) to pay a recipe's plain Vis cost first. Chunk Vis only covers what the relay and reserves cannot supply, so the chamber no longer drains extra chunk aura for recipes the relay already covers.
+- Corrected in-game names and wording: the Thaumic Processor and Thaumic Circuit Board no longer have an extra "Crystal" in Chinese; recipe crystals are called "vis crystals"; the Vis Connection Card and Golem Wireless Backpack use one name throughout; primal and compound aspects use the standard terms; Vis bar tooltips now show current/max values instead of a single number.
+- Added the missing Chinese translations for the six Vis bar tooltips.
+
+### Changes
+
+- The mod id is now `thaumicenergisticsce` (no underscore). Old saves keep working: registry aliases map every old block, item and other registry id to its new name, player research and knowledge points are moved to the new research category, and the old server config is copied over.
+- Added an advancement tree covering crystals, the Thaumic Processor, the machines, storage, the wireless network and the Box of Probability.
+- Fixed the Jade tooltip box being stretched past its edge by the mod name after AE2 replaces the name line.
+
+## 中文
+
+### 修复
+
+- 奥术装配室装上魔力访问卡后，Vis 进度条会按提高后的容量显示。之前客户端一直按每种 50 点计算，所以装卡后看起来还是 50/50；装卡后每种上限是 128 点，合计 768 点。
+- 六种要素均分区块 Vis 时分不尽的余数（不足 6 点）现在会随机分给几种要素，并保存在已存的 Vis 缓冲里，不再总是给靠前的要素。
+- 奥术装配室会先用魔力中继接口或魔力中继存进六要素缓冲的富余 Vis 抵扣配方本身的 Vis 消耗；中继和缓冲补不上的部分才从区块 Vis 取用，不再为中继已经覆盖的配方额外抽区块灵气。
+- 修正多处游戏内名称：神秘处理器、神秘电路板不再多出「水晶」；配方里的水晶统一叫「魔力水晶碎片」；魔力访问卡、傀儡无线背包的名字前后一致；元始和复合要素使用标准叫法；Vis 进度条提示改为显示当前值/上限。
+- 补上六条 Vis 进度条提示缺失的中文翻译。
+
+### 改动
+
+- 模组 id 改为 `thaumicenergisticsce`（去掉下划线）。旧存档仍能继续用：注册表别名会把所有旧方块、物品等注册名映射到新名字，玩家的研究和知识点会迁到新的研究分类，旧的服务器配置也会复制过来。
+- 新增一套进度，覆盖水晶、神秘处理器、各类机器、存储、无线网络和概率之箱。
+- 修复 AE2 替换模组名后，Jade 提示框被模组名撑出去的问题。
+
 # Thaumic Energistics CE 2.7.6.7 / Minecraft 1.21.1 / NeoForge
 
 ## English
@@ -467,7 +501,7 @@ Requires AE2 **19.2.17** and the official Minecraft 1.21.1 Thaumaturge **1.1.0**
 - Reorganize the research tree and recipe progression. Circuit boards use a dedicated Inscriber press; revise shaped layouts and research gates.
 - Add the infusion-crafted Fluix Brain as forbidden research after the Box of Probability. Normal-brain payout chances range from 45% to 67%; Fluix Brain chances range from 60% to 85%. Existing speed-card timing is preserved.
 - Update machine, GUI, cell, component, core and card artwork. Rebuild the Box of Probability as a complete two-block-tall machine, with a separate upgraded brain model and knowledge-essentia culture liquid.
-- Update to Thaumaturge 1.1.0 APIs and move Java packages to `com.beiwu.thaumicenergistics_ce`.
+- Update to Thaumaturge 1.1.0 APIs and move Java packages to `com.beiwu.thaumicenergisticsce`.
 
 ### Fixes
 - Align all four crystal-growth inventory icons with AE2 by using flat generated item models instead of the crossed world model.
@@ -514,7 +548,7 @@ Requires AE2 **19.2.17** and the official Minecraft 1.21.1 Thaumaturge **1.1.0**
 - 重排研究树和配方进度，电路板使用专用压印模板，调整有序合成布局及研究门槛。
 - 概率之箱后新增福鲁伊克斯之脑禁忌研究，通过注魔制作。普通脑成功率为 45%～67%，升级后为 60%～85%，保留加速卡原有耗时规则。
 - 更新机器、界面、元件、组件、核心和访问卡美术。概率之箱改为完整的两格高机器，增加升级脑模型和知识源质培养液，英文名改为 Box of Probability。
-- 适配 Thaumaturge 1.1.0，Java 包名迁移至 `com.beiwu.thaumicenergistics_ce`。
+- 适配 Thaumaturge 1.1.0，Java 包名迁移至 `com.beiwu.thaumicenergisticsce`。
 
 ### 修复
 - 四个水晶生长阶段的物品栏图标改用与 AE2 一致的平面物品模型，修正交叉方块模型造成的大小与位置偏差。

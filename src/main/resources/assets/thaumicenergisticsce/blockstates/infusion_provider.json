@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "lit=false": { "model": "thaumicenergisticsce:block/infusion_provider" },
+    "lit=true": { "model": "thaumicenergisticsce:block/infusion_provider_on" }
+  }
+}

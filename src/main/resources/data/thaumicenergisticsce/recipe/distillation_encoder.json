@@ -1,0 +1,40 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "research": {
+    "entry": "thaumicenergisticsce:distillation_encoder"
+  },
+  "result": {
+    "id": "thaumicenergisticsce:distillation_encoder",
+    "count": 1
+  },
+  "crystals": [
+    { "aspect": "thaumaturge:aqua" },
+    { "aspect": "thaumaturge:perditio" }
+  ],
+  "pattern": [
+    "GEG",
+    "UDU",
+    "TBT"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "U": {
+      "item": "thaumaturge:tube"
+    },
+    "T": {
+      "item": "thaumaturge:ingot_thaumium"
+    },
+    "D": {
+      "item": "thaumicenergisticsce:diffusion_core"
+    },
+    "B": {
+      "item": "thaumicenergisticsce:thaumic_circuit_board"
+    },
+    "E": {
+      "item": "ae2:terminal"
+    }
+  },
+  "vis": 60
+}

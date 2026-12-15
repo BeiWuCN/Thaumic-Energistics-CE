@@ -1,0 +1,35 @@
+{
+  "type": "thaumaturge:arcane_workbench_shapeless",
+  "research": {
+    "entry": "thaumicenergisticsce:essentia_access_card"
+  },
+  "result": {
+    "id": "thaumicenergisticsce:essentia_access_card",
+    "count": 1
+  },
+  "crystals": [],
+  "ingredients": [
+    {
+      "item": "ae2:basic_card"
+    },
+    {
+      "item": "thaumicenergisticsce:thaumic_crystal"
+    },
+    {
+      "item": "thaumicenergisticsce:thaumic_crystal"
+    },
+    {
+      "item": "thaumicenergisticsce:thaumic_circuit_board"
+    },
+    {
+      "items": "thaumaturge:essentia_crystal",
+      "components": {
+        "thaumaturge:crystal_aspect": {
+          "aspect": "thaumaturge:ordo"
+        }
+      },
+      "type": "neoforge:components"
+    }
+  ],
+  "vis": 30
+}

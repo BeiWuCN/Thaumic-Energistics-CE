@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": {
+    "item": "thaumicenergisticsce:thaumic_upgrade_smithing_template"
+  },
+  "base": {
+    "item": "ae2:fluix_hoe"
+  },
+  "addition": {
+    "item": "thaumicenergisticsce:thaumic_crystal_block"
+  },
+  "result": {
+    "id": "thaumicenergisticsce:thaumic_crystal_hoe"
+  }
+}

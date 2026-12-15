@@ -1,0 +1,13 @@
+{
+  "type": "ae2:inscriber",
+  "ingredients": {
+    "middle": {
+      "tag": "c:gems/thaumic_crystal"
+    }
+  },
+  "mode": "inscribe",
+  "result": {
+    "id": "thaumicenergisticsce:thaumic_crystal_dust",
+    "count": 1
+  }
+}

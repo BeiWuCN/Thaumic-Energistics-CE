@@ -1,0 +1,84 @@
+{
+  "category": "thaumicenergisticsce:thaumicenergisticsce",
+  "name": "tc.research_name.ESSENTIASTORAGE4k",
+  "parents": [
+    "thaumicenergisticsce:essentia_storage_1k"
+  ],
+  "column": 8,
+  "row": -6,
+  "meta": [
+    "round"
+  ],
+  "icons": [
+    "thaumicenergisticsce:storage_component_4k",
+    "thaumicenergisticsce:essentia_cell_4k"
+  ],
+  "stages": [
+    {
+      "text": "tc.research_text.ESSENTIASTORAGE4k.stage.1",
+      "required_knowledge": [
+        {
+          "type": "observation",
+          "category": "thaumicenergisticsce:thaumicenergisticsce",
+          "amount": 1
+        }
+      ],
+      "obtain": [
+        {
+          "items": [
+            "thaumaturge:salis_mundus"
+          ],
+          "amount": 4
+        },
+        {
+          "items": [
+            "thaumicenergisticsce:storage_component_1k"
+          ],
+          "amount": 3
+        },
+        {
+          "items": [
+            "ae2:quartz_vibrant_glass"
+          ],
+          "amount": 1
+        },
+        {
+          "items": [
+            "ae2:logic_processor"
+          ],
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "tc.research_text.ESSENTIASTORAGE4k.stage.2",
+      "recipes": [
+        "thaumicenergisticsce:storage_component_4k",
+        "thaumicenergisticsce:essentia_cell_4k",
+        "thaumicenergisticsce:essentia_cell_4k_from_casing"
+      ],
+      "knowledge": [
+        {
+          "type": "observation",
+          "category": "thaumicenergisticsce:thaumicenergisticsce",
+          "amount": 1
+        }
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:vacuos",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:perditio",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:permutatio",
+      "amount": 1
+    }
+  ],
+  "complexity": 1
+}

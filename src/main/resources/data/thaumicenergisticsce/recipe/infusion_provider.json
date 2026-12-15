@@ -1,0 +1,49 @@
+{
+  "type": "thaumaturge:infusion",
+  "research": {
+    "entry": "thaumicenergisticsce:infusion_provider"
+  },
+  "result": {
+    "id": "thaumicenergisticsce:infusion_provider",
+    "count": 1
+  },
+  "catalyst": {
+    "item": "thaumicenergisticsce:alchemy_provider"
+  },
+  "components": [
+    {
+      "item": "thaumicenergisticsce:coalescence_core"
+    },
+    {
+      "item": "thaumicenergisticsce:thaumic_processor"
+    },
+    {
+      "item": "thaumaturge:ingot_thaumium"
+    },
+    {
+      "item": "thaumaturge:ingot_thaumium"
+    },
+    {
+      "item": "thaumaturge:salis_mundus"
+    }
+  ],
+  "instability": 3,
+  "aspects": [
+    {
+      "aspect": "thaumaturge:fabrico",
+      "amount": 24
+    },
+    {
+      "aspect": "thaumaturge:permutatio",
+      "amount": 16
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 16
+    },
+    {
+      "aspect": "thaumaturge:machina",
+      "amount": 8
+    }
+  ]
+}

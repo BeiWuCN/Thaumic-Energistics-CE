@@ -1,0 +1,63 @@
+{
+  "category": "thaumicenergisticsce:thaumicenergisticsce",
+  "name": "tc.research_name.INFUSIONPROVIDER",
+  "parents": [
+    "thaumicenergisticsce:alchemy_provider",
+    "~thaumaturge:infusion",
+    "~thaumicenergisticsce:thaumic_processor"
+  ],
+  "column": 10,
+  "row": -2,
+  "meta": [
+    "round"
+  ],
+  "icons": [
+    "thaumicenergisticsce:infusion_provider"
+  ],
+  "stages": [
+    {
+      "text": "tc.research_text.INFUSIONPROVIDER.stage.1",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumicenergisticsce:thaumicenergisticsce",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "tc.research_text.INFUSIONPROVIDER.stage.2",
+      "recipes": [
+        "thaumicenergisticsce:infusion_provider"
+      ],
+      "warp": 2
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:vinculum",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:motus",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:alkimia",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:auram",
+      "amount": 1
+    }
+  ],
+  "complexity": 3
+}

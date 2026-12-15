@@ -1,0 +1,26 @@
+{
+  "type": "thaumaturge:arcane_workbench_shapeless",
+  "ingredients": [
+    {
+      "item": "ae2:cell_workbench"
+    },
+    {
+      "item": "thaumicenergisticsce:thaumic_crystal"
+    },
+    {
+      "item": "thaumicenergisticsce:thaumic_crystal"
+    },
+    {
+      "item": "thaumicenergisticsce:thaumic_circuit_board"
+    }
+  ],
+  "result": {
+    "id": "thaumicenergisticsce:essentia_cell_workbench",
+    "count": 1
+  },
+  "vis": 1,
+  "crystals": [],
+  "research": {
+    "entry": "thaumicenergisticsce:essentia_cell_workbench"
+  }
+}

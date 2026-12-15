@@ -1,0 +1,36 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "research": {
+    "entry": "thaumicenergisticsce:alchemy_provider"
+  },
+  "result": {
+    "id": "thaumicenergisticsce:alchemy_provider",
+    "count": 1
+  },
+  "crystals": [
+    { "aspect": "thaumaturge:aqua" }
+  ],
+  "pattern": [
+    "TST",
+    "UDU",
+    "TBT"
+  ],
+  "key": {
+    "T": {
+      "item": "thaumaturge:ingot_thaumium"
+    },
+    "U": {
+      "item": "thaumaturge:tube"
+    },
+    "S": {
+      "item": "thaumaturge:salis_mundus"
+    },
+    "D": {
+      "item": "thaumicenergisticsce:diffusion_core"
+    },
+    "B": {
+      "item": "thaumicenergisticsce:thaumic_circuit_board"
+    }
+  },
+  "vis": 40
+}

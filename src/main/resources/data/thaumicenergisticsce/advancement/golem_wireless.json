@@ -1,0 +1,32 @@
+﻿{
+    "display":  {
+                    "icon":  {
+                                 "id":  "thaumicenergisticsce:golem_wifi_backpack"
+                             },
+                    "title":  {
+                                  "translate":  "advancement.thaumicenergisticsce.golem_wireless.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancement.thaumicenergisticsce.golem_wireless.description"
+                                    },
+                    "frame":  "challenge",
+                    "show_toast":  true,
+                    "announce_to_chat":  true,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "has_item":  {
+                                      "trigger":  "minecraft:inventory_changed",
+                                      "conditions":  {
+                                                         "items":  [
+                                                                       {
+                                                                           "items":  [
+                                                                                         "thaumicenergisticsce:golem_wifi_backpack"
+                                                                                     ]
+                                                                       }
+                                                                   ]
+                                                     }
+                                  }
+                 },
+    "parent":  "thaumicenergisticsce:root"
+}

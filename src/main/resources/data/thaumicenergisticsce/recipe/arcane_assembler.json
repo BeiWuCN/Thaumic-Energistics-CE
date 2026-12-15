@@ -1,0 +1,55 @@
+{
+  "type": "thaumaturge:infusion",
+  "research": {
+    "entry": "thaumicenergisticsce:arcane_assembler"
+  },
+  "result": {
+    "id": "thaumicenergisticsce:arcane_assembler",
+    "count": 1
+  },
+  "catalyst": {
+    "item": "ae2:molecular_assembler"
+  },
+  "components": [
+    {
+      "item": "thaumicenergisticsce:thaumic_processor"
+    },
+    {
+      "item": "thaumicenergisticsce:thaumic_processor"
+    },
+    {
+      "item": "thaumicenergisticsce:coalescence_core"
+    },
+    {
+      "item": "thaumicenergisticsce:diffusion_core"
+    },
+    {
+      "item": "thaumicenergisticsce:thaumic_circuit_board"
+    },
+    {
+      "item": "thaumaturge:salis_mundus"
+    },
+    {
+      "item": "thaumaturge:staff_rod_primal"
+    }
+  ],
+  "instability": 4,
+  "aspects": [
+    {
+      "aspect": "thaumaturge:fabrico",
+      "amount": 48
+    },
+    {
+      "aspect": "thaumaturge:machina",
+      "amount": 32
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 24
+    },
+    {
+      "aspect": "thaumaturge:auram",
+      "amount": 16
+    }
+  ]
+}

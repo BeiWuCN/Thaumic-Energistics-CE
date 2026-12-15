@@ -1,0 +1,32 @@
+﻿{
+    "display":  {
+                    "icon":  {
+                                 "id":  "thaumicenergisticsce:arcane_crafting_terminal"
+                             },
+                    "title":  {
+                                  "translate":  "advancement.thaumicenergisticsce.arcane_crafting_terminal.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancement.thaumicenergisticsce.arcane_crafting_terminal.description"
+                                    },
+                    "frame":  "task",
+                    "show_toast":  true,
+                    "announce_to_chat":  true,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "has_item":  {
+                                      "trigger":  "minecraft:inventory_changed",
+                                      "conditions":  {
+                                                         "items":  [
+                                                                       {
+                                                                           "items":  [
+                                                                                         "thaumicenergisticsce:arcane_crafting_terminal"
+                                                                                     ]
+                                                                       }
+                                                                   ]
+                                                     }
+                                  }
+                 },
+    "parent":  "thaumicenergisticsce:knowledge_core"
+}

@@ -1,0 +1,53 @@
+{
+  "category": "thaumicenergisticsce:thaumicenergisticsce",
+  "name": "tc.research_name.ARCANECRAFTINGTERMINAL",
+  "parents": [
+    "thaumicenergisticsce:digisentia",
+    "~thaumicenergisticsce:thaumic_crystal_circuit"
+  ],
+  "column": 6,
+  "row": 4,
+  "meta": [
+    "round"
+  ],
+  "icons": [
+    "thaumicenergisticsce:arcane_crafting_terminal"
+  ],
+  "stages": [
+    {
+      "text": "tc.research_text.ARCANECRAFTINGTERMINAL.stage.1",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumicenergisticsce:thaumicenergisticsce",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "tc.research_text.ARCANECRAFTINGTERMINAL.stage.2",
+      "recipes": [
+        "thaumicenergisticsce:arcane_crafting_terminal"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:fabrico",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:instrumentum",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 1
+    }
+  ],
+  "complexity": 2
+}

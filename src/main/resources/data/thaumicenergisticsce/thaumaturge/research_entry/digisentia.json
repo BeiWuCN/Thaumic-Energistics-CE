@@ -1,0 +1,80 @@
+{
+  "category": "thaumicenergisticsce:thaumicenergisticsce",
+  "name": "tc.research_name.DIGISENTIA",
+  "parents": [
+    "thaumicenergisticsce:base_energistics",
+    "~thaumicenergisticsce:thaumic_crystal_growth"
+  ],
+  "column": 4,
+  "row": 0,
+  "meta": [
+    "round"
+  ],
+  "icons": [
+    "thaumicenergisticsce:coalescence_core",
+    "thaumicenergisticsce:diffusion_core"
+  ],
+  "stages": [
+    {
+      "text": "tc.research_text.DIGISENTIA.stage.1",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumicenergisticsce:thaumicenergisticsce",
+          "amount": 1
+        }
+      ],
+      "obtain": [
+        {
+          "items": [
+            "ae2:calculation_processor"
+          ],
+          "amount": 2
+        },
+        {
+          "items": [
+            "ae2:logic_processor"
+          ],
+          "amount": 2
+        },
+        {
+          "items": [
+            "ae2:printed_silicon"
+          ],
+          "amount": 1
+        },
+        {
+          "items": [
+            "minecraft:quartz"
+          ],
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "tc.research_text.DIGISENTIA.stage.2",
+      "recipes": [
+        "thaumicenergisticsce:coalescence_core",
+        "thaumicenergisticsce:diffusion_core"
+      ],
+      "knowledge": [
+        {
+          "type": "observation",
+          "category": "thaumicenergisticsce:thaumicenergisticsce",
+          "amount": 1
+        }
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:permutatio",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 1
+    }
+  ],
+  "complexity": 1
+}

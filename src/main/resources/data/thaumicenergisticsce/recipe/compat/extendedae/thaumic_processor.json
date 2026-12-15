@@ -1,0 +1,34 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "extendedae"
+    }
+  ],
+  "type": "extendedae:crystal_assembler",
+  "energy": 4000,
+  "input_items": [
+    {
+      "ingredient": {
+        "item": "thaumicenergisticsce:thaumic_circuit_board"
+      },
+      "amount": 4
+    },
+    {
+      "ingredient": {
+        "item": "ae2:printed_silicon"
+      },
+      "amount": 4
+    },
+    {
+      "ingredient": {
+        "item": "thaumaturge:salis_mundus"
+      },
+      "amount": 4
+    }
+  ],
+  "output": {
+    "id": "thaumicenergisticsce:thaumic_processor",
+    "count": 4
+  }
+}

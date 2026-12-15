@@ -1,0 +1,64 @@
+{
+  "type": "thaumaturge:infusion",
+  "research": {
+    "entry": "thaumicenergisticsce:gacha_box"
+  },
+  "result": {
+    "id": "thaumicenergisticsce:gacha_box",
+    "count": 1
+  },
+  "catalyst": {
+    "item": "thaumicenergisticsce:knowledge_core"
+  },
+  "components": [
+    {
+      "items": "thaumaturge:essentia_crystal",
+      "components": {
+        "thaumaturge:crystal_aspect": {
+          "aspect": "thaumaturge:cognitio"
+        }
+      },
+      "type": "neoforge:components"
+    },
+    {
+      "item": "thaumicenergisticsce:coalescence_core"
+    },
+    {
+      "item": "thaumicenergisticsce:diffusion_core"
+    },
+    {
+      "item": "ae2:calculation_processor"
+    },
+    {
+      "item": "thaumaturge:ingot_thaumium"
+    },
+    {
+      "item": "thaumaturge:ingot_thaumium"
+    },
+    {
+      "item": "thaumaturge:salis_mundus"
+    },
+    {
+      "item": "thaumicenergisticsce:thaumic_circuit_board"
+    }
+  ],
+  "instability": 4,
+  "aspects": [
+    {
+      "aspect": "thaumaturge:cognitio",
+      "amount": 24
+    },
+    {
+      "aspect": "thaumaturge:permutatio",
+      "amount": 24
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 16
+    },
+    {
+      "aspect": "thaumaturge:machina",
+      "amount": 16
+    }
+  ]
+}

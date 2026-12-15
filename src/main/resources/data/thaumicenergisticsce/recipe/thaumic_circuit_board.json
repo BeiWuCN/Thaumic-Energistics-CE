@@ -1,0 +1,16 @@
+{
+  "type": "ae2:inscriber",
+  "ingredients": {
+    "top": {
+      "item": "thaumicenergisticsce:thaumic_processor_press"
+    },
+    "middle": {
+      "item": "thaumicenergisticsce:thaumic_crystal"
+    }
+  },
+  "mode": "inscribe",
+  "result": {
+    "id": "thaumicenergisticsce:thaumic_circuit_board",
+    "count": 1
+  }
+}

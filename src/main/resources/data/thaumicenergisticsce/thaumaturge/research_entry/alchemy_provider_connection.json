@@ -1,0 +1,53 @@
+{
+  "category": "thaumicenergisticsce:thaumicenergisticsce",
+  "name": "tc.research_name.ALCHEMYPROVIDER.connection",
+  "parents": [
+    "thaumicenergisticsce:alchemy_provider"
+  ],
+  "column": 8,
+  "row": -2,
+  "meta": [
+    "round"
+  ],
+  "icons": [
+    "thaumicenergisticsce:alchemy_provider_connection"
+  ],
+  "stages": [
+    {
+      "text": "tc.research_text.ALCHEMYPROVIDER.connection.stage.1",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumicenergisticsce:thaumicenergisticsce",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "tc.research_text.ALCHEMYPROVIDER.tool.stage.1",
+      "recipes": [
+        "thaumicenergisticsce:alchemy_provider_connection",
+        "thaumicenergisticsce:wireless_connector"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:alkimia",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:motus",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:vinculum",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:aer",
+      "amount": 1
+    }
+  ],
+  "complexity": 2
+}

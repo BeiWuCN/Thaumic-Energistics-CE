@@ -1,0 +1,17 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "thaumicenergisticsce:block/gacha_box_aggregator"
+      }
+    },
+    {
+      "when": {
+        "stacked": "true"
+      },
+      "apply": {
+        "model": "thaumicenergisticsce:block/gacha_box_connectors"
+      }
+    }
+  ]
+}

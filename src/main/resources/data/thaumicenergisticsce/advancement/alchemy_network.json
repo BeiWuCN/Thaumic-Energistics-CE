@@ -1,0 +1,34 @@
+﻿{
+    "display":  {
+                    "icon":  {
+                                 "id":  "thaumicenergisticsce:alchemy_provider"
+                             },
+                    "title":  {
+                                  "translate":  "advancement.thaumicenergisticsce.alchemy_network.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancement.thaumicenergisticsce.alchemy_network.description"
+                                    },
+                    "frame":  "goal",
+                    "show_toast":  true,
+                    "announce_to_chat":  true,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "has_item":  {
+                                      "trigger":  "minecraft:inventory_changed",
+                                      "conditions":  {
+                                                         "items":  [
+                                                                       {
+                                                                           "items":  [
+                                                                                         "thaumicenergisticsce:alchemy_provider",
+                                                                                         "thaumicenergisticsce:alchemy_provider_connection",
+                                                                                         "thaumicenergisticsce:infusion_provider"
+                                                                                     ]
+                                                                       }
+                                                                   ]
+                                                     }
+                                  }
+                 },
+    "parent":  "thaumicenergisticsce:root"
+}

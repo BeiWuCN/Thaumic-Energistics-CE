@@ -4,7 +4,7 @@
 
 Textures created by 麦淇淋 are licensed under **Creative Commons Attribution-NonCommercial-ShareAlike 3.0 Unported (CC BY-NC-SA 3.0)**. Attribute the artist as **麦淇淋**, identify modifications, retain the license notice, and follow the license's noncommercial and share-alike terms. The complete text is in [LICENSE-CC-BY-NC-SA-3.0.txt](LICENSE-CC-BY-NC-SA-3.0.txt).
 
-This covers the artist-authored machine, GUI, cell, component, core, access-card and probability-box artwork supplied for this port, including the supplied 256k cell, Fluix zombie-brain item artwork, animated Thaumic Crystal tools, smithing template and circuit press, under src/main/resources/assets/thaumicenergistics_ce/textures/. Edited UV mappings, animation metadata and derived variants do not remove that license.
+This covers the artist-authored machine, GUI, cell, component, core, access-card and probability-box artwork supplied for this port, including the supplied 256k cell, Fluix zombie-brain item artwork, animated Thaumic Crystal tools, smithing template and circuit press, under src/main/resources/assets/thaumicenergisticsce/textures/. Edited UV mappings, animation metadata and derived variants do not remove that license.
 
 This is an authorship-based scope, not a blanket relicensing of every file in that directory. Pre-existing upstream, third-party and independently generated assets keep their own licenses.
 

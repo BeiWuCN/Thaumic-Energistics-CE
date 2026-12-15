@@ -1,0 +1,33 @@
+﻿{
+    "display":  {
+                    "icon":  {
+                                 "id":  "thaumicenergisticsce:storage_casing"
+                             },
+                    "title":  {
+                                  "translate":  "advancement.thaumicenergisticsce.storage_casing.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancement.thaumicenergisticsce.storage_casing.description"
+                                    },
+                    "frame":  "task",
+                    "show_toast":  true,
+                    "announce_to_chat":  true,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "has_item":  {
+                                      "trigger":  "minecraft:inventory_changed",
+                                      "conditions":  {
+                                                         "items":  [
+                                                                       {
+                                                                           "items":  [
+                                                                                         "thaumicenergisticsce:storage_casing",
+                                                                                         "thaumicenergisticsce:advanced_storage_casing"
+                                                                                     ]
+                                                                       }
+                                                                   ]
+                                                     }
+                                  }
+                 },
+    "parent":  "thaumicenergisticsce:essentia_storage"
+}

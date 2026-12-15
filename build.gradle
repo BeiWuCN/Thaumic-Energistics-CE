@@ -64,7 +64,7 @@ neoForge {
             // the mod gone its datapack still loads, so research entries naming its items fail:
             //
             //     Failed to parse .../research_entry/arcane_assembler.json from pack mod/thaumicenergistics
-            //     Caused by: Failed to get element thaumicenergistics_ce:essentia_terminal
+            //     Caused by: Failed to get element thaumicenergisticsce:essentia_terminal
             //
             // Quick-play into the existing dev world on request; off by default:
             //     ./gradlew runClient -PquickPlay="New World"
@@ -216,7 +216,7 @@ if (portVerificationDir.isPresent()) {
         description = 'Verify 1.21.1 backport VIS bounds and legacy-save conservation.'
         dependsOn tasks.named('testClasses')
         classpath = sourceSets.test.runtimeClasspath + sourceSets.main.runtimeClasspath
-        mainClass = 'com.beiwu.thaumicenergistics_ce.blockentity.assembler.AssemblerVisPoolRegression'
+        mainClass = 'com.beiwu.thaumicenergisticsce.blockentity.assembler.AssemblerVisPoolRegression'
         javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
     }
     
@@ -224,13 +224,13 @@ if (portVerificationDir.isPresent()) {
     sourceSets.test.resources.setSrcDirs([layout.buildDirectory.dir('generated/portTestResources')])
     def generatePortTestRecipe = tasks.register('generatePortTestRecipe', Copy) {
         from(file(portVerificationDir.get() + '/port_payment_regression.json'))
-        into layout.buildDirectory.dir('generated/portTestResources/data/thaumicenergistics_ce/recipe')
+        into layout.buildDirectory.dir('generated/portTestResources/data/thaumicenergisticsce/recipe')
     }
     def generatePortTestStructure = tasks.register('generatePortTestStructure', JavaExec) {
         dependsOn tasks.named('compileTestJava')
         classpath = sourceSets.test.output.classesDirs + sourceSets.main.runtimeClasspath
-        mainClass = 'com.beiwu.thaumicenergistics_ce.PortTestStructure'
-        def target = layout.buildDirectory.file('generated/portTestResources/data/thaumicenergistics_ce/structure/empty.nbt')
+        mainClass = 'com.beiwu.thaumicenergisticsce.PortTestStructure'
+        def target = layout.buildDirectory.file('generated/portTestResources/data/thaumicenergisticsce/structure/empty.nbt')
         args target.get().asFile.absolutePath
         outputs.file target
     }

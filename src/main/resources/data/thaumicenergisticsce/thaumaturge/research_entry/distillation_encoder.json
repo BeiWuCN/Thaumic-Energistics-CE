@@ -1,0 +1,52 @@
+{
+  "category": "thaumicenergisticsce:thaumicenergisticsce",
+  "name": "tc.research_name.DISTILLATIONENCODER",
+  "parents": [
+    "thaumicenergisticsce:essentia_vibration_chamber"
+  ],
+  "column": 12,
+  "row": -4,
+  "meta": [
+    "round"
+  ],
+  "icons": [
+    "thaumicenergisticsce:distillation_encoder"
+  ],
+  "stages": [
+    {
+      "text": "tc.research_text.DISTILLATIONENCODER.intro",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumicenergisticsce:thaumicenergisticsce",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "tc.research_text.DISTILLATIONENCODER",
+      "recipes": [
+        "thaumicenergisticsce:distillation_encoder"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:alkimia",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:cognitio",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:perditio",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:permutatio",
+      "amount": 1
+    }
+  ],
+  "complexity": 2
+}

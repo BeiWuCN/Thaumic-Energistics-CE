@@ -1,0 +1,19 @@
+{
+  "type": "ae2:storage_cell_disassembly",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "megacells"
+    }
+  ],  "cell": "thaumicenergisticsce:essentia_cell_4m",
+  "cell_disassembly_items": [
+    {
+      "id": "thaumicenergisticsce:advanced_storage_casing",
+      "count": 1
+    },
+    {
+      "id": "thaumicenergisticsce:storage_component_4m",
+      "count": 1
+    }
+  ]
+}

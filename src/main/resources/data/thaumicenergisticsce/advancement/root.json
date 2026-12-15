@@ -1,0 +1,34 @@
+{
+  "display": {
+    "icon": {
+      "id": "thaumicenergisticsce:thaumic_processor"
+    },
+    "title": {
+      "translate": "advancement.thaumicenergisticsce.root.title"
+    },
+    "description": {
+      "translate": "advancement.thaumicenergisticsce.root.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "background": "thaumaturge:textures/block/arcane_stone_1.png"
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "thaumicenergisticsce:thaumic_processor",
+              "thaumicenergisticsce:knowledge_core",
+              "thaumicenergisticsce:thaumic_crystal"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "category": "thaumicenergisticsce:thaumicenergisticsce",
+  "name": "tc.research_name.THAUMIC_CRYSTAL_CIRCUIT",
+  "parents": [
+    "thaumicenergisticsce:thaumic_crystal_growth"
+  ],
+  "column": 6,
+  "row": -4,
+  "meta": [
+    "round"
+  ],
+  "icons": [
+    "thaumicenergisticsce:thaumic_circuit_board"
+  ],
+  "stages": [
+    {
+      "text": "tc.research_text.THAUMIC_CRYSTAL_CIRCUIT.stage.1",
+      "obtain": [
+        {
+          "items": [
+            "thaumicenergisticsce:thaumic_crystal"
+          ],
+          "amount": 4
+        }
+      ],
+      "required_knowledge": [
+        {
+          "type": "observation",
+          "category": "thaumicenergisticsce:thaumicenergisticsce",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "tc.research_text.THAUMIC_CRYSTAL_CIRCUIT.stage.2",
+      "recipes": [
+        "thaumicenergisticsce:thaumic_processor_press",
+        "thaumicenergisticsce:thaumic_processor_press_copy",
+        "thaumicenergisticsce:thaumic_crystal_dust",
+        "thaumicenergisticsce:thaumic_crystal_from_dust",
+        "thaumicenergisticsce:thaumic_circuit_board"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:vitreus",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:metallum",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 1
+    }
+  ],
+  "complexity": 1
+}

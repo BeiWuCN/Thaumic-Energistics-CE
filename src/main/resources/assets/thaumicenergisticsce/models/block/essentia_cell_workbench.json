@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "thaumicenergisticsce:block/essentia_cell_workbench_top",
+    "bottom": "thaumicenergisticsce:block/essentia_cell_workbench_bottom",
+    "side": "thaumicenergisticsce:block/essentia_cell_workbench_side"
+  }
+}

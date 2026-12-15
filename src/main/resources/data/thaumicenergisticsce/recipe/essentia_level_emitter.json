@@ -1,0 +1,26 @@
+{
+  "type": "thaumaturge:arcane_workbench_shapeless",
+  "research": {
+    "entry": "thaumicenergisticsce:essentia_level_emitter"
+  },
+  "result": {
+    "id": "thaumicenergisticsce:essentia_level_emitter",
+    "count": 1
+  },
+  "crystals": [],
+  "ingredients": [
+    {
+      "item": "ae2:calculation_processor"
+    },
+    {
+      "item": "minecraft:redstone_torch"
+    },
+    {
+      "item": "thaumicenergisticsce:thaumic_crystal"
+    },
+    {
+      "item": "thaumicenergisticsce:thaumic_circuit_board"
+    }
+  ],
+  "vis": 20
+}

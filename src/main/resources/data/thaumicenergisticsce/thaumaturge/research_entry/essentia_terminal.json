@@ -1,0 +1,55 @@
+{
+  "category": "thaumicenergisticsce:thaumicenergisticsce",
+  "name": "tc.research_name.ESSENTIATERMINAL",
+  "parents": [
+    "thaumicenergisticsce:digisentia"
+  ],
+  "column": 6,
+  "row": 0,
+  "meta": [
+    "round"
+  ],
+  "icons": [
+    "thaumicenergisticsce:essentia_terminal"
+  ],
+  "stages": [
+    {
+      "text": "tc.research_text.ESSENTIATERMINAL.stage.1",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumicenergisticsce:thaumicenergisticsce",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "tc.research_text.ESSENTIATERMINAL.stage.2",
+      "recipes": [
+        "thaumicenergisticsce:essentia_terminal"
+      ],
+      "knowledge": [
+        {
+          "type": "observation",
+          "category": "thaumicenergisticsce:thaumicenergisticsce",
+          "amount": 1
+        }
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:sensus",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:vacuos",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:aer",
+      "amount": 1
+    }
+  ],
+  "complexity": 1
+}

@@ -1,0 +1,55 @@
+{
+  "category": "thaumicenergisticsce:thaumicenergisticsce",
+  "name": "tc.research_name.ESSENTIAACCESSCARD",
+  "parents": [
+    "thaumicenergisticsce:essentia_level_emitter"
+  ],
+  "column": 10,
+  "row": 0,
+  "meta": [
+    "round"
+  ],
+  "icons": [
+    "thaumicenergisticsce:essentia_access_card"
+  ],
+  "stages": [
+    {
+      "text": "tc.research_text.ESSENTIAACCESSCARD.stage.1",
+      "required_knowledge": [
+        {
+          "type": "observation",
+          "category": "thaumicenergisticsce:thaumicenergisticsce",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "tc.research_text.ESSENTIAACCESSCARD.stage.2",
+      "recipes": [
+        "thaumicenergisticsce:essentia_access_card"
+      ],
+      "knowledge": [
+        {
+          "type": "observation",
+          "category": "thaumicenergisticsce:thaumicenergisticsce",
+          "amount": 1
+        }
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:permutatio",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:motus",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 1
+    }
+  ],
+  "complexity": 1
+}

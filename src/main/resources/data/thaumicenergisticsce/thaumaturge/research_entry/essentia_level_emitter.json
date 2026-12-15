@@ -1,0 +1,49 @@
+{
+  "category": "thaumicenergisticsce:thaumicenergisticsce",
+  "name": "tc.research_name.ESSENTIALEVELEMITTER",
+  "parents": [
+    "thaumicenergisticsce:essentia_terminal",
+    "~thaumicenergisticsce:thaumic_crystal_circuit"
+  ],
+  "column": 8,
+  "row": 0,
+  "meta": [
+    "round"
+  ],
+  "icons": [
+    "thaumicenergisticsce:essentia_level_emitter"
+  ],
+  "stages": [
+    {
+      "text": "tc.research_text.ESSENTIALEVELEMITTER.intro",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumicenergisticsce:thaumicenergisticsce",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "tc.research_text.ESSENTIALEVELEMITTER",
+      "recipes": [
+        "thaumicenergisticsce:essentia_level_emitter"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:sensus",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:potentia",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:lux",
+      "amount": 1
+    }
+  ],
+  "complexity": 1
+}

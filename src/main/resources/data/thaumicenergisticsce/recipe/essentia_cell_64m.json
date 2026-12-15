@@ -1,0 +1,34 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "key": {
+    "a": {
+      "item": "thaumaturge:warded_glass"
+    },
+    "b": {
+      "item": "minecraft:redstone"
+    },
+    "c": {
+      "item": "thaumicenergisticsce:storage_component_64m"
+    },
+    "d": {
+      "item": "thaumaturge:plate_void"
+    }
+  },
+  "pattern": [
+    "aba",
+    "bcb",
+    "ddd"
+  ],
+  "result": {
+    "id": "thaumicenergisticsce:essentia_cell_64m",
+    "count": 1
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "megacells"
+    }
+  ],
+  "vis": 30,
+  "crystals": []
+}

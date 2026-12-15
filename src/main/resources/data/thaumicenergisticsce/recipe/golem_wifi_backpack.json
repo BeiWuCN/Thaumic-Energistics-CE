@@ -1,0 +1,44 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "research": {
+    "entry": "thaumicenergisticsce:golem_wifi_backpack"
+  },
+  "result": {
+    "id": "thaumicenergisticsce:golem_wifi_backpack",
+    "count": 1
+  },
+  "crystals": [
+    {
+      "aspect": "thaumaturge:aer"
+    },
+    {
+      "aspect": "thaumaturge:ignis"
+    }
+  ],
+  "pattern": [
+    "TIT",
+    "FMF",
+    "LWL"
+  ],
+  "key": {
+    "T": {
+      "item": "thaumaturge:ingot_thaumium"
+    },
+    "I": {
+      "item": "ae2:interface"
+    },
+    "M": {
+      "item": "thaumicenergisticsce:thaumic_processor"
+    },
+    "W": {
+      "item": "ae2:wireless_receiver"
+    },
+    "F": {
+      "item": "ae2:fluix_crystal"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    }
+  },
+  "vis": 80
+}

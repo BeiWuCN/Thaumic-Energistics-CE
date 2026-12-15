@@ -1,0 +1,28 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "key": {
+    "a": {
+      "tag": "thaumicenergisticsce:essentia_cell_glass"
+    },
+    "b": {
+      "item": "minecraft:redstone"
+    },
+    "c": {
+      "item": "thaumicenergisticsce:storage_component_64k"
+    },
+    "d": {
+      "item": "thaumaturge:plate_thaumium"
+    }
+  },
+  "pattern": [
+    "aba",
+    "bcb",
+    "ddd"
+  ],
+  "result": {
+    "id": "thaumicenergisticsce:essentia_cell_64k",
+    "count": 1
+  },
+  "vis": 5,
+  "crystals": []
+}
