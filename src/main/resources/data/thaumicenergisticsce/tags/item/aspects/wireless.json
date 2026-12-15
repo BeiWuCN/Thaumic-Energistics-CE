@@ -1,0 +1,31 @@
+{
+  "values": [
+    "advanced_ae:wireless_quantum_crafter_terminal",
+    "ae2:fe_p2p_tunnel",
+    "ae2:fluid_p2p_tunnel",
+    "ae2:item_p2p_tunnel",
+    "ae2:light_p2p_tunnel",
+    "ae2:me_p2p_tunnel",
+    "ae2:redstone_p2p_tunnel",
+    "ae2:wireless_access_point",
+    "ae2:wireless_booster",
+    "ae2:wireless_crafting_terminal",
+    "ae2:wireless_receiver",
+    "ae2:wireless_terminal",
+    "ae2lt:advanced_wireless_overloaded_controller",
+    "ae2lt:entangled_topological_lattice",
+    "ae2lt:wireless_overloaded_controller",
+    "ae2lt:wireless_receiver",
+    "ae2lt:wireless_tianshu_crafting_terminal",
+    "ae2lt:wireless_tianshu_pattern_encoding_terminal",
+    "ae2wtlib:wireless_pattern_access_terminal",
+    "ae2wtlib:wireless_pattern_encoding_terminal",
+    "ae2wtlib:wireless_universal_terminal",
+    "extendedae:wireless_connect",
+    "extendedae:wireless_ex_pat",
+    "extendedae:wireless_hub",
+    "extendedae_plus:labeled_wireless_transceiver",
+    "extendedae_plus:mirror_pattern_provider",
+    "extendedae_plus:wireless_transceiver"
+  ]
+}

@@ -21,6 +21,18 @@
       {
         "aspect": "thaumaturge:permutatio",
         "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:motus",
+        "amount": 2
       }
     ],
     "megacells:accumulation_processor": {
@@ -46,6 +58,18 @@
         {
           "aspect": "thaumaturge:metallum",
           "amount": 4
+        },
+        {
+          "aspect": "thaumaturge:ordo",
+          "amount": 2
+        },
+        {
+          "aspect": "thaumaturge:vitreus",
+          "amount": 2
+        },
+        {
+          "aspect": "thaumaturge:potentia",
+          "amount": 2
         }
       ]
     },
@@ -71,6 +95,18 @@
         },
         {
           "aspect": "thaumaturge:potentia",
+          "amount": 2
+        },
+        {
+          "aspect": "thaumaturge:ordo",
+          "amount": 2
+        },
+        {
+          "aspect": "thaumaturge:cognitio",
+          "amount": 2
+        },
+        {
+          "aspect": "thaumaturge:machina",
           "amount": 2
         }
       ]
@@ -102,6 +138,18 @@
         {
           "aspect": "thaumaturge:potentia",
           "amount": 4
+        },
+        {
+          "aspect": "thaumaturge:ordo",
+          "amount": 3
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 2
+        },
+        {
+          "aspect": "thaumaturge:vitreus",
+          "amount": 3
         }
       ]
     },
@@ -132,6 +180,18 @@
         {
           "aspect": "thaumaturge:potentia",
           "amount": 4
+        },
+        {
+          "aspect": "thaumaturge:ordo",
+          "amount": 3
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 2
+        },
+        {
+          "aspect": "thaumaturge:vitreus",
+          "amount": 3
         }
       ]
     },
@@ -162,6 +222,18 @@
         {
           "aspect": "thaumaturge:potentia",
           "amount": 4
+        },
+        {
+          "aspect": "thaumaturge:ordo",
+          "amount": 3
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 2
+        },
+        {
+          "aspect": "thaumaturge:vitreus",
+          "amount": 3
         }
       ]
     },
@@ -235,6 +307,18 @@
       {
         "aspect": "thaumaturge:terra",
         "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:aer",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 1
       }
     ],
     "thaumicenergisticsce:flawed_budding_thaumic_crystal": [
@@ -257,6 +341,18 @@
       {
         "aspect": "thaumaturge:terra",
         "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:aer",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 1
       }
     ],
     "thaumicenergisticsce:chipped_budding_thaumic_crystal": [
@@ -282,6 +378,14 @@
       },
       {
         "aspect": "thaumaturge:perditio",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:aer",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:ignis",
         "amount": 1
       }
     ],
@@ -309,6 +413,14 @@
       {
         "aspect": "thaumaturge:perditio",
         "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:aer",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:ignis",
+        "amount": 1
       }
     ],
     "thaumicenergisticsce:small_thaumic_crystal_bud": [
@@ -381,6 +493,18 @@
       {
         "aspect": "thaumaturge:herba",
         "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:aer",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:terra",
+        "amount": 1
       }
     ],
     "thaumicenergisticsce:thaumic_circuit_board": [
@@ -399,6 +523,18 @@
       {
         "aspect": "thaumaturge:machina",
         "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:aer",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:permutatio",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 1
       }
     ],
     "thaumicenergisticsce:thaumic_processor": [
@@ -421,6 +557,18 @@
       {
         "aspect": "thaumaturge:praecantatio",
         "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:aer",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:permutatio",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:auram",
+        "amount": 1
       }
     ],
     "thaumicenergisticsce:thaumic_processor_press": [
@@ -443,6 +591,18 @@
       {
         "aspect": "thaumaturge:instrumentum",
         "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:terra",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 2
       }
     ],
     "thaumicenergisticsce:thaumic_upgrade_smithing_template": [
@@ -461,6 +621,22 @@
       {
         "aspect": "thaumaturge:ordo",
         "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:cognitio",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:sensus",
+        "amount": 1
       }
     ],
     "thaumicenergisticsce:thaumic_crystal_sword": [
@@ -483,6 +659,14 @@
       {
         "aspect": "thaumaturge:aversio",
         "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:aer",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ignis",
+        "amount": 2
       }
     ],
     "thaumicenergisticsce:thaumic_crystal_pickaxe": [
@@ -500,11 +684,19 @@
       },
       {
         "aspect": "thaumaturge:instrumentum",
-        "amount": 4
+        "amount": 8
       },
       {
-        "aspect": "thaumaturge:perfodio",
-        "amount": 4
+        "aspect": "thaumaturge:terra",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
       }
     ],
     "thaumicenergisticsce:thaumic_crystal_axe": [
@@ -522,15 +714,19 @@
       },
       {
         "aspect": "thaumaturge:instrumentum",
-        "amount": 4
-      },
-      {
-        "aspect": "thaumaturge:perfodio",
-        "amount": 3
+        "amount": 7
       },
       {
         "aspect": "thaumaturge:herba",
         "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:terra",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 2
       }
     ],
     "thaumicenergisticsce:thaumic_crystal_shovel": [
@@ -548,11 +744,19 @@
       },
       {
         "aspect": "thaumaturge:instrumentum",
-        "amount": 4
+        "amount": 8
       },
       {
-        "aspect": "thaumaturge:perfodio",
-        "amount": 4
+        "aspect": "thaumaturge:terra",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
       }
     ],
     "thaumicenergisticsce:thaumic_crystal_hoe": [
@@ -574,11 +778,19 @@
       },
       {
         "aspect": "thaumaturge:herba",
-        "amount": 3
+        "amount": 5
       },
       {
-        "aspect": "thaumaturge:messis",
+        "aspect": "thaumaturge:aqua",
         "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:terra",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
       }
     ],
     "thaumicenergisticsce:thaumic_crystal_wrench": [
@@ -601,6 +813,14 @@
       {
         "aspect": "thaumaturge:machina",
         "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:permutatio",
+        "amount": 1
       }
     ],
     "thaumicenergisticsce:thaumic_crystal_cutting_knife": [
@@ -623,6 +843,14 @@
       {
         "aspect": "thaumaturge:fabrico",
         "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:sensus",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
       }
     ],
     "thaumicenergisticsce:fluix_brain": [
@@ -649,6 +877,14 @@
       {
         "aspect": "thaumaturge:machina",
         "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:motus",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:spiritus",
+        "amount": 1
       }
     ],
     "thaumicenergisticsce:knowledge_core": [
@@ -667,6 +903,18 @@
       {
         "aspect": "thaumaturge:sensus",
         "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:motus",
+        "amount": 1
       }
     ],
     "thaumicenergisticsce:arcane_pattern": [
@@ -684,6 +932,18 @@
       },
       {
         "aspect": "thaumaturge:vitreus",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:sensus",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:machina",
         "amount": 1
       }
     ],
@@ -707,6 +967,18 @@
       {
         "aspect": "thaumaturge:ordo",
         "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:motus",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:instrumentum",
+        "amount": 2
       }
     ],
     "thaumicenergisticsce:knowledge_inscriber": [
@@ -729,6 +1001,18 @@
       {
         "aspect": "thaumaturge:vitreus",
         "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:sensus",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:motus",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 2
       }
     ],
     "thaumicenergisticsce:essentia_cell_workbench": [
@@ -747,6 +1031,18 @@
       {
         "aspect": "thaumaturge:cognitio",
         "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 2
       }
     ],
     "thaumicenergisticsce:essentia_vibration_chamber": [
@@ -765,6 +1061,22 @@
       {
         "aspect": "thaumaturge:motus",
         "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:ignis",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:aer",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 2
       }
     ],
     "thaumicenergisticsce:alchemy_provider": [
@@ -783,6 +1095,18 @@
       {
         "aspect": "thaumaturge:vinculum",
         "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:motus",
+        "amount": 2
       }
     ],
     "thaumicenergisticsce:infusion_provider": [
@@ -801,6 +1125,18 @@
       {
         "aspect": "thaumaturge:vinculum",
         "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:auram",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 2
       }
     ],
     "thaumicenergisticsce:distillation_encoder": [
@@ -819,6 +1155,18 @@
       {
         "aspect": "thaumaturge:sensus",
         "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:permutatio",
+        "amount": 2
       }
     ],
     "thaumicenergisticsce:occult_monitor": [
@@ -840,6 +1188,18 @@
       },
       {
         "aspect": "thaumaturge:vitreus",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:lux",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:motus",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:vinculum",
         "amount": 2
       }
     ],
@@ -881,6 +1241,18 @@
       {
         "aspect": "thaumaturge:desiderium",
         "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:spiritus",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:lux",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 1
       }
     ],
     "thaumicenergisticsce:gacha_box_aggregator": [
@@ -903,6 +1275,18 @@
       {
         "aspect": "thaumaturge:desiderium",
         "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:motus",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:spiritus",
+        "amount": 1
       }
     ],
     "thaumicenergisticsce:vis_interface": [
@@ -921,6 +1305,18 @@
       {
         "aspect": "thaumaturge:machina",
         "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:aer",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:cognitio",
+        "amount": 2
       }
     ],
     "thaumicenergisticsce:flux_transfer_interface": [
@@ -939,6 +1335,18 @@
       {
         "aspect": "thaumaturge:machina",
         "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:perditio",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 2
       }
     ],
     "thaumicenergisticsce:focus_aewrench": [
@@ -960,6 +1368,14 @@
       },
       {
         "aspect": "thaumaturge:metallum",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:cognitio",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ordo",
         "amount": 2
       }
     ],
@@ -983,6 +1399,18 @@
       {
         "aspect": "thaumaturge:auram",
         "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:spiritus",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:sensus",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:permutatio",
+        "amount": 2
       }
     ],
     "thaumicenergisticsce:wireless_connector": [
@@ -1001,6 +1429,18 @@
       {
         "aspect": "thaumaturge:machina",
         "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:auram",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:cognitio",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:instrumentum",
+        "amount": 1
       }
     ],
     "thaumicenergisticsce:arcane_crafting_terminal": [
@@ -1022,6 +1462,18 @@
       },
       {
         "aspect": "thaumaturge:vitreus",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:instrumentum",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:sensus",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ordo",
         "amount": 2
       }
     ],
@@ -1045,6 +1497,18 @@
       {
         "aspect": "thaumaturge:aqua",
         "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:vinculum",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:motus",
+        "amount": 2
       }
     ],
     "thaumicenergisticsce:wireless_essentia_terminal": [
@@ -1067,6 +1531,18 @@
       {
         "aspect": "thaumaturge:machina",
         "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:auram",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:permutatio",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:motus",
+        "amount": 2
       }
     ],
     "thaumicenergisticsce:wireless_arcane_crafting_terminal": [
@@ -1089,6 +1565,18 @@
       {
         "aspect": "thaumaturge:machina",
         "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:auram",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:sensus",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 2
       }
     ],
     "thaumicenergisticsce:essentia_level_emitter": [
@@ -1107,6 +1595,18 @@
       {
         "aspect": "thaumaturge:machina",
         "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:vinculum",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:permutatio",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:motus",
+        "amount": 1
       }
     ],
     "thaumicenergisticsce:storage_casing": [
@@ -1121,6 +1621,22 @@
       {
         "aspect": "thaumaturge:fabrico",
         "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:cognitio",
+        "amount": 1
       }
     ],
     "thaumicenergisticsce:diffusion_core": [
@@ -1139,6 +1655,18 @@
       {
         "aspect": "thaumaturge:machina",
         "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
       }
     ],
     "thaumicenergisticsce:coalescence_core": [
@@ -1157,6 +1685,22 @@
       {
         "aspect": "thaumaturge:praecantatio",
         "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:cognitio",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:spiritus",
+        "amount": 1
       }
     ],
     "thaumicenergisticsce:essentia_access_card": [
@@ -1174,6 +1718,22 @@
       },
       {
         "aspect": "thaumaturge:machina",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:permutatio",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:sensus",
         "amount": 1
       }
     ],
@@ -1196,6 +1756,18 @@
       },
       {
         "aspect": "thaumaturge:machina",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:instrumentum",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:spiritus",
         "amount": 1
       }
     ],
@@ -1317,6 +1889,14 @@
       {
         "aspect": "thaumaturge:metallum",
         "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 2
       }
     ],
     "thaumicenergisticsce:storage_component_64k": [
@@ -1357,6 +1937,14 @@
       {
         "aspect": "thaumaturge:metallum",
         "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 2
       }
     ],
     "thaumicenergisticsce:storage_component_256k": [
@@ -1375,6 +1963,18 @@
       {
         "aspect": "thaumaturge:vitreus",
         "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
       }
     ],
     "thaumicenergisticsce:essentia_cell_256k": [
@@ -1397,6 +1997,18 @@
       {
         "aspect": "thaumaturge:metallum",
         "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:motus",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 2
       }
     ],
     "thaumicenergisticsce:essentia_cell_creative": [
@@ -1433,6 +2045,22 @@
       {
         "aspect": "thaumaturge:fabrico",
         "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:bestia",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:spiritus",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:desiderium",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:lux",
+        "amount": 1
       }
     ],
     "thaumicenergisticsce:beiwu_cn_fumo": [
@@ -1447,6 +2075,22 @@
       {
         "aspect": "thaumaturge:fabrico",
         "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:bestia",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:spiritus",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:desiderium",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:lux",
+        "amount": 1
       }
     ],
     "thaumicenergisticsce:xiao_leng_fumo": [
@@ -1461,6 +2105,22 @@
       {
         "aspect": "thaumaturge:fabrico",
         "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:bestia",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:spiritus",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:desiderium",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:lux",
+        "amount": 1
       }
     ],
     "thaumicenergisticsce:storage_component_1m": {
@@ -1489,6 +2149,14 @@
         },
         {
           "aspect": "thaumaturge:praecantatio",
+          "amount": 4
+        },
+        {
+          "aspect": "thaumaturge:potentia",
+          "amount": 4
+        },
+        {
+          "aspect": "thaumaturge:ordo",
           "amount": 2
         }
       ]
@@ -1519,6 +2187,14 @@
         },
         {
           "aspect": "thaumaturge:praecantatio",
+          "amount": 4
+        },
+        {
+          "aspect": "thaumaturge:potentia",
+          "amount": 4
+        },
+        {
+          "aspect": "thaumaturge:ordo",
           "amount": 2
         }
       ]
@@ -1549,6 +2225,14 @@
         },
         {
           "aspect": "thaumaturge:praecantatio",
+          "amount": 4
+        },
+        {
+          "aspect": "thaumaturge:potentia",
+          "amount": 4
+        },
+        {
+          "aspect": "thaumaturge:ordo",
           "amount": 2
         }
       ]
@@ -1579,6 +2263,14 @@
         },
         {
           "aspect": "thaumaturge:praecantatio",
+          "amount": 4
+        },
+        {
+          "aspect": "thaumaturge:potentia",
+          "amount": 4
+        },
+        {
+          "aspect": "thaumaturge:ordo",
           "amount": 2
         }
       ]
@@ -1609,7 +2301,15 @@
         },
         {
           "aspect": "thaumaturge:praecantatio",
-          "amount": 2
+          "amount": 4
+        },
+        {
+          "aspect": "thaumaturge:potentia",
+          "amount": 4
+        },
+        {
+          "aspect": "thaumaturge:ordo",
+          "amount": 3
         }
       ]
     },
@@ -1639,7 +2339,15 @@
         },
         {
           "aspect": "thaumaturge:praecantatio",
-          "amount": 2
+          "amount": 4
+        },
+        {
+          "aspect": "thaumaturge:potentia",
+          "amount": 4
+        },
+        {
+          "aspect": "thaumaturge:ordo",
+          "amount": 3
         }
       ]
     },
@@ -1669,6 +2377,14 @@
         },
         {
           "aspect": "thaumaturge:praecantatio",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:potentia",
+          "amount": 5
+        },
+        {
+          "aspect": "thaumaturge:ordo",
           "amount": 3
         }
       ]
@@ -1699,6 +2415,14 @@
         },
         {
           "aspect": "thaumaturge:praecantatio",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:potentia",
+          "amount": 5
+        },
+        {
+          "aspect": "thaumaturge:ordo",
           "amount": 3
         }
       ]
@@ -1729,6 +2453,14 @@
         },
         {
           "aspect": "thaumaturge:praecantatio",
+          "amount": 7
+        },
+        {
+          "aspect": "thaumaturge:potentia",
+          "amount": 5
+        },
+        {
+          "aspect": "thaumaturge:ordo",
           "amount": 4
         }
       ]
@@ -1759,6 +2491,14 @@
         },
         {
           "aspect": "thaumaturge:praecantatio",
+          "amount": 7
+        },
+        {
+          "aspect": "thaumaturge:potentia",
+          "amount": 5
+        },
+        {
+          "aspect": "thaumaturge:ordo",
           "amount": 4
         }
       ]
@@ -1786,6 +2526,22 @@
         {
           "aspect": "thaumaturge:praecantatio",
           "amount": 3
+        },
+        {
+          "aspect": "thaumaturge:machina",
+          "amount": 2
+        },
+        {
+          "aspect": "thaumaturge:cognitio",
+          "amount": 2
+        },
+        {
+          "aspect": "thaumaturge:ordo",
+          "amount": 2
+        },
+        {
+          "aspect": "thaumaturge:perditio",
+          "amount": 1
         }
       ]
     },
@@ -1805,6 +2561,18 @@
       {
         "aspect": "thaumaturge:machina",
         "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:cognitio",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 2
       }
     ],
     "thaumicenergisticsce:eco_essentia_matrix_l4": [
@@ -1827,6 +2595,22 @@
       {
         "aspect": "thaumaturge:praecantatio",
         "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:perditio",
+        "amount": 1
       }
     ],
     "thaumicenergisticsce:eco_essentia_matrix_l6": [
@@ -1849,6 +2633,22 @@
       {
         "aspect": "thaumaturge:praecantatio",
         "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:perditio",
+        "amount": 1
       }
     ],
     "thaumicenergisticsce:eco_essentia_matrix_l9": [
@@ -1871,6 +2671,708 @@
       {
         "aspect": "thaumaturge:praecantatio",
         "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:perditio",
+        "amount": 1
+      }
+    ],
+    "#thaumicenergisticsce:aspects/plush": [
+      {
+        "aspect": "thaumaturge:bestia",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:humanus",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:sensus",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:spiritus",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:cognitio",
+        "amount": 2
+      }
+    ],
+    "#thaumicenergisticsce:aspects/processor": [
+      {
+        "aspect": "thaumaturge:cognitio",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:instrumentum",
+        "amount": 1
+      }
+    ],
+    "#thaumicenergisticsce:aspects/singularity": [
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:permutatio",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:cognitio",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 1
+      }
+    ],
+    "#thaumicenergisticsce:aspects/budding": [
+      {
+        "aspect": "thaumaturge:terra",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:herba",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 2
+      }
+    ],
+    "#thaumicenergisticsce:aspects/crystal": [
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:terra",
+        "amount": 1
+      }
+    ],
+    "#thaumicenergisticsce:aspects/pigment": [
+      {
+        "aspect": "thaumaturge:sensus",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:lux",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "#thaumicenergisticsce:aspects/metal": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:terra",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ignis",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:instrumentum",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 1
+      }
+    ],
+    "#thaumicenergisticsce:aspects/dust": [
+      {
+        "aspect": "thaumaturge:perditio",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:terra",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 1
+      }
+    ],
+    "#thaumicenergisticsce:aspects/resin": [
+      {
+        "aspect": "thaumaturge:herba",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:terra",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:sensus",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 2
+      }
+    ],
+    "#thaumicenergisticsce:aspects/building": [
+      {
+        "aspect": "thaumaturge:terra",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 1
+      }
+    ],
+    "#thaumicenergisticsce:aspects/energy": [
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:ignis",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:motus",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:cognitio",
+        "amount": 1
+      }
+    ],
+    "#thaumicenergisticsce:aspects/upgrade": [
+      {
+        "aspect": "thaumaturge:cognitio",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:permutatio",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:vinculum",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:sensus",
+        "amount": 1
+      }
+    ],
+    "#thaumicenergisticsce:aspects/tool": [
+      {
+        "aspect": "thaumaturge:instrumentum",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:cognitio",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 1
+      }
+    ],
+    "#thaumicenergisticsce:aspects/armor": [
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:instrumentum",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:motus",
+        "amount": 2
+      }
+    ],
+    "#thaumicenergisticsce:aspects/storage_cell": [
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:cognitio",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "#thaumicenergisticsce:aspects/storage_housing": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 2
+      }
+    ],
+    "#thaumicenergisticsce:aspects/storage_component": [
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:cognitio",
+        "amount": 2
+      }
+    ],
+    "#thaumicenergisticsce:aspects/storage_block": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:cognitio",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      }
+    ],
+    "#thaumicenergisticsce:aspects/wireless": [
+      {
+        "aspect": "thaumaturge:vinculum",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:permutatio",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:cognitio",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:auram",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:sensus",
+        "amount": 1
+      }
+    ],
+    "#thaumicenergisticsce:aspects/topology": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:cognitio",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:permutatio",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:sensus",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:vinculum",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 1
+      }
+    ],
+    "#thaumicenergisticsce:aspects/core": [
+      {
+        "aspect": "thaumaturge:cognitio",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 2
+      }
+    ],
+    "#thaumicenergisticsce:aspects/machine": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:cognitio",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:instrumentum",
+        "amount": 2
+      }
+    ],
+    "#thaumicenergisticsce:aspects/misc": [
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:cognitio",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 2
+      }
+    ],
+    "#thaumicenergisticsce:aspects/essence": [
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:perditio",
+        "amount": 1
+      }
+    ],
+    "#thaumicenergisticsce:aspects/casing": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:terra",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:cognitio",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 1
       }
     ]
   }

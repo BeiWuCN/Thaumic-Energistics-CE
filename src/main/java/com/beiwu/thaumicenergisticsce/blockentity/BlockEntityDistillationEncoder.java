@@ -49,8 +49,6 @@ public class BlockEntityDistillationEncoder extends ThEBaseBlockEntity {
 
     public static final int SLOT_COUNT = 3;
 
-    public static final int MAX_ASPECTS = 6;
-
     /** 样板要求的研究；键名与 1.12.2 版一致。 */
     public static final String REQUIRED_RESEARCH = "DISTILESSENTIA";
 
@@ -107,7 +105,7 @@ public class BlockEntityDistillationEncoder extends ThEBaseBlockEntity {
         }
         List<Holder<IAspect>> found = new ArrayList<>();
         for (var entry : composition.entries()) {
-            if (entry.amount() > 0 && found.size() < MAX_ASPECTS) {
+            if (entry.amount() > 0) {
                 found.add(entry.aspect());
             }
         }

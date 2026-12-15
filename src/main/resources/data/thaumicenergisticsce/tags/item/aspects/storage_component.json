@@ -1,0 +1,19 @@
+{
+  "values": [
+    "ae2:storage_bus",
+    "ae2:storage_monitor",
+    "ae2lt:closed_loop_pattern_storage",
+    "ae2lt:closed_loop_seed_storage",
+    "ae2lt:matter_warping_matrix_pattern_storage_t1",
+    "ae2lt:matter_warping_matrix_pattern_storage_t2",
+    "ae2lt:matter_warping_matrix_pattern_storage_t3",
+    "ae2lt:overloaded_filter_component",
+    "ae2lt:pigmee_storage_component",
+    "ae2lt:storage_supercomputing_unit",
+    "extendedae:mod_storage_bus",
+    "extendedae:precise_storage_bus",
+    "extendedae:tag_storage_bus",
+    "neoecoae:storage_interface",
+    "neoecoae:storage_vent"
+  ]
+}
