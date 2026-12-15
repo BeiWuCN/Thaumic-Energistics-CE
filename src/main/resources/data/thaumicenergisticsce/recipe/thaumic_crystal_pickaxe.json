@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "thaumicenergisticsce:thaumic_upgrade_smithing_template",
+  "base": "ae2:fluix_pickaxe",
+  "addition": "thaumicenergisticsce:thaumic_crystal_block",
+  "result": {
+    "id": "thaumicenergisticsce:thaumic_crystal_pickaxe"
+  }
+}

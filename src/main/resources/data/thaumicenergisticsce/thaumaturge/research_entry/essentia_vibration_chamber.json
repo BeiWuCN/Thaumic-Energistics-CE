@@ -1,0 +1,52 @@
+{
+  "category": "thaumicenergisticsce:thaumicenergisticsce",
+  "name": "tc.research_name.ESSENTIAVIBRATIONCHAMBER",
+  "parents": [
+    "thaumicenergisticsce:thaumic_processor"
+  ],
+  "column": 10,
+  "row": -4,
+  "meta": [
+    "round"
+  ],
+  "icons": [
+    "thaumicenergisticsce:essentia_vibration_chamber"
+  ],
+  "stages": [
+    {
+      "text": "tc.research_text.ESSENTIAVIBRATIONCHAMBER.intro",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumicenergisticsce:thaumicenergisticsce",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "tc.research_text.ESSENTIAVIBRATIONCHAMBER",
+      "recipes": [
+        "thaumicenergisticsce:essentia_vibration_chamber"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:potentia",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:ignis",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:machina",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:motus",
+      "amount": 1
+    }
+  ],
+  "complexity": 2
+}

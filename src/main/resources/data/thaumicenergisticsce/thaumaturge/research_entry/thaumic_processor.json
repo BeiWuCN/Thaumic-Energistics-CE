@@ -1,0 +1,60 @@
+{
+  "category": "thaumicenergisticsce:thaumicenergisticsce",
+  "name": "tc.research_name.THAUMIC_PROCESSOR",
+  "parents": [
+    "thaumicenergisticsce:thaumic_crystal_circuit"
+  ],
+  "column": 8,
+  "row": -4,
+  "meta": [
+    "round"
+  ],
+  "icons": [
+    "thaumicenergisticsce:thaumic_processor"
+  ],
+  "stages": [
+    {
+      "text": "tc.research_text.THAUMIC_PROCESSOR.stage.1",
+      "obtain": [
+        {
+          "items": [
+            "thaumicenergisticsce:thaumic_circuit_board"
+          ],
+          "amount": 2
+        }
+      ],
+      "required_knowledge": [
+        {
+          "type": "observation",
+          "category": "thaumicenergisticsce:thaumicenergisticsce",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "tc.research_text.THAUMIC_PROCESSOR.stage.2",
+      "recipes": [
+        "thaumicenergisticsce:thaumic_processor"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:potentia",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:machina",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:cognitio",
+      "amount": 1
+    }
+  ],
+  "complexity": 2
+}

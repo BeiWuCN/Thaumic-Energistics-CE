@@ -1,0 +1,34 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "research": {
+    "entry": "thaumicenergisticsce:vis_interface"
+  },
+  "result": {
+    "id": "thaumicenergisticsce:vis_interface",
+    "count": 1
+  },
+  "crystals": [
+    { "aspect": "thaumaturge:ordo" }
+  ],
+  "pattern": [
+    "TBT",
+    "CRC",
+    "TDT"
+  ],
+  "key": {
+    "T": "thaumaturge:ingot_thaumium",
+    "B": "thaumicenergisticsce:thaumic_circuit_board",
+    "C": {
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "thaumaturge:essentia_crystal",
+      "components": {
+        "thaumaturge:crystal_aspect": {
+          "aspect": "thaumaturge:auram"
+        }
+      }
+    },
+    "R": "thaumaturge:vis_relay",
+    "D": "thaumicenergisticsce:diffusion_core"
+  },
+  "vis": 60
+}

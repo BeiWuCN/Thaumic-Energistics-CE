@@ -1,0 +1,35 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "crystals": [
+    { "aspect": "thaumaturge:ignis" }
+  ],
+  "key": {
+    "T": "thaumaturge:ingot_thaumium",
+    "E": {
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "thaumaturge:essentia_crystal",
+      "components": {
+        "thaumaturge:crystal_aspect": {
+          "aspect": "thaumaturge:potentia"
+        }
+      }
+    },
+    "U": "thaumaturge:tube",
+    "D": "thaumicenergisticsce:diffusion_core",
+    "A": "ae2:energy_acceptor",
+    "M": "thaumicenergisticsce:thaumic_crystal"
+  },
+  "pattern": [
+    "MEM",
+    "TDT",
+    "UAU"
+  ],
+  "vis": 40,
+  "result": {
+    "id": "thaumicenergisticsce:essentia_vibration_chamber",
+    "count": 1
+  },
+  "research": {
+    "entry": "thaumicenergisticsce:essentia_vibration_chamber"
+  }
+}

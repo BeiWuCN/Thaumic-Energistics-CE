@@ -1,0 +1,25 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "research": {
+    "entry": "thaumicenergisticsce:knowledge_inscriber"
+  },
+  "result": {
+    "id": "thaumicenergisticsce:knowledge_inscriber",
+    "count": 1
+  },
+  "crystals": [],
+  "pattern": [
+    "GPG",
+    "ICI",
+    "BQB"
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "P": "ae2:calculation_processor",
+    "I": "minecraft:piston",
+    "C": "ae2:formation_core",
+    "B": "ae2:quartz_glass",
+    "Q": "thaumicenergisticsce:thaumic_circuit_board"
+  },
+  "vis": 80
+}

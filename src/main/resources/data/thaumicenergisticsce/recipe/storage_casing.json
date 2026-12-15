@@ -1,0 +1,22 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "key": {
+    "W": "#thaumicenergisticsce:essentia_cell_glass",
+    "R": "minecraft:redstone",
+    "T": "thaumaturge:plate_thaumium"
+  },
+  "pattern": [
+    "WRW",
+    "R R",
+    "TTT"
+  ],
+  "result": {
+    "id": "thaumicenergisticsce:storage_casing",
+    "count": 1
+  },
+  "vis": 5,
+  "crystals": [],
+  "research": {
+    "entry": "thaumicenergisticsce:essentia_storage_1k"
+  }
+}

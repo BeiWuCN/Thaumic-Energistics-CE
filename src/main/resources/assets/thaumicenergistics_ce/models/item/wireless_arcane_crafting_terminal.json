@@ -1,6 +1,0 @@
-{
-  "parent": "item/generated",
-  "textures": {
-    "layer0": "thaumicenergistics_ce:item/wireless_arcane_crafting_terminal"
-  }
-}

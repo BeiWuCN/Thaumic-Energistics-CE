@@ -1,0 +1,21 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "pattern": [
+    "  a",
+    "ba ",
+    "cc "
+  ],
+  "key": {
+    "a": "#c:rods/wooden",
+    "b": "#c:ingots/iron",
+    "c": "thaumicenergisticsce:thaumic_crystal"
+  },
+  "result": {
+    "id": "thaumicenergisticsce:thaumic_crystal_cutting_knife"
+  },
+  "vis": 1,
+  "crystals": [],
+  "research": {
+    "entry": "thaumicenergisticsce:thaumic_crystal_tools"
+  }
+}

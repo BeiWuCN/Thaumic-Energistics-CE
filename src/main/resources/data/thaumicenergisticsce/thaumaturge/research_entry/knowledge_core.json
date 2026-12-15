@@ -1,0 +1,62 @@
+{
+  "category": "thaumicenergisticsce:thaumicenergisticsce",
+  "name": "tc.research_name.KNOWLEDGECORE",
+  "parents": [
+    "thaumicenergisticsce:digisentia",
+    "~thaumicenergisticsce:thaumic_crystal_circuit"
+  ],
+  "column": 6,
+  "row": 2,
+  "meta": [
+    "round",
+    "spiky"
+  ],
+  "icons": [
+    "thaumicenergisticsce:knowledge_core"
+  ],
+  "stages": [
+    {
+      "text": "tc.research_text.KNOWLEDGECORE.intro",
+      "required_knowledge": [
+        {
+          "type": "observation",
+          "category": "thaumicenergisticsce:thaumicenergisticsce",
+          "amount": 1
+        }
+      ],
+      "required_research": [
+        "thaumicenergisticsce:thaumic_crystal_circuit"
+      ],
+      "warp": 1,
+      "obtain": [
+        {
+          "items": [
+            "thaumicenergisticsce:thaumic_circuit_board"
+          ],
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "tc.research_text.KNOWLEDGECORE",
+      "recipes": [
+        "thaumicenergisticsce:knowledge_core"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:cognitio",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:vitreus",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:metallum",
+      "amount": 1
+    }
+  ],
+  "complexity": 2
+}

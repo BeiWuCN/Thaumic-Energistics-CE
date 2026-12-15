@@ -1,0 +1,33 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ae2lt"
+    }
+  ],
+  "type": "ae2lt:overload_processing",
+  "priority": 0,
+  "inputs": [
+    {
+      "ingredient": "thaumicenergisticsce:thaumic_crystal_block",
+      "count": 9
+    },
+    {
+      "ingredient": "thaumaturge:salis_mundus",
+      "count": 36
+    },
+    {
+      "ingredient": "#c:storage_blocks/silicon",
+      "count": 4
+    }
+  ],
+  "results": [
+    {
+      "id": "thaumicenergisticsce:thaumic_processor",
+      "count": 36
+    }
+  ],
+  "totalEnergy": 400000,
+  "lightningCost": 1,
+  "lightningTier": "high_voltage"
+}

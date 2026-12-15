@@ -1,0 +1,67 @@
+{
+  "category": "thaumicenergisticsce:thaumicenergisticsce",
+  "name": "tc.research_name.FLUXTRANSFERINTERFACE",
+  "parents": [
+    "thaumicenergisticsce:vis_interface",
+    "~thaumaturge:flux",
+    "~thaumicenergisticsce:thaumic_processor",
+    "~thaumaturge:base_eldritch"
+  ],
+  "column": 0,
+  "row": 4,
+  "meta": [
+    "round"
+  ],
+  "icons": [
+    "thaumicenergisticsce:flux_transfer_interface"
+  ],
+  "stages": [
+    {
+      "text": "tc.research_text.FLUXTRANSFERINTERFACE.stage.1",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumicenergisticsce:thaumicenergisticsce",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "tc.research_text.FLUXTRANSFERINTERFACE.stage.2",
+      "recipes": [
+        "thaumicenergisticsce:flux_transfer_interface"
+      ],
+      "warp": 2,
+      "knowledge": [
+        {
+          "type": "observation",
+          "category": "thaumicenergisticsce:thaumicenergisticsce",
+          "amount": 1
+        }
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:vitium",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:motus",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:vinculum",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:perditio",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:auram",
+      "amount": 1
+    }
+  ],
+  "complexity": 3
+}

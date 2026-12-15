@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "megacells"
+    }
+  ],
+  "ingredients": [
+    "thaumicenergisticsce:advanced_storage_casing",
+    "thaumicenergisticsce:storage_component_16m"
+  ],
+  "result": {
+    "id": "thaumicenergisticsce:essentia_cell_16m",
+    "count": 1
+  },
+  "category": "misc"
+}

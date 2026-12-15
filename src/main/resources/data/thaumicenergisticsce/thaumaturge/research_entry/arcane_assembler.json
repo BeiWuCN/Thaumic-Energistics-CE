@@ -1,0 +1,79 @@
+{
+  "category": "thaumicenergisticsce:thaumicenergisticsce",
+  "name": "tc.research_name.ARCANEASSEMBLER",
+  "parents": [
+    "thaumicenergisticsce:knowledge_inscriber",
+    "~thaumicenergisticsce:arcane_terminal",
+    "~thaumicenergisticsce:thaumic_processor"
+  ],
+  "column": 10,
+  "row": 2,
+  "meta": [
+    "round"
+  ],
+  "icons": [
+    "thaumicenergisticsce:arcane_assembler"
+  ],
+  "stages": [
+    {
+      "text": "tc.research_text.ARCANEASSEMBLER.stage.1",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumicenergisticsce:thaumicenergisticsce",
+          "amount": 1
+        }
+      ],
+      "craft": [
+        {
+          "items": [
+            "thaumicenergisticsce:arcane_crafting_terminal"
+          ],
+          "amount": 1
+        }
+      ],
+      "required_research": [
+        "thaumicenergisticsce:arcane_terminal",
+        "thaumicenergisticsce:thaumic_processor",
+        "thaumicenergisticsce:knowledge_inscriber"
+      ]
+    },
+    {
+      "text": "tc.research_text.ARCANEASSEMBLER.stage.2",
+      "recipes": [
+        "thaumicenergisticsce:arcane_assembler"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:fabrico",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:machina",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:cognitio",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:potentia",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:instrumentum",
+      "amount": 1
+    }
+  ],
+  "complexity": 3
+}

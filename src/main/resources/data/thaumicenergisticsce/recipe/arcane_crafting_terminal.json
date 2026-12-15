@@ -1,0 +1,23 @@
+{
+  "type": "thaumaturge:arcane_workbench_shapeless",
+  "research": {
+    "entry": "thaumicenergisticsce:arcane_terminal"
+  },
+  "result": {
+    "id": "thaumicenergisticsce:arcane_crafting_terminal",
+    "count": 1
+  },
+  "crystals": [
+    {
+      "aspect": "thaumaturge:aer"
+    }
+  ],
+  "ingredients": [
+    "ae2:terminal",
+    "minecraft:crafting_table",
+    "thaumaturge:ingot_thaumium",
+    "thaumaturge:ingot_thaumium",
+    "thaumicenergisticsce:thaumic_circuit_board"
+  ],
+  "vis": 60
+}

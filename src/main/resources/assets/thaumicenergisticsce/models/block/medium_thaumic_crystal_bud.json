@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cross",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "cross": "thaumicenergisticsce:block/medium_thaumic_crystal_bud"
+  }
+}

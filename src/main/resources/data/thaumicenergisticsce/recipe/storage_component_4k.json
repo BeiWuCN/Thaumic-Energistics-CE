@@ -1,0 +1,24 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "research": {
+    "entry": "thaumicenergisticsce:essentia_storage_4k"
+  },
+  "result": {
+    "id": "thaumicenergisticsce:storage_component_4k",
+    "count": 1
+  },
+  "crystals": [],
+  "pattern": [
+    "LPL",
+    "EGE",
+    "LCL"
+  ],
+  "key": {
+    "E": "#thaumaturge:vis_crystals",
+    "P": "ae2:calculation_processor",
+    "L": "thaumicenergisticsce:storage_component_1k",
+    "G": "ae2:quartz_glass",
+    "C": "thaumicenergisticsce:thaumic_circuit_board"
+  },
+  "vis": 50
+}

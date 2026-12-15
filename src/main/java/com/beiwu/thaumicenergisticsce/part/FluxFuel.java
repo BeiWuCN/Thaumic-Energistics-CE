@@ -1,0 +1,86 @@
+package com.beiwu.thaumicenergisticsce.part;
+
+import appeng.api.config.Actionable;
+import appeng.api.config.PowerMultiplier;
+import appeng.api.networking.energy.IEnergyService;
+import appeng.api.networking.security.IActionSource;
+import appeng.api.stacks.AEKey;
+import appeng.api.storage.MEStorage;
+import com.beiwu.thaumicenergisticsce.integration.ae2.bus.EssentiaBusActionSource;
+import java.util.ArrayList;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import org.jspecify.annotations.Nullable;
+
+final class FluxFuel {
+
+    static final double AE_PER_POINT = 100.0;
+
+    private FluxFuel() {}
+
+    static boolean take(
+            ServerLevel level,
+            BlockPos pos,
+            IEnergyService energy,
+            MEStorage storage,
+            AEKey auram,
+            AEKey ordo,
+            IActionSource source,
+            int points) {
+        if (!hasFuel(storage, auram, ordo, source, points)) {
+            return false;
+        }
+        double price = AE_PER_POINT * points;
+        double paid = energy.extractAEPower(price, Actionable.MODULATE, PowerMultiplier.CONFIG);
+        if (paid + 1.0e-6 < price) {
+            energy.injectPower(PowerMultiplier.CONFIG.multiply(paid), Actionable.MODULATE);
+            return false;
+        }
+        long aura = storage.extract(auram, points, Actionable.MODULATE, new EssentiaBusActionSource(source));
+        long order = aura == points ? storage.extract(ordo, points, Actionable.MODULATE, new EssentiaBusActionSource(source)) : 0;
+        if (aura != points || order != points) {
+            returnFuel(level, pos, storage, auram, aura, source);
+            returnFuel(level, pos, storage, ordo, order, source);
+            energy.injectPower(PowerMultiplier.CONFIG.multiply(paid), Actionable.MODULATE);
+            return false;
+        }
+        return true;
+    }
+
+    private static void returnFuel(ServerLevel level, BlockPos pos, MEStorage storage, AEKey key,
+            long amount, IActionSource source) {
+        if (amount <= 0) {
+            return;
+        }
+        long returned = storage.insert(key, amount, Actionable.MODULATE, new EssentiaBusActionSource(source));
+        if (returned < amount) {
+            var drops = new ArrayList<ItemStack>();
+            key.addDrops(amount - returned, drops, level, pos);
+            for (var stack : drops) {
+                Block.popResource(level, pos, stack);
+            }
+        }
+    }
+
+    static @Nullable FluxWait shortOf(
+            IEnergyService energy,
+            MEStorage storage,
+            AEKey auram,
+            AEKey ordo,
+            IActionSource source,
+            int points) {
+        double price = AE_PER_POINT * points;
+        double affordable = energy.extractAEPower(price, Actionable.SIMULATE, PowerMultiplier.CONFIG);
+        if (affordable + 1.0e-6 < price) {
+            return FluxWait.NO_ENERGY;
+        }
+        return hasFuel(storage, auram, ordo, source, points) ? null : FluxWait.LOW_ESSENTIA;
+    }
+
+    private static boolean hasFuel(MEStorage storage, AEKey auram, AEKey ordo, IActionSource source, int points) {
+        return storage.extract(auram, points, Actionable.SIMULATE, source) >= points
+                && storage.extract(ordo, points, Actionable.SIMULATE, source) >= points;
+    }
+}

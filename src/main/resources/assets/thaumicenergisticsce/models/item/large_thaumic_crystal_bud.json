@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "thaumicenergisticsce:block/large_thaumic_crystal_bud"
+  }
+}

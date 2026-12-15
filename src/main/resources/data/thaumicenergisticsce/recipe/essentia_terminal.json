@@ -1,0 +1,19 @@
+{
+  "type": "thaumaturge:arcane_workbench_shapeless",
+  "research": {
+    "entry": "thaumicenergisticsce:essentia_terminal"
+  },
+  "result": {
+    "id": "thaumicenergisticsce:essentia_terminal",
+    "count": 1
+  },
+  "crystals": [],
+  "ingredients": [
+    "ae2:terminal",
+    "thaumicenergisticsce:coalescence_core",
+    "thaumicenergisticsce:diffusion_core",
+    "thaumaturge:filter",
+    "thaumicenergisticsce:thaumic_circuit_board"
+  ],
+  "vis": 40
+}

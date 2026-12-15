@@ -1,0 +1,31 @@
+{
+  "type": "thaumaturge:infusion",
+  "research": {
+    "entry": "thaumicenergisticsce:advanced_crystal_growth"
+  },
+  "catalyst": "thaumicenergisticsce:flawed_budding_thaumic_crystal",
+  "components": [
+    "thaumaturge:ingot_void",
+    "thaumicenergisticsce:thaumic_processor",
+    "thaumaturge:salis_mundus"
+  ],
+  "aspects": [
+    {
+      "aspect": "thaumaturge:vitreus",
+      "amount": 16
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 16
+    },
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 8
+    }
+  ],
+  "instability": 2,
+  "result": {
+    "id": "thaumicenergisticsce:flawless_budding_thaumic_crystal",
+    "count": 1
+  }
+}

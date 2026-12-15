@@ -1,0 +1,23 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "research": {
+    "entry": "thaumicenergisticsce:essentia_storage_1k"
+  },
+  "result": {
+    "id": "thaumicenergisticsce:storage_component_1k",
+    "count": 1
+  },
+  "crystals": [],
+  "pattern": [
+    "WCW",
+    "EPE",
+    "W W"
+  ],
+  "key": {
+    "E": "#thaumaturge:vis_crystals",
+    "W": "thaumicenergisticsce:thaumic_crystal",
+    "P": "ae2:logic_processor",
+    "C": "thaumicenergisticsce:thaumic_circuit_board"
+  },
+  "vis": 30
+}

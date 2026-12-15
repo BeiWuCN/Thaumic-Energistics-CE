@@ -1,0 +1,26 @@
+{
+  "type": "thaumaturge:arcane_workbench_shapeless",
+  "research": {
+    "entry": "thaumicenergisticsce:alchemy_provider_connection"
+  },
+  "result": {
+    "id": "thaumicenergisticsce:wireless_connector",
+    "count": 1
+  },
+  "crystals": [],
+  "ingredients": [
+    "ae2:wireless_receiver",
+    "thaumicenergisticsce:thaumic_crystal",
+    "thaumicenergisticsce:thaumic_circuit_board",
+    {
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "thaumaturge:essentia_crystal",
+      "components": {
+        "thaumaturge:crystal_aspect": {
+          "aspect": "thaumaturge:auram"
+        }
+      }
+    }
+  ],
+  "vis": 20
+}

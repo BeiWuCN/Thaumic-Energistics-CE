@@ -1,0 +1,52 @@
+{
+  "category": "thaumicenergisticsce:thaumicenergisticsce",
+  "name": "tc.research_name.THAUMIC_CRYSTAL_GROWTH",
+  "parents": [
+    "thaumicenergisticsce:base_energistics"
+  ],
+  "column": 4,
+  "row": -4,
+  "meta": [
+    "round"
+  ],
+  "icons": [
+    "thaumicenergisticsce:thaumic_crystal"
+  ],
+  "stages": [
+    {
+      "text": "tc.research_text.THAUMIC_CRYSTAL_GROWTH.stage.1",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumicenergisticsce:thaumicenergisticsce",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "tc.research_text.THAUMIC_CRYSTAL_GROWTH.stage.2",
+      "recipes": [
+        "thaumicenergisticsce:chipped_budding_thaumic_crystal",
+        "thaumicenergisticsce:restore_thaumic_crystal_matrix",
+        "thaumicenergisticsce:thaumic_crystal_block",
+        "thaumicenergisticsce:thaumic_crystal_from_block",
+        "thaumicenergisticsce:damaged_budding_thaumic_crystal"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:vitreus",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:terra",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 1
+    }
+  ],
+  "complexity": 1
+}

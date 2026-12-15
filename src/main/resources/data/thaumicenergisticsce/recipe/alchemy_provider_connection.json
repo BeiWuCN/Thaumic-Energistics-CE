@@ -1,0 +1,19 @@
+{
+  "type": "thaumaturge:arcane_workbench_shapeless",
+  "research": {
+    "entry": "thaumicenergisticsce:alchemy_provider_connection"
+  },
+  "result": {
+    "id": "thaumicenergisticsce:alchemy_provider_connection",
+    "count": 2
+  },
+  "crystals": [],
+  "ingredients": [
+    "thaumicenergisticsce:wireless_connector",
+    "thaumicenergisticsce:diffusion_core",
+    "thaumaturge:ingot_thaumium",
+    "thaumaturge:ingot_thaumium",
+    "thaumicenergisticsce:thaumic_circuit_board"
+  ],
+  "vis": 40
+}

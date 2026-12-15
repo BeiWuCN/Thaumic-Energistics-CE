@@ -38,7 +38,7 @@ AE2 和 Thaumaturge 为必需依赖。JEI 提供配方查看与转移，Jade 提
 
 两种无线终端未绑定网络时也可打开，网络库存留空；无线奥术终端中的材料、水晶、法杖和升级卡仍可管理。安装量子桥接卡与有效的量子缠绕态奇点后，通过已加载且供电的量子桥连接网络，无需绑定无线访问点。
 
-服务端配置位于 `config/thaumicenergistics_ce-server.toml`。`terminals.restrictEssentiaVisibility` 默认关闭，开启后普通 ME 终端不显示源质。奥术终端的源质存取默认关闭；开启 `terminals.arcaneEssentiaAccess` 并装入源质访问卡后才可使用；无线奥术终端直接取用玩家所在区块的 VIS，方块终端取用自身所在区块的 VIS。两种访问卡的用途不同。
+服务端配置位于 `config/thaumicenergisticsce-server.toml`。`terminals.restrictEssentiaVisibility` 默认关闭，开启后普通 ME 终端不显示源质。奥术终端的源质存取默认关闭；开启 `terminals.arcaneEssentiaAccess` 并装入源质访问卡后才可使用；无线奥术终端直接取用玩家所在区块的 VIS，方块终端取用自身所在区块的 VIS。两种访问卡的用途不同。
 
 ## 从源码构建
 

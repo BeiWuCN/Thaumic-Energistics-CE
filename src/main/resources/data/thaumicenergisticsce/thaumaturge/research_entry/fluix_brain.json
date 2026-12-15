@@ -1,0 +1,57 @@
+{
+  "category": "thaumicenergisticsce:thaumicenergisticsce",
+  "name": "tc.research_name.FLUIX_BRAIN",
+  "parents": [
+    "thaumicenergisticsce:gacha_box",
+    "~thaumicenergisticsce:thaumic_processor"
+  ],
+  "column": 16,
+  "row": -4,
+  "meta": [
+    "hex",
+    "spiky",
+    "hidden"
+  ],
+  "icons": [
+    "thaumicenergisticsce:fluix_brain"
+  ],
+  "stages": [
+    {
+      "text": "tc.research_text.FLUIX_BRAIN.stage.1",
+      "required_knowledge": [
+        {
+          "type": "observation",
+          "category": "thaumicenergisticsce:thaumicenergisticsce",
+          "amount": 1
+        }
+      ],
+      "warp": 2
+    },
+    {
+      "text": "tc.research_text.FLUIX_BRAIN.stage.2",
+      "recipes": [
+        "thaumicenergisticsce:fluix_brain"
+      ],
+      "warp": 1
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:cognitio",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:spiritus",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:potentia",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:vitreus",
+      "amount": 1
+    }
+  ],
+  "complexity": 3
+}

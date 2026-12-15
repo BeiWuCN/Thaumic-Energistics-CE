@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "thaumicenergisticsce:item/eco_essentia_matrix_l4"
+  }
+}

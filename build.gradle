@@ -139,7 +139,7 @@ neoForge {
             // ever registered. Every research entry naming one of them then fails to resolve:
             //
             //     Failed to parse .../research_entry/arcane_assembler.json from pack mod/thaumicenergistics
-            //     Caused by: Failed to get element thaumicenergistics_ce:essentia_terminal
+            //     Caused by: Failed to get element thaumicenergisticsce:essentia_terminal
             //
             // and the world refuses to load. A run that produces a broken world is worse than no switch.
             // To see the mod absent, build a jar and drop it into a separate profile with no
@@ -414,7 +414,7 @@ var thaumaturgeIsolation = tasks.register('thaumaturgeIsolation') {
     group = 'verification'
     description = 'Rejects calls into upstream content classes from outside compat/thaumaturge.'
     def srcRoot = file('src/main/java')
-    def layerPath = new File(srcRoot, 'com/beiwu/thaumicenergistics_ce/compat/thaumaturge').absolutePath + File.separator
+    def layerPath = new File(srcRoot, 'com/beiwu/thaumicenergisticsce/compat/thaumaturge').absolutePath + File.separator
     // The self-test source set compiles in a dev run like anything else, so it answers to the same
     // rule. It is absent from a clone; an empty tree simply yields nothing to scan.
     def roots = [srcRoot]
@@ -479,7 +479,7 @@ tasks.named('check') {
 
 // 26.1's model baker rejects out-of-bounds UVs during transparency analysis.
 def validateProbabilityModels = tasks.register('validateProbabilityModels') {
-    def modelDir = file('src/main/resources/assets/thaumicenergistics_ce/models')
+    def modelDir = file('src/main/resources/assets/thaumicenergisticsce/models')
     inputs.files(fileTree(modelDir) { include '**/gacha_box*.json' })
     doLast {
         def parser = new groovy.json.JsonSlurper()

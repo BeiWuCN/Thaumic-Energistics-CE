@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "lit=false": { "model": "thaumicenergisticsce:block/alchemy_provider" },
+    "lit=true": { "model": "thaumicenergisticsce:block/alchemy_provider_on" }
+  }
+}

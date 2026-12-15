@@ -1,0 +1,38 @@
+﻿{
+    "display":  {
+                    "icon":  {
+                                 "id":  "thaumicenergisticsce:thaumic_crystal_pickaxe"
+                             },
+                    "title":  {
+                                  "translate":  "advancement.thaumicenergisticsce.thaumic_tools.title"
+                              },
+                    "description":  {
+                                        "translate":  "advancement.thaumicenergisticsce.thaumic_tools.description"
+                                    },
+                    "frame":  "goal",
+                    "show_toast":  true,
+                    "announce_to_chat":  true,
+                    "hidden":  false
+                },
+    "criteria":  {
+                     "has_item":  {
+                                      "trigger":  "minecraft:inventory_changed",
+                                      "conditions":  {
+                                                         "items":  [
+                                                                       {
+                                                                           "items":  [
+                                                                                         "thaumicenergisticsce:thaumic_crystal_pickaxe",
+                                                                                         "thaumicenergisticsce:thaumic_crystal_axe",
+                                                                                         "thaumicenergisticsce:thaumic_crystal_shovel",
+                                                                                         "thaumicenergisticsce:thaumic_crystal_hoe",
+                                                                                         "thaumicenergisticsce:thaumic_crystal_sword",
+                                                                                         "thaumicenergisticsce:thaumic_crystal_wrench",
+                                                                                         "thaumicenergisticsce:thaumic_crystal_cutting_knife"
+                                                                                     ]
+                                                                       }
+                                                                   ]
+                                                     }
+                                  }
+                 },
+    "parent":  "thaumicenergisticsce:thaumic_processor"
+}

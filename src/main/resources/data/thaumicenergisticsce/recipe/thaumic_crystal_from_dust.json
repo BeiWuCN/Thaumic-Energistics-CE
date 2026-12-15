@@ -1,0 +1,17 @@
+{
+  "type": "thaumaturge:crucible",
+  "catalyst": "thaumicenergisticsce:thaumic_crystal_dust",
+  "aspects": [
+    {
+      "aspect": "thaumaturge:vitreus",
+      "amount": 5
+    }
+  ],
+  "research": {
+    "entry": "thaumicenergisticsce:thaumic_crystal_circuit"
+  },
+  "result": {
+    "id": "thaumicenergisticsce:thaumic_crystal",
+    "count": 1
+  }
+}

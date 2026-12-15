@@ -1,0 +1,38 @@
+{
+  "type": "thaumaturge:infusion",
+  "research": {
+    "entry": "thaumicenergisticsce:flux_transfer_interface"
+  },
+  "result": {
+    "id": "thaumicenergisticsce:flux_transfer_interface",
+    "count": 1
+  },
+  "catalyst": "thaumicenergisticsce:vis_interface",
+  "components": [
+    "ae2:annihilation_core",
+    "thaumicenergisticsce:thaumic_processor",
+    "thaumaturge:ingot_void",
+    "thaumaturge:ingot_void",
+    "thaumaturge:crystal_vitium",
+    "thaumaturge:salis_mundus"
+  ],
+  "instability": 4,
+  "aspects": [
+    {
+      "aspect": "thaumaturge:vitium",
+      "amount": 32
+    },
+    {
+      "aspect": "thaumaturge:vacuos",
+      "amount": 24
+    },
+    {
+      "aspect": "thaumaturge:permutatio",
+      "amount": 16
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 16
+    }
+  ]
+}

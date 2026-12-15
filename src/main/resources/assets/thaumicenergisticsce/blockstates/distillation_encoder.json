@@ -1,0 +1,6 @@
+{"variants":{
+  "facing=north": {"model": "thaumicenergisticsce:block/distillation_encoder"},
+  "facing=south": {"model": "thaumicenergisticsce:block/distillation_encoder", "y": 180},
+  "facing=west":  {"model": "thaumicenergisticsce:block/distillation_encoder", "y": 270},
+  "facing=east":  {"model": "thaumicenergisticsce:block/distillation_encoder", "y": 90}
+}}

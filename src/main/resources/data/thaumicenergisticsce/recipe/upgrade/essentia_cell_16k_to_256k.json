@@ -1,0 +1,7 @@
+{
+  "type": "ae2:storage_cell_upgrade",
+  "input_cell": "thaumicenergisticsce:essentia_cell_16k",
+  "input_component": "thaumicenergisticsce:storage_component_256k",
+  "result_cell": "thaumicenergisticsce:essentia_cell_256k",
+  "result_component": "thaumicenergisticsce:storage_component_16k"
+}

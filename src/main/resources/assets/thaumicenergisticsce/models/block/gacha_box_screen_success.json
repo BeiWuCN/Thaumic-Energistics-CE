@@ -1,0 +1,6 @@
+{
+  "parent": "thaumicenergisticsce:block/gacha_box",
+  "textures": {
+    "on": "thaumicenergisticsce:block/gacha_box_animation_yes"
+  }
+}

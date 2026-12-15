@@ -38,7 +38,7 @@ AE2 and Thaumaturge are required. JEI provides recipe viewing and transfer, Jade
 
 Both wireless terminals can be opened without a network binding, with an empty network inventory. The wireless arcane terminal keeps its own ingredients, crystals, wand and upgrades accessible. With a Quantum Bridge Card and a matching entangled singularity, a loaded, powered quantum bridge provides network access without a wireless access point binding.
 
-Server settings are stored in `config/thaumicenergistics_ce-server.toml`. `terminals.restrictEssentiaVisibility` is disabled by default; enabling it hides essentia in ordinary ME terminals. Essentia access in arcane terminals is disabled by default. Enable `terminals.arcaneEssentiaAccess` and install an Essentia Access Card to use it. Wireless arcane terminals draw VIS directly from the player's chunk; placed terminals use their own chunk. The two cards serve different purposes.
+Server settings are stored in `config/thaumicenergisticsce-server.toml`. `terminals.restrictEssentiaVisibility` is disabled by default; enabling it hides essentia in ordinary ME terminals. Essentia access in arcane terminals is disabled by default. Enable `terminals.arcaneEssentiaAccess` and install an Essentia Access Card to use it. Wireless arcane terminals draw VIS directly from the player's chunk; placed terminals use their own chunk. The two cards serve different purposes.
 
 ## Building from source
 

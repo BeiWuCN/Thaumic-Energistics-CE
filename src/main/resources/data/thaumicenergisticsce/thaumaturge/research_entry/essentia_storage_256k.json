@@ -1,0 +1,63 @@
+{
+  "category": "thaumicenergisticsce:thaumicenergisticsce",
+  "name": "tc.research_name.ESSENTIA_STORAGE_256K",
+  "parents": [
+    "thaumicenergisticsce:essentia_storage_64k",
+    "~thaumicenergisticsce:thaumic_processor"
+  ],
+  "column": 14,
+  "row": -6,
+  "meta": [
+    "round"
+  ],
+  "icons": [
+    "thaumicenergisticsce:essentia_cell_256k"
+  ],
+  "stages": [
+    {
+      "text": "tc.research_text.ESSENTIA_STORAGE_256K.stage.1",
+      "obtain": [
+        {
+          "items": [
+            "thaumicenergisticsce:storage_component_64k"
+          ],
+          "amount": 2
+        }
+      ],
+      "required_knowledge": [
+        {
+          "type": "observation",
+          "category": "thaumicenergisticsce:thaumicenergisticsce",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "tc.research_text.ESSENTIA_STORAGE_256K.stage.2",
+      "recipes": [
+        "thaumicenergisticsce:storage_component_256k",
+        "thaumicenergisticsce:essentia_cell_256k",
+        "thaumicenergisticsce:essentia_cell_256k_from_casing"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:vacuos",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:vinculum",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 1
+    }
+  ],
+  "complexity": 2
+}

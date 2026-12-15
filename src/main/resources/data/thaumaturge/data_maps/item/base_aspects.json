@@ -23,7 +23,149 @@
         "amount": 8
       }
     ],
-    "thaumicenergistics_ce:mystic_crystal": [
+    "megacells:accumulation_processor": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "megacells"
+        }
+      ],
+      "value": [
+        {
+          "aspect": "thaumaturge:cognitio",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:machina",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 4
+        },
+        {
+          "aspect": "thaumaturge:metallum",
+          "amount": 4
+        }
+      ]
+    },
+    "neoecoae:eco_item_cell_housing": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "neoecoae"
+        }
+      ],
+      "value": [
+        {
+          "aspect": "thaumaturge:metallum",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:vacuos",
+          "amount": 4
+        },
+        {
+          "aspect": "thaumaturge:vitreus",
+          "amount": 2
+        },
+        {
+          "aspect": "thaumaturge:potentia",
+          "amount": 2
+        }
+      ]
+    },
+    "neoecoae:eco_cell_component_16m": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "neoecoae"
+        }
+      ],
+      "value": [
+        {
+          "aspect": "thaumaturge:cognitio",
+          "amount": 24
+        },
+        {
+          "aspect": "thaumaturge:vacuos",
+          "amount": 16
+        },
+        {
+          "aspect": "thaumaturge:machina",
+          "amount": 16
+        },
+        {
+          "aspect": "thaumaturge:metallum",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:potentia",
+          "amount": 4
+        }
+      ]
+    },
+    "neoecoae:eco_cell_component_64m": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "neoecoae"
+        }
+      ],
+      "value": [
+        {
+          "aspect": "thaumaturge:cognitio",
+          "amount": 28
+        },
+        {
+          "aspect": "thaumaturge:vacuos",
+          "amount": 18
+        },
+        {
+          "aspect": "thaumaturge:machina",
+          "amount": 16
+        },
+        {
+          "aspect": "thaumaturge:metallum",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:potentia",
+          "amount": 4
+        }
+      ]
+    },
+    "neoecoae:eco_cell_component_256m": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "neoecoae"
+        }
+      ],
+      "value": [
+        {
+          "aspect": "thaumaturge:cognitio",
+          "amount": 32
+        },
+        {
+          "aspect": "thaumaturge:vacuos",
+          "amount": 20
+        },
+        {
+          "aspect": "thaumaturge:machina",
+          "amount": 16
+        },
+        {
+          "aspect": "thaumaturge:metallum",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:potentia",
+          "amount": 4
+        }
+      ]
+    },
+    "thaumicenergisticsce:thaumic_crystal": [
       {
         "aspect": "thaumaturge:vitreus",
         "amount": 4
@@ -37,7 +179,7 @@
         "amount": 2
       }
     ],
-    "thaumicenergistics_ce:mystic_crystal_dust": [
+    "thaumicenergisticsce:thaumic_crystal_dust": [
       {
         "aspect": "thaumaturge:vitreus",
         "amount": 4
@@ -49,9 +191,13 @@
       {
         "aspect": "thaumaturge:potentia",
         "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:perditio",
+        "amount": 1
       }
     ],
-    "thaumicenergistics_ce:mystic_crystal_block": [
+    "thaumicenergisticsce:thaumic_crystal_block": [
       {
         "aspect": "thaumaturge:vitreus",
         "amount": 16
@@ -63,9 +209,13 @@
       {
         "aspect": "thaumaturge:potentia",
         "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 2
       }
     ],
-    "thaumicenergistics_ce:flawless_budding_thaumic_crystal": [
+    "thaumicenergisticsce:flawless_budding_thaumic_crystal": [
       {
         "aspect": "thaumaturge:vitreus",
         "amount": 16
@@ -81,9 +231,13 @@
       {
         "aspect": "thaumaturge:herba",
         "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:terra",
+        "amount": 2
       }
     ],
-    "thaumicenergistics_ce:flawed_budding_thaumic_crystal": [
+    "thaumicenergisticsce:flawed_budding_thaumic_crystal": [
       {
         "aspect": "thaumaturge:vitreus",
         "amount": 16
@@ -99,9 +253,13 @@
       {
         "aspect": "thaumaturge:herba",
         "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:terra",
+        "amount": 2
       }
     ],
-    "thaumicenergistics_ce:chipped_budding_thaumic_crystal": [
+    "thaumicenergisticsce:chipped_budding_thaumic_crystal": [
       {
         "aspect": "thaumaturge:vitreus",
         "amount": 16
@@ -117,9 +275,17 @@
       {
         "aspect": "thaumaturge:herba",
         "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:terra",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:perditio",
+        "amount": 1
       }
     ],
-    "thaumicenergistics_ce:damaged_budding_thaumic_crystal": [
+    "thaumicenergisticsce:damaged_budding_thaumic_crystal": [
       {
         "aspect": "thaumaturge:vitreus",
         "amount": 16
@@ -135,9 +301,17 @@
       {
         "aspect": "thaumaturge:herba",
         "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:terra",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:perditio",
+        "amount": 2
       }
     ],
-    "thaumicenergistics_ce:small_mystic_crystal_bud": [
+    "thaumicenergisticsce:small_thaumic_crystal_bud": [
       {
         "aspect": "thaumaturge:vitreus",
         "amount": 1
@@ -149,9 +323,13 @@
       {
         "aspect": "thaumaturge:potentia",
         "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:herba",
+        "amount": 1
       }
     ],
-    "thaumicenergistics_ce:medium_mystic_crystal_bud": [
+    "thaumicenergisticsce:medium_thaumic_crystal_bud": [
       {
         "aspect": "thaumaturge:vitreus",
         "amount": 2
@@ -163,9 +341,13 @@
       {
         "aspect": "thaumaturge:potentia",
         "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:herba",
+        "amount": 1
       }
     ],
-    "thaumicenergistics_ce:large_mystic_crystal_bud": [
+    "thaumicenergisticsce:large_thaumic_crystal_bud": [
       {
         "aspect": "thaumaturge:vitreus",
         "amount": 3
@@ -177,9 +359,13 @@
       {
         "aspect": "thaumaturge:potentia",
         "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:herba",
+        "amount": 1
       }
     ],
-    "thaumicenergistics_ce:mystic_crystal_cluster": [
+    "thaumicenergisticsce:thaumic_crystal_cluster": [
       {
         "aspect": "thaumaturge:vitreus",
         "amount": 4
@@ -191,9 +377,13 @@
       {
         "aspect": "thaumaturge:potentia",
         "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:herba",
+        "amount": 1
       }
     ],
-    "thaumicenergistics_ce:mystic_circuit_board": [
+    "thaumicenergisticsce:thaumic_circuit_board": [
       {
         "aspect": "thaumaturge:vitreus",
         "amount": 4
@@ -205,9 +395,13 @@
       {
         "aspect": "thaumaturge:ordo",
         "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
       }
     ],
-    "thaumicenergistics_ce:mystic_processor": [
+    "thaumicenergisticsce:thaumic_processor": [
       {
         "aspect": "thaumaturge:vitreus",
         "amount": 4
@@ -223,9 +417,13 @@
       {
         "aspect": "thaumaturge:ordo",
         "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 2
       }
     ],
-    "thaumicenergistics_ce:thaumic_processor_press": [
+    "thaumicenergisticsce:thaumic_processor_press": [
       {
         "aspect": "thaumaturge:metallum",
         "amount": 8
@@ -241,9 +439,13 @@
       {
         "aspect": "thaumaturge:cognitio",
         "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:instrumentum",
+        "amount": 2
       }
     ],
-    "thaumicenergistics_ce:thaumic_upgrade_smithing_template": [
+    "thaumicenergisticsce:thaumic_upgrade_smithing_template": [
       {
         "aspect": "thaumaturge:vitreus",
         "amount": 8
@@ -255,9 +457,13 @@
       {
         "aspect": "thaumaturge:praecantatio",
         "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 2
       }
     ],
-    "thaumicenergistics_ce:thaumic_crystal_sword": [
+    "thaumicenergisticsce:thaumic_crystal_sword": [
       {
         "aspect": "thaumaturge:vitreus",
         "amount": 8
@@ -269,9 +475,17 @@
       {
         "aspect": "thaumaturge:potentia",
         "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:instrumentum",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:aversio",
+        "amount": 2
       }
     ],
-    "thaumicenergistics_ce:thaumic_crystal_pickaxe": [
+    "thaumicenergisticsce:thaumic_crystal_pickaxe": [
       {
         "aspect": "thaumaturge:vitreus",
         "amount": 8
@@ -283,9 +497,17 @@
       {
         "aspect": "thaumaturge:potentia",
         "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:instrumentum",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:perfodio",
+        "amount": 4
       }
     ],
-    "thaumicenergistics_ce:thaumic_crystal_axe": [
+    "thaumicenergisticsce:thaumic_crystal_axe": [
       {
         "aspect": "thaumaturge:vitreus",
         "amount": 8
@@ -297,9 +519,21 @@
       {
         "aspect": "thaumaturge:potentia",
         "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:instrumentum",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:perfodio",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:herba",
+        "amount": 1
       }
     ],
-    "thaumicenergistics_ce:thaumic_crystal_shovel": [
+    "thaumicenergisticsce:thaumic_crystal_shovel": [
       {
         "aspect": "thaumaturge:vitreus",
         "amount": 8
@@ -311,9 +545,17 @@
       {
         "aspect": "thaumaturge:potentia",
         "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:instrumentum",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:perfodio",
+        "amount": 4
       }
     ],
-    "thaumicenergistics_ce:thaumic_crystal_hoe": [
+    "thaumicenergisticsce:thaumic_crystal_hoe": [
       {
         "aspect": "thaumaturge:vitreus",
         "amount": 8
@@ -325,9 +567,21 @@
       {
         "aspect": "thaumaturge:potentia",
         "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:instrumentum",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:herba",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:messis",
+        "amount": 2
       }
     ],
-    "thaumicenergistics_ce:thaumic_crystal_wrench": [
+    "thaumicenergisticsce:thaumic_crystal_wrench": [
       {
         "aspect": "thaumaturge:vitreus",
         "amount": 8
@@ -339,9 +593,17 @@
       {
         "aspect": "thaumaturge:potentia",
         "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:instrumentum",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 3
       }
     ],
-    "thaumicenergistics_ce:thaumic_crystal_cutting_knife": [
+    "thaumicenergisticsce:thaumic_crystal_cutting_knife": [
       {
         "aspect": "thaumaturge:vitreus",
         "amount": 8
@@ -353,9 +615,17 @@
       {
         "aspect": "thaumaturge:potentia",
         "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:instrumentum",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 3
       }
     ],
-    "thaumicenergistics_ce:fluix_brain": [
+    "thaumicenergisticsce:fluix_brain": [
       {
         "aspect": "thaumaturge:cognitio",
         "amount": 12
@@ -371,9 +641,17 @@
       {
         "aspect": "thaumaturge:praecantatio",
         "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:sensus",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
       }
     ],
-    "thaumicenergistics_ce:knowledge_core": [
+    "thaumicenergisticsce:knowledge_core": [
       {
         "aspect": "thaumaturge:cognitio",
         "amount": 12
@@ -385,9 +663,13 @@
       {
         "aspect": "thaumaturge:ordo",
         "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:sensus",
+        "amount": 2
       }
     ],
-    "thaumicenergistics_ce:arcane_pattern": [
+    "thaumicenergisticsce:arcane_pattern": [
       {
         "aspect": "thaumaturge:cognitio",
         "amount": 2
@@ -399,9 +681,13 @@
       {
         "aspect": "thaumaturge:praecantatio",
         "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 1
       }
     ],
-    "thaumicenergistics_ce:arcane_assembler": [
+    "thaumicenergisticsce:arcane_assembler": [
       {
         "aspect": "thaumaturge:machina",
         "amount": 12
@@ -413,9 +699,17 @@
       {
         "aspect": "thaumaturge:praecantatio",
         "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:cognitio",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:ordo",
+        "amount": 2
       }
     ],
-    "thaumicenergistics_ce:knowledge_inscriber": [
+    "thaumicenergisticsce:knowledge_inscriber": [
       {
         "aspect": "thaumaturge:machina",
         "amount": 8
@@ -427,9 +721,17 @@
       {
         "aspect": "thaumaturge:ordo",
         "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 2
       }
     ],
-    "thaumicenergistics_ce:essentia_cell_workbench": [
+    "thaumicenergisticsce:essentia_cell_workbench": [
       {
         "aspect": "thaumaturge:machina",
         "amount": 6
@@ -441,9 +743,13 @@
       {
         "aspect": "thaumaturge:alkimia",
         "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:cognitio",
+        "amount": 3
       }
     ],
-    "thaumicenergistics_ce:essentia_vibration_chamber": [
+    "thaumicenergisticsce:essentia_vibration_chamber": [
       {
         "aspect": "thaumaturge:machina",
         "amount": 8
@@ -455,9 +761,13 @@
       {
         "aspect": "thaumaturge:alkimia",
         "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:motus",
+        "amount": 4
       }
     ],
-    "thaumicenergistics_ce:alchemy_provider": [
+    "thaumicenergisticsce:alchemy_provider": [
       {
         "aspect": "thaumaturge:machina",
         "amount": 8
@@ -469,9 +779,13 @@
       {
         "aspect": "thaumaturge:permutatio",
         "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:vinculum",
+        "amount": 4
       }
     ],
-    "thaumicenergistics_ce:infusion_provider": [
+    "thaumicenergisticsce:infusion_provider": [
       {
         "aspect": "thaumaturge:machina",
         "amount": 8
@@ -483,9 +797,13 @@
       {
         "aspect": "thaumaturge:alkimia",
         "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:vinculum",
+        "amount": 4
       }
     ],
-    "thaumicenergistics_ce:distillation_encoder": [
+    "thaumicenergisticsce:distillation_encoder": [
       {
         "aspect": "thaumaturge:machina",
         "amount": 8
@@ -497,9 +815,13 @@
       {
         "aspect": "thaumaturge:alkimia",
         "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:sensus",
+        "amount": 4
       }
     ],
-    "thaumicenergistics_ce:occult_monitor": [
+    "thaumicenergisticsce:occult_monitor": [
       {
         "aspect": "thaumaturge:machina",
         "amount": 8
@@ -511,9 +833,17 @@
       {
         "aspect": "thaumaturge:praecantatio",
         "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:cognitio",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 2
       }
     ],
-    "thaumicenergistics_ce:alchemy_provider_connection": [
+    "thaumicenergisticsce:alchemy_provider_connection": [
       {
         "aspect": "thaumaturge:machina",
         "amount": 4
@@ -525,9 +855,17 @@
       {
         "aspect": "thaumaturge:alkimia",
         "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:motus",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:auram",
+        "amount": 1
       }
     ],
-    "thaumicenergistics_ce:gacha_box": [
+    "thaumicenergisticsce:gacha_box": [
       {
         "aspect": "thaumaturge:machina",
         "amount": 12
@@ -539,9 +877,13 @@
       {
         "aspect": "thaumaturge:permutatio",
         "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:desiderium",
+        "amount": 6
       }
     ],
-    "thaumicenergistics_ce:gacha_box_aggregator": [
+    "thaumicenergisticsce:gacha_box_aggregator": [
       {
         "aspect": "thaumaturge:machina",
         "amount": 8
@@ -553,9 +895,17 @@
       {
         "aspect": "thaumaturge:vinculum",
         "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:permutatio",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:desiderium",
+        "amount": 3
       }
     ],
-    "thaumicenergistics_ce:vis_interface": [
+    "thaumicenergisticsce:vis_interface": [
       {
         "aspect": "thaumaturge:auram",
         "amount": 8
@@ -567,9 +917,13 @@
       {
         "aspect": "thaumaturge:vinculum",
         "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
       }
     ],
-    "thaumicenergistics_ce:flux_transfer_interface": [
+    "thaumicenergisticsce:flux_transfer_interface": [
       {
         "aspect": "thaumaturge:vitium",
         "amount": 8
@@ -581,9 +935,13 @@
       {
         "aspect": "thaumaturge:vinculum",
         "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
       }
     ],
-    "thaumicenergistics_ce:focus_aewrench": [
+    "thaumicenergisticsce:focus_aewrench": [
       {
         "aspect": "thaumaturge:instrumentum",
         "amount": 4
@@ -595,9 +953,17 @@
       {
         "aspect": "thaumaturge:permutatio",
         "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 2
       }
     ],
-    "thaumicenergistics_ce:golem_wifi_backpack": [
+    "thaumicenergisticsce:golem_wifi_backpack": [
       {
         "aspect": "thaumaturge:vinculum",
         "amount": 8
@@ -609,9 +975,17 @@
       {
         "aspect": "thaumaturge:motus",
         "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:cognitio",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:auram",
+        "amount": 2
       }
     ],
-    "thaumicenergistics_ce:wireless_connector": [
+    "thaumicenergisticsce:wireless_connector": [
       {
         "aspect": "thaumaturge:vinculum",
         "amount": 4
@@ -623,9 +997,13 @@
       {
         "aspect": "thaumaturge:metallum",
         "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
       }
     ],
-    "thaumicenergistics_ce:arcane_crafting_terminal": [
+    "thaumicenergisticsce:arcane_crafting_terminal": [
       {
         "aspect": "thaumaturge:fabrico",
         "amount": 6
@@ -637,9 +1015,17 @@
       {
         "aspect": "thaumaturge:praecantatio",
         "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 2
       }
     ],
-    "thaumicenergistics_ce:essentia_terminal": [
+    "thaumicenergisticsce:essentia_terminal": [
       {
         "aspect": "thaumaturge:alkimia",
         "amount": 6
@@ -651,9 +1037,17 @@
       {
         "aspect": "thaumaturge:sensus",
         "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:aqua",
+        "amount": 2
       }
     ],
-    "thaumicenergistics_ce:wireless_essentia_terminal": [
+    "thaumicenergisticsce:wireless_essentia_terminal": [
       {
         "aspect": "thaumaturge:alkimia",
         "amount": 6
@@ -669,9 +1063,13 @@
       {
         "aspect": "thaumaturge:potentia",
         "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
       }
     ],
-    "thaumicenergistics_ce:wireless_arcane_crafting_terminal": [
+    "thaumicenergisticsce:wireless_arcane_crafting_terminal": [
       {
         "aspect": "thaumaturge:fabrico",
         "amount": 6
@@ -687,9 +1085,13 @@
       {
         "aspect": "thaumaturge:potentia",
         "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 4
       }
     ],
-    "thaumicenergistics_ce:essentia_level_emitter": [
+    "thaumicenergisticsce:essentia_level_emitter": [
       {
         "aspect": "thaumaturge:alkimia",
         "amount": 4
@@ -701,9 +1103,13 @@
       {
         "aspect": "thaumaturge:ordo",
         "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 3
       }
     ],
-    "thaumicenergistics_ce:storage_casing": [
+    "thaumicenergisticsce:storage_casing": [
       {
         "aspect": "thaumaturge:metallum",
         "amount": 4
@@ -711,9 +1117,13 @@
       {
         "aspect": "thaumaturge:vacuos",
         "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:fabrico",
+        "amount": 2
       }
     ],
-    "thaumicenergistics_ce:diffusion_core": [
+    "thaumicenergisticsce:diffusion_core": [
       {
         "aspect": "thaumaturge:alkimia",
         "amount": 4
@@ -725,9 +1135,13 @@
       {
         "aspect": "thaumaturge:motus",
         "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 2
       }
     ],
-    "thaumicenergistics_ce:coalescence_core": [
+    "thaumicenergisticsce:coalescence_core": [
       {
         "aspect": "thaumaturge:alkimia",
         "amount": 4
@@ -739,9 +1153,13 @@
       {
         "aspect": "thaumaturge:vinculum",
         "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 2
       }
     ],
-    "thaumicenergistics_ce:essentia_access_card": [
+    "thaumicenergisticsce:essentia_access_card": [
       {
         "aspect": "thaumaturge:alkimia",
         "amount": 2
@@ -753,9 +1171,13 @@
       {
         "aspect": "thaumaturge:vinculum",
         "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 1
       }
     ],
-    "thaumicenergistics_ce:vis_connection_card": [
+    "thaumicenergisticsce:vis_connection_card": [
       {
         "aspect": "thaumaturge:auram",
         "amount": 2
@@ -767,9 +1189,17 @@
       {
         "aspect": "thaumaturge:cognitio",
         "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:potentia",
+        "amount": 1
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 1
       }
     ],
-    "thaumicenergistics_ce:storage_component_1k": [
+    "thaumicenergisticsce:storage_component_1k": [
       {
         "aspect": "thaumaturge:vacuos",
         "amount": 4
@@ -787,7 +1217,7 @@
         "amount": 2
       }
     ],
-    "thaumicenergistics_ce:essentia_cell_1k": [
+    "thaumicenergisticsce:essentia_cell_1k": [
       {
         "aspect": "thaumaturge:vacuos",
         "amount": 6
@@ -809,7 +1239,7 @@
         "amount": 4
       }
     ],
-    "thaumicenergistics_ce:storage_component_4k": [
+    "thaumicenergisticsce:storage_component_4k": [
       {
         "aspect": "thaumaturge:vacuos",
         "amount": 6
@@ -827,7 +1257,7 @@
         "amount": 3
       }
     ],
-    "thaumicenergistics_ce:essentia_cell_4k": [
+    "thaumicenergisticsce:essentia_cell_4k": [
       {
         "aspect": "thaumaturge:vacuos",
         "amount": 8
@@ -849,7 +1279,7 @@
         "amount": 4
       }
     ],
-    "thaumicenergistics_ce:storage_component_16k": [
+    "thaumicenergisticsce:storage_component_16k": [
       {
         "aspect": "thaumaturge:vacuos",
         "amount": 8
@@ -867,7 +1297,7 @@
         "amount": 4
       }
     ],
-    "thaumicenergistics_ce:essentia_cell_16k": [
+    "thaumicenergisticsce:essentia_cell_16k": [
       {
         "aspect": "thaumaturge:vacuos",
         "amount": 10
@@ -889,7 +1319,7 @@
         "amount": 4
       }
     ],
-    "thaumicenergistics_ce:storage_component_64k": [
+    "thaumicenergisticsce:storage_component_64k": [
       {
         "aspect": "thaumaturge:vacuos",
         "amount": 10
@@ -907,7 +1337,7 @@
         "amount": 5
       }
     ],
-    "thaumicenergistics_ce:essentia_cell_64k": [
+    "thaumicenergisticsce:essentia_cell_64k": [
       {
         "aspect": "thaumaturge:vacuos",
         "amount": 12
@@ -929,7 +1359,7 @@
         "amount": 4
       }
     ],
-    "thaumicenergistics_ce:storage_component_256k": [
+    "thaumicenergisticsce:storage_component_256k": [
       {
         "aspect": "thaumaturge:vacuos",
         "amount": 12
@@ -947,7 +1377,7 @@
         "amount": 6
       }
     ],
-    "thaumicenergistics_ce:essentia_cell_256k": [
+    "thaumicenergisticsce:essentia_cell_256k": [
       {
         "aspect": "thaumaturge:vacuos",
         "amount": 14
@@ -969,7 +1399,7 @@
         "amount": 4
       }
     ],
-    "thaumicenergistics_ce:essentia_cell_creative": [
+    "thaumicenergisticsce:essentia_cell_creative": [
       {
         "aspect": "thaumaturge:vacuos",
         "amount": 16
@@ -985,9 +1415,13 @@
       {
         "aspect": "thaumaturge:metallum",
         "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 4
       }
     ],
-    "thaumicenergistics_ce:alkusure86fumo": [
+    "thaumicenergisticsce:alkusure86fumo": [
       {
         "aspect": "thaumaturge:humanus",
         "amount": 2
@@ -1001,7 +1435,7 @@
         "amount": 2
       }
     ],
-    "thaumicenergistics_ce:beiwu_cn_fumo": [
+    "thaumicenergisticsce:beiwu_cn_fumo": [
       {
         "aspect": "thaumaturge:humanus",
         "amount": 2
@@ -1015,7 +1449,7 @@
         "amount": 2
       }
     ],
-    "thaumicenergistics_ce:xiao_leng_fumo": [
+    "thaumicenergisticsce:xiao_leng_fumo": [
       {
         "aspect": "thaumaturge:humanus",
         "amount": 2
@@ -1027,6 +1461,416 @@
       {
         "aspect": "thaumaturge:fabrico",
         "amount": 2
+      }
+    ],
+    "thaumicenergisticsce:storage_component_1m": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "megacells"
+        }
+      ],
+      "value": [
+        {
+          "aspect": "thaumaturge:cognitio",
+          "amount": 24
+        },
+        {
+          "aspect": "thaumaturge:vacuos",
+          "amount": 16
+        },
+        {
+          "aspect": "thaumaturge:machina",
+          "amount": 16
+        },
+        {
+          "aspect": "thaumaturge:metallum",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 2
+        }
+      ]
+    },
+    "thaumicenergisticsce:essentia_cell_1m": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "megacells"
+        }
+      ],
+      "value": [
+        {
+          "aspect": "thaumaturge:cognitio",
+          "amount": 24
+        },
+        {
+          "aspect": "thaumaturge:vacuos",
+          "amount": 16
+        },
+        {
+          "aspect": "thaumaturge:machina",
+          "amount": 16
+        },
+        {
+          "aspect": "thaumaturge:metallum",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 2
+        }
+      ]
+    },
+    "thaumicenergisticsce:storage_component_4m": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "megacells"
+        }
+      ],
+      "value": [
+        {
+          "aspect": "thaumaturge:cognitio",
+          "amount": 28
+        },
+        {
+          "aspect": "thaumaturge:vacuos",
+          "amount": 18
+        },
+        {
+          "aspect": "thaumaturge:machina",
+          "amount": 16
+        },
+        {
+          "aspect": "thaumaturge:metallum",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 2
+        }
+      ]
+    },
+    "thaumicenergisticsce:essentia_cell_4m": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "megacells"
+        }
+      ],
+      "value": [
+        {
+          "aspect": "thaumaturge:cognitio",
+          "amount": 28
+        },
+        {
+          "aspect": "thaumaturge:vacuos",
+          "amount": 18
+        },
+        {
+          "aspect": "thaumaturge:machina",
+          "amount": 16
+        },
+        {
+          "aspect": "thaumaturge:metallum",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 2
+        }
+      ]
+    },
+    "thaumicenergisticsce:storage_component_16m": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "megacells"
+        }
+      ],
+      "value": [
+        {
+          "aspect": "thaumaturge:cognitio",
+          "amount": 32
+        },
+        {
+          "aspect": "thaumaturge:vacuos",
+          "amount": 20
+        },
+        {
+          "aspect": "thaumaturge:machina",
+          "amount": 16
+        },
+        {
+          "aspect": "thaumaturge:metallum",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 2
+        }
+      ]
+    },
+    "thaumicenergisticsce:essentia_cell_16m": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "megacells"
+        }
+      ],
+      "value": [
+        {
+          "aspect": "thaumaturge:cognitio",
+          "amount": 32
+        },
+        {
+          "aspect": "thaumaturge:vacuos",
+          "amount": 20
+        },
+        {
+          "aspect": "thaumaturge:machina",
+          "amount": 16
+        },
+        {
+          "aspect": "thaumaturge:metallum",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 2
+        }
+      ]
+    },
+    "thaumicenergisticsce:storage_component_64m": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "megacells"
+        }
+      ],
+      "value": [
+        {
+          "aspect": "thaumaturge:cognitio",
+          "amount": 36
+        },
+        {
+          "aspect": "thaumaturge:vacuos",
+          "amount": 22
+        },
+        {
+          "aspect": "thaumaturge:machina",
+          "amount": 16
+        },
+        {
+          "aspect": "thaumaturge:metallum",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 3
+        }
+      ]
+    },
+    "thaumicenergisticsce:essentia_cell_64m": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "megacells"
+        }
+      ],
+      "value": [
+        {
+          "aspect": "thaumaturge:cognitio",
+          "amount": 36
+        },
+        {
+          "aspect": "thaumaturge:vacuos",
+          "amount": 22
+        },
+        {
+          "aspect": "thaumaturge:machina",
+          "amount": 16
+        },
+        {
+          "aspect": "thaumaturge:metallum",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 3
+        }
+      ]
+    },
+    "thaumicenergisticsce:storage_component_256m": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "megacells"
+        }
+      ],
+      "value": [
+        {
+          "aspect": "thaumaturge:cognitio",
+          "amount": 40
+        },
+        {
+          "aspect": "thaumaturge:vacuos",
+          "amount": 24
+        },
+        {
+          "aspect": "thaumaturge:machina",
+          "amount": 16
+        },
+        {
+          "aspect": "thaumaturge:metallum",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 4
+        }
+      ]
+    },
+    "thaumicenergisticsce:essentia_cell_256m": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "megacells"
+        }
+      ],
+      "value": [
+        {
+          "aspect": "thaumaturge:cognitio",
+          "amount": 40
+        },
+        {
+          "aspect": "thaumaturge:vacuos",
+          "amount": 24
+        },
+        {
+          "aspect": "thaumaturge:machina",
+          "amount": 16
+        },
+        {
+          "aspect": "thaumaturge:metallum",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 4
+        }
+      ]
+    },
+    "thaumicenergisticsce:advanced_storage_casing": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "megacells"
+        }
+      ],
+      "value": [
+        {
+          "aspect": "thaumaturge:metallum",
+          "amount": 8
+        },
+        {
+          "aspect": "thaumaturge:vitreus",
+          "amount": 4
+        },
+        {
+          "aspect": "thaumaturge:vacuos",
+          "amount": 4
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 3
+        }
+      ]
+    },
+    "thaumicenergisticsce:eco_essentia_matrix_housing": [
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:vitreus",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 3
+      }
+    ],
+    "thaumicenergisticsce:eco_essentia_matrix_l4": [
+      {
+        "aspect": "thaumaturge:cognitio",
+        "amount": 24
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 14
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 6
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 2
+      }
+    ],
+    "thaumicenergisticsce:eco_essentia_matrix_l6": [
+      {
+        "aspect": "thaumaturge:cognitio",
+        "amount": 28
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 16
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 12
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 7
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 3
+      }
+    ],
+    "thaumicenergisticsce:eco_essentia_matrix_l9": [
+      {
+        "aspect": "thaumaturge:cognitio",
+        "amount": 32
+      },
+      {
+        "aspect": "thaumaturge:vacuos",
+        "amount": 18
+      },
+      {
+        "aspect": "thaumaturge:machina",
+        "amount": 14
+      },
+      {
+        "aspect": "thaumaturge:metallum",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 4
       }
     ]
   }

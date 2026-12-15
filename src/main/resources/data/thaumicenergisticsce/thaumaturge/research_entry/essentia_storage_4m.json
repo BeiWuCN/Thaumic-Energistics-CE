@@ -1,0 +1,68 @@
+{
+  "category": "thaumicenergisticsce:thaumicenergisticsce",
+  "name": "tc.research_name.ESSENTIA_STORAGE_4M",
+  "parents": [
+    "thaumicenergisticsce:essentia_storage_1m"
+  ],
+  "column": 10,
+  "row": -8,
+  "meta": [
+    "round"
+  ],
+  "icons": [
+    "thaumicenergisticsce:essentia_cell_4m"
+  ],
+  "stages": [
+    {
+      "text": "tc.research_text.ESSENTIA_STORAGE_4M.stage.1",
+      "obtain": [
+        {
+          "items": [
+            "thaumicenergisticsce:storage_component_1m"
+          ],
+          "amount": 4
+        }
+      ],
+      "required_knowledge": [
+        {
+          "type": "observation",
+          "category": "thaumicenergisticsce:thaumicenergisticsce",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "tc.research_text.ESSENTIA_STORAGE_4M.stage.2",
+      "recipes": [
+        "thaumicenergisticsce:storage_component_4m",
+        "thaumicenergisticsce:essentia_cell_4m",
+        "thaumicenergisticsce:essentia_cell_4m_from_casing"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:vacuos",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:alienis",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:tenebrae",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:lux",
+      "amount": 1
+    }
+  ],
+  "complexity": 2,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "megacells"
+    }
+  ]
+}

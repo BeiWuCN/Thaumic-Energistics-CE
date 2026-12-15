@@ -21,7 +21,7 @@ Requires AE2 **26.1.13-beta** and Thaumaturge **1.1.0**, built from source revis
 - Reorganize the research tree and recipe progression. Circuit boards use a dedicated Inscriber press; revise shaped layouts and research gates.
 - Add the infusion-crafted Fluix Brain as forbidden research after the Box of Probability. Normal-brain payout chances range from 45% to 67%; Fluix Brain chances range from 60% to 85%. Existing speed-card timing is preserved.
 - Update machine, GUI, cell, component, core and card artwork. Rebuild the Box of Probability as a complete two-block-tall machine, with a separate upgraded brain model and knowledge-essentia culture liquid.
-- Update to Thaumaturge 1.1.0 APIs and move Java packages to `com.beiwu.thaumicenergistics_ce`.
+- Update to Thaumaturge 1.1.0 APIs and move Java packages to `com.beiwu.thaumicenergisticsce`.
 
 ### Fixes
 - Align all four crystal-growth inventory icons with AE2 by using flat generated item models instead of the crossed world model.
@@ -68,7 +68,7 @@ Requires AE2 **26.1.13-beta** and Thaumaturge **1.1.0**, built from source revis
 - 重排研究树和配方进度，电路板使用专用压印模板，调整有序合成布局及研究门槛。
 - 概率之箱后新增福鲁伊克斯之脑禁忌研究，通过注魔制作。普通脑成功率为 45%～67%，升级后为 60%～85%，保留加速卡原有耗时规则。
 - 更新机器、界面、元件、组件、核心和访问卡美术。概率之箱改为完整的两格高机器，增加升级脑模型和知识源质培养液，英文名改为 Box of Probability。
-- 适配 Thaumaturge 1.1.0，Java 包名迁移至 `com.beiwu.thaumicenergistics_ce`。
+- 适配 Thaumaturge 1.1.0，Java 包名迁移至 `com.beiwu.thaumicenergisticsce`。
 
 ### 修复
 - 四个水晶生长阶段的物品栏图标改用与 AE2 一致的平面物品模型，修正交叉方块模型造成的大小与位置偏差。

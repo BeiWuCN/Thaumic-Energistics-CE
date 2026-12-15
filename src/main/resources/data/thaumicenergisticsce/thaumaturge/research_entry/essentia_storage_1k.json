@@ -1,0 +1,74 @@
+{
+  "category": "thaumicenergisticsce:thaumicenergisticsce",
+  "name": "tc.research_name.ESSENTIASTORAGE1k",
+  "parents": [
+    "thaumicenergisticsce:thaumic_crystal_growth",
+    "~thaumicenergisticsce:thaumic_crystal_circuit"
+  ],
+  "column": 6,
+  "row": -6,
+  "meta": [
+    "round"
+  ],
+  "icons": [
+    "thaumicenergisticsce:storage_component_1k",
+    "thaumicenergisticsce:essentia_cell_1k"
+  ],
+  "stages": [
+    {
+      "text": "tc.research_text.ESSENTIASTORAGE1k.stage.1",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumicenergisticsce:thaumicenergisticsce",
+          "amount": 1
+        }
+      ],
+      "obtain": [
+        {
+          "items": [
+            "thaumicenergisticsce:thaumic_circuit_board"
+          ],
+          "amount": 1
+        },
+        {
+          "items": [
+            "thaumicenergisticsce:thaumic_crystal"
+          ],
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "text": "tc.research_text.ESSENTIASTORAGE1k.stage.2",
+      "recipes": [
+        "thaumicenergisticsce:storage_component_1k",
+        "thaumicenergisticsce:essentia_cell_1k",
+        "thaumicenergisticsce:storage_casing",
+        "thaumicenergisticsce:essentia_cell_1k_from_casing"
+      ],
+      "knowledge": [
+        {
+          "type": "observation",
+          "category": "thaumicenergisticsce:thaumicenergisticsce",
+          "amount": 1
+        }
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:vacuos",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:aer",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:vitreus",
+      "amount": 1
+    }
+  ],
+  "complexity": 1
+}

@@ -1,0 +1,8 @@
+{
+"parent": "ae2:part/display_off",
+"textures": {
+"lightsBright": "thaumicenergisticsce:part/arcane_crafting_terminal/arcane_crafting_overlay3",
+"lightsMedium": "thaumicenergisticsce:part/arcane_crafting_terminal/arcane_crafting_overlay2",
+"lightsDark": "thaumicenergisticsce:part/arcane_crafting_terminal/arcane_crafting_overlay1"
+}
+}

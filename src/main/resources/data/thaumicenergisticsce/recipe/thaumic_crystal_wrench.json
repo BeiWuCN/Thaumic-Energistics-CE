@@ -1,0 +1,19 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "pattern": [
+    "a a",
+    " a ",
+    "a a"
+  ],
+  "key": {
+    "a": "thaumicenergisticsce:thaumic_crystal"
+  },
+  "result": {
+    "id": "thaumicenergisticsce:thaumic_crystal_wrench"
+  },
+  "vis": 1,
+  "crystals": [],
+  "research": {
+    "entry": "thaumicenergisticsce:thaumic_crystal_tools"
+  }
+}
