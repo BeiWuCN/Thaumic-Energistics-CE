@@ -21,7 +21,7 @@ final class EncoderClicks {
         int aspectStart = MenuDistillationEncoder.MENU_ASPECT_START;
         int aspectSlots = MenuDistillationEncoder.ASPECT_SLOTS;
         if (slotId >= aspectStart && slotId < aspectStart + aspectSlots) {
-            int index = slotId - aspectStart;
+            int index = slotId - aspectStart + host.table.scrollOffset();
             if (index < host.table.aspectCount() && host.table.isRevealed(index)) {
                 host.table.select(index);
                 if (player.level().isClientSide()) {

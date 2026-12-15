@@ -1,0 +1,20 @@
+{
+  "values": [
+    "ae2:fluid_cell_housing",
+    "ae2:item_cell_housing",
+    "ae2lt:pigmee_item_cell_housing",
+    "appflux:fe_cell_housing",
+    "megacells:mega_chemical_cell_housing",
+    "megacells:mega_experience_cell_housing",
+    "megacells:mega_fluid_cell_housing",
+    "megacells:mega_item_cell_housing",
+    "megacells:mega_mana_cell_housing",
+    "megacells:mega_soul_cell_housing",
+    "megacells:mega_source_cell_housing",
+    "neoecoae:eco_fe_cell_housing",
+    "neoecoae:eco_fluid_cell_housing",
+    "neoecoae:eco_item_cell_housing",
+    "neoecoae:mega_fluid_cell_housing",
+    "neoecoae:mega_item_cell_housing"
+  ]
+}

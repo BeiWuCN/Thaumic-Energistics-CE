@@ -28,11 +28,13 @@ final class EncoderAspectTable {
 
     private List<Integer> aspectAmounts = List.of();
 
-    private boolean[] revealedWells = new boolean[MenuDistillationEncoder.ASPECT_SLOTS];
+    private boolean[] revealedWells = new boolean[0];
 
     private int revealedTotal;
 
     private int localSelection = -1;
+
+    private int scrollOffset;
 
     private ItemStack lastSourceItem = ItemStack.EMPTY;
 
@@ -73,17 +75,19 @@ final class EncoderAspectTable {
         if (!found.equals(aspects)
                 || !ItemStack.matches(menu.slots.get(MenuDistillationEncoder.MENU_SOURCE).getItem(), lastSourceItem)) {
             localSelection = -1;
+            scrollOffset = 0;
         }
-        aspects = found;
+        aspects = List.copyOf(found);
+        scrollOffset = Math.min(scrollOffset, Math.max(0, aspects.size() - MenuDistillationEncoder.ASPECT_SLOTS));
 
         aspectAmounts = List.copyOf(foundAmounts);
 
         ItemStack source = menu.slots.get(MenuDistillationEncoder.MENU_SOURCE).getItem();
         lastSourceItem = source.copy();
         boolean itemScanned = sourceIsScanned(source);
-        boolean[] revealedWells = new boolean[MenuDistillationEncoder.ASPECT_SLOTS];
+        boolean[] revealedWells = new boolean[aspects.size()];
         int revealedTotal = 0;
-        for (int i = 0; i < MenuDistillationEncoder.ASPECT_SLOTS && i < aspects.size(); i++) {
+        for (int i = 0; i < aspects.size(); i++) {
             if (itemScanned && AspectPoolAccess.isDiscovered(menu.owner, aspects.get(i))) {
                 revealedWells[i] = true;
                 revealedTotal++;
@@ -142,6 +146,14 @@ final class EncoderAspectTable {
         return localSelection;
     }
 
+    int scrollOffset() {
+        return scrollOffset;
+    }
+
+    void setScrollOffset(int offset) {
+        scrollOffset = Math.max(0, Math.min(offset, Math.max(0, aspects.size() - MenuDistillationEncoder.ASPECT_SLOTS)));
+    }
+
     List<Holder<IAspect>> aspects() {
         return aspects;
     }
@@ -161,7 +173,7 @@ final class EncoderAspectTable {
         List<Holder<IAspect>> found = new ArrayList<>();
         List<Integer> amounts = new ArrayList<>();
         for (var entry : composition.entries()) {
-            if (entry.amount() > 0 && found.size() < MenuDistillationEncoder.ASPECT_SLOTS) {
+            if (entry.amount() > 0) {
                 found.add(entry.aspect());
                 amounts.add((int) Math.min(Integer.MAX_VALUE, entry.amount()));
             }

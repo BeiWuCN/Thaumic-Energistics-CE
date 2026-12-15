@@ -1,0 +1,28 @@
+{
+  "values": [
+    "advanced_ae:data_entangler",
+    "advanced_ae:quantum_infusion_bucket",
+    "ae2:debug_eraser",
+    "ae2:debug_item_gen",
+    "ae2:debug_meteorite_placer",
+    "ae2:facade",
+    "ae2:guide",
+    "ae2:light_detector",
+    "ae2:matter_ball",
+    "ae2:missing_content",
+    "ae2:quantum_link",
+    "ae2:tiny_tnt",
+    "ae2:wrapped_generic_stack",
+    "ae2lt:celestweave_conduit",
+    "ae2lt:celestweave_oculus",
+    "ae2lt:celestweave_stride",
+    "ae2lt:charred_ritual_fragment",
+    "ae2lt:floating_matter",
+    "ae2lt:overload_tnt",
+    "ae2lt:research_note",
+    "extendedae:crystal_fixer",
+    "extendedae:me_packing_tape",
+    "extendedae:package",
+    "extendedae:quartz_blend"
+  ]
+}

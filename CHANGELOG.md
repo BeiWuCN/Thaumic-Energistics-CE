@@ -1,3 +1,23 @@
+# 🚨 **I SWEAR ON MY 30 YEARS OF BEING SINGLE — THIS VERSION IS STABLE TAT** 🚨
+
+# Thaumic Energistics CE 2.7.6.9 / Minecraft 26.1.2 / NeoForge
+
+## English
+
+### Changes
+
+- The Distillation Encoder no longer stops at six aspects. When an item has more, the aspect column shows six rows at a time with a scrollbar on its right; scroll with the mouse wheel or drag the scrollbar. Undiscovered aspects stay hidden until you scan them.
+- Expanded item aspect data: existing items now carry up to nine aspect types where appropriate, and more than 1,000 AE2 and addon items now have aspect compositions, assigned by item type (storage, processors, crystals, dusts, and so on).
+- Advancement descriptions now break across lines for easier reading.
+
+## 中文
+
+### 改动
+
+- 蒸馏编码器不再只显示六种要素。物品要素超过六种时，要素列表一次显示六行，右侧带滚动条；可以用滚轮滚动或拖动滚动条。未发现的要素仍会保持隐藏，直到你扫描过它。
+- 扩充物品要素数据：现有物品按需补到了最多九种要素，AE2 及附属模组中超过 1000 件物品也按类别（存储、处理器、水晶、粉末等）补上了要素组成。
+- 进度描述加了换行，读起来更方便。
+
 # Thaumic Energistics CE 2.7.6.8 / Minecraft 26.1.2 / NeoForge
 
 ## English

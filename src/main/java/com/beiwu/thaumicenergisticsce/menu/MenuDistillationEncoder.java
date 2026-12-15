@@ -33,7 +33,8 @@ public class MenuDistillationEncoder extends AbstractContainerMenu implements Di
 
     public static final int IDX_ASPECT_START = 3;
 
-    public static final int ASPECT_SLOTS = BlockEntityDistillationEncoder.MAX_ASPECTS;
+    /** 一屏显示的要素行数；物品实际持有的要素数不设上限。 */
+    public static final int ASPECT_SLOTS = 6;
 
     public static final int IDX_SELECTED = IDX_ASPECT_START + ASPECT_SLOTS;
 
@@ -151,6 +152,14 @@ public class MenuDistillationEncoder extends AbstractContainerMenu implements Di
 
     public int localSelection() {
         return table.localSelection();
+    }
+
+    public int aspectScroll() {
+        return table.scrollOffset();
+    }
+
+    public void setAspectScroll(int offset) {
+        table.setScrollOffset(offset);
     }
 
     @Override
