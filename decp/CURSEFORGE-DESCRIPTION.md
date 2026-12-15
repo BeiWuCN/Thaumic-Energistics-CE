@@ -7,9 +7,7 @@
 <a href="https://neoforged.net/"><img src="https://img.shields.io/badge/Loader-NeoForge-f16436?style=for-the-badge" alt="NeoForge loader" height="28" /></a>
 </p>
 
-![Devices in game](https://raw.githubusercontent.com/BeiWuCN/Thaumic-Energistics-CE/raw/decp/Img/devices-in-game.png)
-
-*In-game showcase from an earlier version; some models have since been updated.*
+![Thaumic Energistics CE in-game showcase](https://raw.githubusercontent.com/BeiWuCN/Thaumic-Energistics-CE/raw/decp/Img/show.png)
 
 Thaumic Energistics CE connects **Thaumaturge** and **Applied Energistics 2**, adding essentia storage, arcane crafting, alchemy and infusion supply, and wireless terminals to the ME network.
 
