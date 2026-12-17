@@ -1,9 +1,9 @@
 {
   "values": [
-    "ae2lt:clear_condensate",
-    "ae2lt:firmament_essence",
-    "ae2lt:firmament_mixture",
-    "ae2lt:rain_condensate",
-    "ae2lt:thunderstorm_condensate"
+    { "id": "ae2lt:clear_condensate", "required": false },
+    { "id": "ae2lt:firmament_essence", "required": false },
+    { "id": "ae2lt:firmament_mixture", "required": false },
+    { "id": "ae2lt:rain_condensate", "required": false },
+    { "id": "ae2lt:thunderstorm_condensate", "required": false }
   ]
 }

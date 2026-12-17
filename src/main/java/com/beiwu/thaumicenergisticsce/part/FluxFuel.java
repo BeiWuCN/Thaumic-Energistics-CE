@@ -1,5 +1,7 @@
 package com.beiwu.thaumicenergisticsce.part;
 
+import com.beiwu.thaumicenergisticsce.compat.thaumaturge.TcAura;
+
 import appeng.api.config.Actionable;
 import appeng.api.config.PowerMultiplier;
 import appeng.api.networking.energy.IEnergyService;
@@ -7,11 +9,8 @@ import appeng.api.networking.security.IActionSource;
 import appeng.api.stacks.AEKey;
 import appeng.api.storage.MEStorage;
 import com.beiwu.thaumicenergisticsce.integration.ae2.bus.EssentiaBusActionSource;
-import java.util.ArrayList;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Block;
 import org.jspecify.annotations.Nullable;
 
 /** AE 先于燃料被取走，任一步失败即交还；不完整的支付买不到东西。 */
@@ -59,11 +58,7 @@ final class FluxFuel {
         }
         long returned = storage.insert(key, amount, Actionable.MODULATE, new EssentiaBusActionSource(source));
         if (returned < amount) {
-            var drops = new ArrayList<ItemStack>();
-            key.addDrops(amount - returned, drops, level, pos);
-            for (var stack : drops) {
-                Block.popResource(level, pos, stack);
-            }
+            TcAura.spillEssentia(level, pos, amount - returned);
         }
     }
 

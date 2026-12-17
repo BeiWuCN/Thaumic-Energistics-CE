@@ -29,6 +29,12 @@ final class GachaCognitio {
     }
 
     /** 储备还能收多少：最多是下一次转动差的那点。 */
+    int drainOnRemoval() {
+        int amount = banked;
+        banked = 0;
+        return amount;
+    }
+
     int room() {
         return GachaOdds.COGNITIO_PER_TURN - banked;
     }

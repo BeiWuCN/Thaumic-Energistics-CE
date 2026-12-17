@@ -1,10 +1,8 @@
 package com.beiwu.thaumicenergisticsce.client.gui;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 
 /**
  * 知识铭刻机的按钮，贴图来自参考构建的两态图集。
@@ -13,10 +11,6 @@ import net.minecraft.resources.ResourceLocation;
  * 标签向下居中两像素，与参考构建一致：原版居中位置太低。
  */
 public class InscriberButton extends Button {
-
-    private static final ResourceLocation TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(
-                    com.beiwu.thaumicenergisticsce.ThEIds.MODID, "textures/gui/button.png");
 
     private static final int SHEET = 32;
     private static final int WIDTH = 32;
@@ -30,22 +24,7 @@ public class InscriberButton extends Button {
     @Override
     protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         int v = isHovered() ? HOVER_V : 0;
-        graphics.blit(TEXTURE, getX(), getY(), 0.0F, (float) v, WIDTH, HEIGHT, SHEET, SHEET);
-        renderLabel(graphics);
-    }
-
-    private void renderLabel(GuiGraphics graphics) {
-        String text = getMessage().getString();
-        if (text.isEmpty()) {
-            return;
-        }
-        var font = Minecraft.getInstance().font;
-        graphics.drawString(
-                font,
-                text,
-                getX() + (WIDTH - font.width(text)) / 2,
-                getY() + 2,
-                0x000000,
-                false);
+        graphics.blit(MachineButtonStyle.TEXTURE, getX(), getY(), 0.0F, (float) v, WIDTH, HEIGHT, SHEET, SHEET);
+        MachineButtonStyle.renderLabel(graphics, this, WIDTH, 2);
     }
 }

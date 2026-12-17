@@ -176,10 +176,9 @@ public record ThEArcanePattern(
 
     /**
      * {@code inputs} 里每个非空条目能不能当网格格位或晶体消耗。
-     * 不查数量：合成前会用实时配方重新匹配。
      */
     public boolean acceptsInputs(List<ItemStack> inputs) {
-        return ArcaneGridMatcher.acceptsInputs(grid, cellTags, crystalItems(), inputs);
+        return ArcaneGridMatcher.acceptsInputs(grid, substitution ? cellTags : List.of(), crystalItems(), inputs);
     }
 
     public static @Nullable ThEArcanePattern fromRecipe(IArcaneRecipe recipe, ItemStack output) {

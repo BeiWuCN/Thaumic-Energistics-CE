@@ -5,6 +5,7 @@ import net.minecraft.nbt.LongTag;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.HolderLookup;
 
+import com.beiwu.thaumicenergisticsce.compat.thaumaturge.TcAura;
 import appeng.api.config.AccessRestriction;
 import appeng.api.config.Actionable;
 import appeng.api.networking.energy.IAEPowerStorage;
@@ -72,8 +73,7 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
     private final AlchemyProviderBuffer buffer = new AlchemyProviderBuffer(this);
 
     /** 自持的 AE，补网格不付的那部分；网格没电就什么都搬不动。 */
-    private double cacheAE;
-    private double pendingEnergyRefund;
+    private final WirelessLinkEnergy linkEnergy = new WirelessLinkEnergy(this::networkEnergy, this::setChanged);
 
     private final ReceiverLinks links = new ReceiverLinks(this);
 
@@ -128,8 +128,7 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
         if (level == null || level.isClientSide()) {
             return TickRateModulation.IDLE;
         }
-        retryEnergyRefund();
-        fillCache();
+        linkEnergy.tick();
         if (!getMainNode().isActive() || !buffer.hasWork()) {
             // 接收方可能已被拆掉，为不存在的接收方付费玩家看不出来。
             if (pruneDeadReceivers()) {
@@ -169,8 +168,11 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
         if (accepted <= 0 || simulate) {
             return accepted;
         }
-        int paid = chargeForLink(accepted);
-        return paid <= 0 ? 0 : buffer.insert(aspect, paid, false);
+        int paid = linkEnergy.charge(accepted);
+        if (paid <= 0) return 0;
+        int inserted = buffer.insert(aspect, paid, false);
+        linkEnergy.refund(paid - inserted);
+        return inserted;
     }
 
     @Override
@@ -241,7 +243,7 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
             if (available <= 0) {
                 return 0;
             }
-            wanted = chargeForLink((int) Math.min(available, amount));
+            wanted = linkEnergy.charge((int) Math.min(available, amount));
             if (wanted <= 0) {
                 return 0;
             }
@@ -250,6 +252,7 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
                 ? Actionable.SIMULATE
                 : Actionable.MODULATE;
         long moved = storage.extract(key, wanted, mode, actionSource);
+        if (!simulate && moved < wanted) linkEnergy.refund(wanted - (int) moved);
         if (!simulate && moved > 0) {
             setChanged();
         }
@@ -258,7 +261,7 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
 
     @Override
     public double getAECurrentPower() {
-        return cacheAE;
+        return linkEnergy.cached();
     }
 
     @Override
@@ -286,71 +289,8 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
         return 0;
     }
 
-    /** 从网格把预留补满：网格付得起是满的，付不起是空的。 */
-    private void fillCache() {
-        if (cacheAE >= AE_CACHE) {
-            return;
-        }
-        IEnergyService energy = networkEnergy();
-        if (energy == null) {
-            return;
-        }
-        cacheAE += energy.extractAEPower(AE_CACHE - cacheAE, Actionable.MODULATE,
-                PowerMultiplier.CONFIG);
-    }
-
-    /** 一次付一个单位，先扣网格，剩下的用预留补；两边都付不出就停。 */
-    private int chargeForLink(int units) {
-        IEnergyService energy = networkEnergy();
-        if (energy == null) {
-            return 0;
-        }
-        int paid = 0;
-        while (paid < units) {
-            double offered = energy.extractAEPower(AE_PER_ESSENTIA, Actionable.SIMULATE,
-                    PowerMultiplier.CONFIG);
-            double shortfall = AE_PER_ESSENTIA - offered;
-            if (shortfall > cacheAE) {
-                break;
-            }
-            if (offered > 0) {
-                energy.extractAEPower(offered, Actionable.MODULATE, PowerMultiplier.CONFIG);
-            }
-            cacheAE -= shortfall;
-            paid++;
-        }
-        return paid;
-    }
-
     boolean canTransfer() {
         return getMainNode().isActive();
-    }
-
-    /**
-     * 链路已按单位收过费、料却没送到，把那份预留退回来。
-     * 退到自持缓存而非网格：下一次补满时网格会自然接管差额，总量不会算重。
-     */
-    void refundLink(int units) {
-        if (units <= 0) {
-            return;
-        }
-        pendingEnergyRefund += units * AE_PER_ESSENTIA;
-        retryEnergyRefund();
-        setChanged();
-    }
-
-    private void retryEnergyRefund() {
-        if (pendingEnergyRefund <= 0) {
-            return;
-        }
-        double retained = Math.min(AE_CACHE - cacheAE, pendingEnergyRefund);
-        cacheAE += retained;
-        pendingEnergyRefund -= retained;
-        IEnergyService energy = networkEnergy();
-        if (energy != null && pendingEnergyRefund > 0) {
-            pendingEnergyRefund = energy.injectPower(pendingEnergyRefund, Actionable.MODULATE);
-        }
-        setChanged();
     }
 
     private @Nullable IGrid networkGrid() {
@@ -359,6 +299,15 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
     }
 
     boolean refundUndelivered(Map<Holder<IAspect>, Integer> pending, Set<Holder<IAspect>> requested) {
+        return returnToNetwork(pending, requested, true);
+    }
+
+    void returnBuffered(Map<Holder<IAspect>, Integer> held) {
+        returnToNetwork(held, Set.of(), false);
+    }
+
+    private boolean returnToNetwork(Map<Holder<IAspect>, Integer> pending, Set<Holder<IAspect>> requested,
+            boolean refundPower) {
         if (pending.isEmpty() || !getMainNode().isActive()) {
             return false;
         }
@@ -384,13 +333,19 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
             } else if (accepted > 0) {
                 entry.setValue(amount - (int) accepted);
             }
-            if (accepted > 0) {
+            if (refundPower && accepted > 0) {
                 // 这份料取走时已按单位扣过费，退回网络就把那份预留还回去，一单位只收一次。
-                refundLink((int) accepted);
+                linkEnergy.refund((int) accepted);
             }
             changed |= accepted > 0;
         }
         return changed;
+    }
+
+    public void releaseOnRemoval() {
+        if (level != null && !level.isClientSide()) {
+            TcAura.spillEssentia(level, worldPosition, buffer.drainOnRemoval());
+        }
     }
 
     private @Nullable MEStorage networkStorage() {
@@ -418,8 +373,8 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
             receivers.add(LongTag.valueOf(pos.asLong()));
         }
         tag.put("LinkedReceivers", receivers);
-        tag.putDouble("CacheAE", cacheAE);
-        tag.putDouble("PendingEnergyRefund", pendingEnergyRefund);
+        tag.putDouble("CacheAE", linkEnergy.cached());
+        tag.putDouble("PendingEnergyRefund", linkEnergy.pendingRefund());
         if (buffer.hasPendingDelivery()) {
             AspectList.CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), buffer.pendingContents())
                     .result().ifPresent(saved -> tag.put("PendingDelivery", saved));
@@ -442,8 +397,7 @@ public class BlockEntityAlchemyProvider extends AENetworkedBlockEntity
         }
         links.replace(positions);
         links.updateIdlePower();
-        cacheAE = tag.getDouble("CacheAE");
-        pendingEnergyRefund = Math.max(0, tag.getDouble("PendingEnergyRefund"));
+        linkEnergy.restore(tag.getDouble("CacheAE"), tag.getDouble("PendingEnergyRefund"));
         buffer.restorePending(tag.contains("PendingDelivery")
                 ? AspectList.CODEC.parse(registries.createSerializationContext(NbtOps.INSTANCE), tag.get("PendingDelivery"))
                         .result().orElse(AspectList.EMPTY)

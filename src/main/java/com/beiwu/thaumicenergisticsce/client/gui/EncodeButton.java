@@ -1,10 +1,8 @@
 package com.beiwu.thaumicenergisticsce.client.gui;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 
 /**
  * 蒸馏编码器的 Encode 按钮，来自参考构建自己的两态贴图。
@@ -13,10 +11,6 @@ import net.minecraft.resources.ResourceLocation;
  * 标签距顶部 3 像素居中，与铭刻机的标签一致。
  */
 public class EncodeButton extends Button {
-
-    private static final ResourceLocation TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(
-                    com.beiwu.thaumicenergisticsce.ThEIds.MODID, "textures/gui/button.png");
 
     private static final int SHEET = 32;
     private static final int WIDTH = 34;
@@ -32,25 +26,10 @@ public class EncodeButton extends Button {
     @Override
     protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         int v = isHovered() && active ? HOVER_V : 0;
-        graphics.blit(TEXTURE, getX(), getY(), WIDTH, HEIGHT, 0.0F, (float) v, FRAME_W, FRAME_H, SHEET, SHEET);
+        graphics.blit(MachineButtonStyle.TEXTURE, getX(), getY(), WIDTH, HEIGHT, 0.0F, (float) v, FRAME_W, FRAME_H, SHEET, SHEET);
         if (!active) {
             graphics.fill(getX(), getY(), getX() + WIDTH, getY() + HEIGHT, 0x8A000000);
         }
-        renderLabel(graphics);
-    }
-
-    private void renderLabel(GuiGraphics graphics) {
-        String text = getMessage().getString();
-        if (text.isEmpty()) {
-            return;
-        }
-        var font = Minecraft.getInstance().font;
-        graphics.drawString(
-                font,
-                text,
-                getX() + (WIDTH - font.width(text)) / 2,
-                getY() + 3,
-                0x000000,
-                false);
+        MachineButtonStyle.renderLabel(graphics, this, WIDTH, 3);
     }
 }

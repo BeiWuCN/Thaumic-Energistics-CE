@@ -39,6 +39,7 @@ import com.beiwu.thaumicenergisticsce.util.ThELog;
 public final class GolemBackpackHandler {
 
     /** 已链接网络的存放位置。与 AE2 存在物品上的结构相同。 */
+    private static final String KEY_BACKPACK = "ThEWirelessBackpackItem";
     static final String KEY_LINK = "ThEWifiBackpackLink";
     static final String KEY_SKIN = "ThEBackpackSkin";
     static final String KEY_FACADE = "ThEBackpackFacade";
@@ -69,7 +70,7 @@ public final class GolemBackpackHandler {
             var slot = TcWand.isWand(held) ? EquipmentSlot.MAINHAND : EquipmentSlot.HEAD;
             if (!event.getLevel().isClientSide() && owns(golem, player)
                     && golem.getItemBySlot(slot).isEmpty()) {
-                golem.setItemSlot(slot, held.split(1));
+                golem.setItemSlot(slot, player.isCreative() ? held.copyWithCount(1) : held.split(1));
                 playEquipSound(golem);
             }
             event.setCancellationResult(InteractionResult.SUCCESS);
@@ -149,7 +150,7 @@ public final class GolemBackpackHandler {
         if (link == null) {
             return;
         }
-        addDrop(event, golem, backpackFor(link));
+        addDrop(event, golem, backpackFor(golem, link));
         ItemStack facade = getFacade(golem);
         if (!facade.isEmpty()) {
             addDrop(event, golem, facade);
@@ -162,8 +163,15 @@ public final class GolemBackpackHandler {
         event.getDrops().add(drop);
     }
 
-    private static ItemStack backpackFor(GlobalPos link) {
-        ItemStack backpack = new ItemStack(TECEItems.GOLEM_WIFI_BACKPACK.get());
+    private static ItemStack backpackFor(EntityThaumaturgeGolem golem, GlobalPos link) {
+        var data = golem.getPersistentData();
+        ItemStack backpack = data.contains(KEY_BACKPACK)
+                ? ItemStack.parse(golem.registryAccess(), data.getCompound(KEY_BACKPACK)).orElse(ItemStack.EMPTY)
+                : ItemStack.EMPTY;
+        if (!backpack.is(TECEItems.GOLEM_WIFI_BACKPACK.get())) {
+            backpack = new ItemStack(TECEItems.GOLEM_WIFI_BACKPACK.get());
+        }
+        backpack.setCount(1);
         backpack.set(AEComponents.WIRELESS_LINK_TARGET, link);
         return backpack;
     }
@@ -179,6 +187,8 @@ public final class GolemBackpackHandler {
             return false;
         }
 
+        golem.getPersistentData().put(KEY_BACKPACK,
+                held.copyWithCount(1).save(golem.registryAccess()));
         setLink(golem, link);
         setSkin(golem, BackpackSkins.Thaumium);
         GolemBackpackTickHandler.syncNow(golem);
@@ -224,7 +234,7 @@ public final class GolemBackpackHandler {
      * 把背包与方块摘下来落在傀儡脚下。方块是玩家花掉的物品，只有主动取下时才看创造模式。
      */
     private static void releasePack(EntityThaumaturgeGolem golem, GlobalPos link, boolean returnFacade) {
-        golem.spawnAtLocation(backpackFor(link));
+        golem.spawnAtLocation(backpackFor(golem, link));
 
         ItemStack facade = getFacade(golem);
         if (returnFacade && !facade.isEmpty()) {
@@ -333,6 +343,7 @@ public final class GolemBackpackHandler {
 
     public static void clear(EntityThaumaturgeGolem golem) {
         CompoundTag data = golem.getPersistentData();
+        data.remove(KEY_BACKPACK);
         data.remove(KEY_LINK);
         data.remove(KEY_SKIN);
         data.remove(KEY_FACADE);

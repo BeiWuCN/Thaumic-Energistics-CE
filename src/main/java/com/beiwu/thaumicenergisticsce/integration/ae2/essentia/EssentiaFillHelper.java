@@ -1,22 +1,25 @@
 package com.beiwu.thaumicenergisticsce.integration.ae2.essentia;
 
-import appeng.api.stacks.AEItemKey;
 import appeng.api.config.Actionable;
 import appeng.api.config.PowerMultiplier;
-import appeng.api.networking.energy.IEnergySource;
-import appeng.api.networking.energy.IEnergyService;
 import appeng.api.implementations.menuobjects.ItemMenuHost;
+import appeng.api.networking.energy.IEnergyService;
+import appeng.api.networking.energy.IEnergySource;
+import appeng.api.networking.security.IActionSource;
+import appeng.api.stacks.AEItemKey;
+import appeng.api.storage.MEStorage;
 import appeng.items.tools.powered.WirelessTerminalItem;
 import appeng.menu.me.common.MEStorageMenu;
-import appeng.api.networking.security.IActionSource;
-import appeng.api.storage.MEStorage;
-import appeng.api.storage.StorageHelper;
+import com.beiwu.thaumicenergisticsce.compat.thaumaturge.TcAura;
+import com.beiwu.thaumicenergisticsce.compat.thaumaturge.TcRegistry;
+import com.beiwu.thaumicenergisticsce.integration.ae2.AEssentiaKey;
+import com.beiwu.thaumicenergisticsce.integration.ae2.AEssentiaKeyType;
+import com.beiwu.thaumicenergisticsce.util.ThELog;
 import com.leclowndu93150.thaumaturge.api.aspect.AspectInstance;
 import com.leclowndu93150.thaumaturge.api.aspect.AspectList;
 import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.api.essentia.EssentiaCapabilities;
 import com.leclowndu93150.thaumaturge.api.essentia.IItemEssentia;
-import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
@@ -25,10 +28,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
-import com.beiwu.thaumicenergisticsce.compat.thaumaturge.TcRegistry;
-import com.beiwu.thaumicenergisticsce.integration.ae2.AEssentiaKey;
-import com.beiwu.thaumicenergisticsce.integration.ae2.AEssentiaKeyType;
-import com.beiwu.thaumicenergisticsce.util.ThELog;
 
 /**
  * 在容器物品与 ME 网络之间搬源质，移植自参考构建的 {@code EssentiaFillHelper}。
@@ -61,7 +60,7 @@ public final class EssentiaFillHelper {
      * 不留半个状态。
      */
     public static @Nullable ItemStack takeFilledPhial(
-            Level level, MEStorage storage, IActionSource source, Player player, ResourceLocation aspectId) {
+            Level level, MEStorage storage, IEnergySource energy, IActionSource source, Player player, ResourceLocation aspectId) {
         if (aspectId == null) {
             return null;
         }
@@ -88,7 +87,10 @@ public final class EssentiaFillHelper {
             return null;
         }
 
+        double cost = extractionCost(key, PHIAL_CAPACITY) + 1.0;
+        if (!payExtraction(player, energy, source, cost)) return null;
         if (storage.extract(emptyPhial, 1, Actionable.MODULATE, source) < 1) {
+            refundPower(player, energy, source, PowerMultiplier.CONFIG.multiply(cost));
             // 模拟之后又抽不到：网络变了。此刻一点源质都还没扣，直接退出。
             log("take {} refused: the empty phial vanished between the check and the take", aspectId);
             tell(player, "thaumicenergisticsce.gui.essentia.no_empty_phial");
@@ -96,6 +98,7 @@ public final class EssentiaFillHelper {
         }
         long taken = storage.extract(key, PHIAL_CAPACITY, Actionable.MODULATE, source);
         if (taken < PHIAL_CAPACITY) {
+            refundPower(player, energy, source, PowerMultiplier.CONFIG.multiply(cost));
             if (storage.insert(emptyPhial, 1, Actionable.MODULATE, source) < 1) {
                 give(player, emptyPhial.toStack());
             }
@@ -135,7 +138,6 @@ public final class EssentiaFillHelper {
         long available = storage.extract(key, Long.MAX_VALUE, Actionable.SIMULATE, source);
         if (available <= 0) {
             log("fill {} refused: the network reports {} available for {}", aspectId, available, key);
-            dumpEssentia(storage);
             tell(player, "thaumicenergisticsce.gui.essentia.network_empty", key.getId().toString());
             return ItemStack.EMPTY;
         }
@@ -162,8 +164,11 @@ public final class EssentiaFillHelper {
                 tell(player, "thaumicenergisticsce.gui.essentia.phial_needs", PHIAL_CAPACITY, available);
                 return ItemStack.EMPTY;
             }
+            double cost = extractionCost(key, PHIAL_CAPACITY);
+            if (!payExtraction(player, energy, source, cost)) return ItemStack.EMPTY;
             long taken = storage.extract(key, PHIAL_CAPACITY, Actionable.MODULATE, source);
             if (taken < PHIAL_CAPACITY) {
+                refundPower(player, energy, source, PowerMultiplier.CONFIG.multiply(cost));
                 // 把已取出的部分放回去，别让部分抽取销毁源质。
                 if (taken > 0) {
                     returnEssentia(player, storage, key, taken, source);
@@ -185,7 +190,10 @@ public final class EssentiaFillHelper {
             return ItemStack.EMPTY;
         }
         long wanted = Math.min(available, JAR_CAPACITY);
+        double cost = extractionCost(key, wanted);
+        if (!payExtraction(player, energy, source, cost)) return ItemStack.EMPTY;
         long taken = storage.extract(key, wanted, Actionable.MODULATE, source);
+        refundPower(player, energy, source, PowerMultiplier.CONFIG.multiply(extractionCost(key, wanted - taken)));
         if (taken <= 0) {
             log("fill {} refused: the network gave none of the {} offered", aspectId, wanted);
             tell(player, "thaumicenergisticsce.gui.essentia.network_empty", key.getId().toString());
@@ -193,6 +201,7 @@ public final class EssentiaFillHelper {
         }
         Holder<IAspect> aspect = AEssentiaKeyType.aspectOf(level, aspectId);
         if (aspect == null) {
+            refundPower(player, energy, source, PowerMultiplier.CONFIG.multiply(extractionCost(key, taken)));
             returnEssentia(player, storage, key, taken, source);
             log("fill {} refused: the id resolves to no aspect in this level", aspectId);
             tell(player, "thaumicenergisticsce.gui.essentia.no_aspect", aspectId.toString());
@@ -203,6 +212,7 @@ public final class EssentiaFillHelper {
         // 而且要在手牌堆缩小之前取到：取不到时源质还能退回网络，之后就只能白丢。
         IItemEssentia filledView = filled.getCapability(EssentiaCapabilities.CONTAINER);
         if (filledView == null) {
+            refundPower(player, energy, source, PowerMultiplier.CONFIG.multiply(extractionCost(key, taken)));
             returnEssentia(player, storage, key, taken, source);
             return ItemStack.EMPTY;
         }
@@ -211,39 +221,16 @@ public final class EssentiaFillHelper {
         return filled;
     }
 
-    private static void log(String message, Object... args) {
-        ThELog.LOG.info("[essentia-terminal] " + message, args);
+    static void log(String message, Object... args) {
+        ThELog.LOG.debug("[essentia-terminal] " + message, args);
     }
 
-    /**
-     * 拒绝同时告诉玩家和日志。罐子看起来一直满，跟手势没跑过一模一样，
-     * 分不清就只能每次都出声。
-     */
-    private static void tell(Player player, String key, Object... args) {
+    static void tell(Player player, String key, Object... args) {
         player.displayClientMessage(Component.translatable(key, args), true);
     }
 
-    /**
-     * 打印存储服务声称持有的东西。排查用：屏幕列出几十种要素，
-     * 而服务端的 available-stacks 调用除最后一次存入外全答 0。
-     */
-    public static void dumpEssentia(MEStorage storage) {
-        int total = 0;
-        int aspects = 0;
-        for (var entry : storage.getAvailableStacks()) {
-            total++;
-            if (entry.getKey() instanceof AEssentiaKey) {
-                aspects++;
-                if (aspects <= 24) {
-                    log("  network holds {} x {}", entry.getLongValue(), entry.getKey());
-                }
-            }
-        }
-        log("  network holds {} aspects, and {} keys in all", aspects, total);
-    }
-
     public record DepositResult(ItemStack remaining, List<ItemStack> overflow) {
-        private static DepositResult unchanged(ItemStack stack) {
+        static DepositResult unchanged(ItemStack stack) {
             return new DepositResult(stack, List.of());
         }
     }
@@ -254,113 +241,24 @@ public final class EssentiaFillHelper {
             IActionSource source,
             Player player,
             ItemStack stack) {
-        if (!isSupportedContainer(stack)) {
-            log("deposit refused: {} is not a jar or a phial", stack.getItem());
-            return null;
-        }
-        IItemEssentia container = stack.getCapability(EssentiaCapabilities.CONTAINER);
-        if (container == null) {
-            log("deposit refused: {} carries no essentia container capability", stack.getItem());
-            return null;
-        }
-        int count = stack.getCount();
-        if (count <= 0) {
-            return DepositResult.unchanged(stack);
-        }
-        AspectList aspects = container.getAspects();
-        if (aspects == null || aspects.isEmpty()) {
-            log("deposit refused: {} x{} reports no aspects at all ({})", stack.getItem(), count, aspects);
-            return DepositResult.unchanged(stack);
-        }
-        log("deposit asked: {} x{} holds {}", stack.getItem(), count, aspects);
-
-        List<AEssentiaKey> keys = new ArrayList<>(aspects.size());
-        List<Long> totals = new ArrayList<>(aspects.size());
-        for (AspectInstance entry : aspects.entries()) {
-            int perItem = entry.amount();
-            if (perItem <= 0) {
-                continue;
-            }
-            ResourceLocation id = entry.aspect().unwrapKey().map(key -> key.location()).orElse(null);
-            if (id == null) {
-                log("deposit refused: {} is not backed by the registry, so it has no id to store",
-                        entry.aspect());
-                return DepositResult.unchanged(stack);
-            }
-            long total = (long) perItem * count;
-            long accepted = storage.insert(AEssentiaKey.of(id), total, Actionable.SIMULATE, source);
-            if (accepted < total) {
-                log("deposit refused: the network takes {} of the {} it was asked for {}", accepted, total, id);
-                tell(player, "thaumicenergisticsce.gui.essentia.network_full");
-                return DepositResult.unchanged(stack);
-            }
-            keys.add(AEssentiaKey.of(id));
-            totals.add(total);
-        }
-        if (keys.isEmpty()) {
-            return DepositResult.unchanged(stack);
-        }
-
-        double requiredPower = 0;
-        for (int i = 0; i < keys.size(); i++) {
-            requiredPower += totals.get(i) / Math.max(1.0, keys.get(i).getAmountPerOperation());
-        }
-        if (energy.extractAEPower(requiredPower, Actionable.SIMULATE, PowerMultiplier.CONFIG) + 1.0e-6 < requiredPower) {
-            tell(player, "thaumicenergisticsce.gui.essentia.no_power");
-            return DepositResult.unchanged(stack);
-        }
-
-        long[] inserted = new long[keys.size()];
-        double[] paid = new double[keys.size()];
-        for (int i = 0; i < keys.size(); i++) {
-            int entry = i;
-            IEnergySource trackedEnergy = (amount, mode, multiplier) -> {
-                double extracted = energy.extractAEPower(amount, mode, multiplier);
-                if (mode == Actionable.MODULATE) {
-                    paid[entry] += multiplier.multiply(extracted);
-                }
-                return extracted;
-            };
-            long moved = StorageHelper.poweredInsert(trackedEnergy, storage, keys.get(i), totals.get(i), source);
-            inserted[i] = moved;
-            if (moved < totals.get(i)) {
-                log("deposit stopped: only {} of {} {} made it in", moved, totals.get(i), keys.get(i));
-                boolean restored = true;
-                for (int j = 0; j <= i; j++) {
-                    if (inserted[j] == 0) {
-                        continue;
-                    }
-                    long withdrawn = storage.extract(keys.get(j), inserted[j], Actionable.MODULATE, source);
-                    inserted[j] -= Math.clamp(withdrawn, 0L, inserted[j]);
-                    restored &= inserted[j] == 0;
-                }
-                tell(player, "thaumicenergisticsce.gui.essentia.no_power");
-                double refund = 0;
-                for (int j = 0; j <= i; j++) {
-                    double retainedCost = inserted[j] / Math.max(1.0, keys.get(j).getAmountPerOperation());
-                    refund += Math.max(0, paid[j] - PowerMultiplier.CONFIG.multiply(retainedCost));
-                }
-                refundDepositPower(player, energy, source, refund);
-                return restored ? DepositResult.unchanged(stack) : remainingContainers(stack, aspects, keys, inserted);
-            }
-        }
-
-        log("deposit ok: {} key(s) of {} x{} moved into the network", keys.size(), stack.getItem(), count);
-        ItemStack empty = stack.copyWithCount(1);
-        ItemStack labels = TcRegistry.detachJarLabels(empty);
-        empty.getCapability(EssentiaCapabilities.CONTAINER).setAspects(AspectList.EMPTY);
-        empty.setCount(Math.min(count, empty.getMaxStackSize()));
-        List<ItemStack> overflow = new ArrayList<>();
-        for (int left = count - empty.getCount(); left > 0; ) {
-            int batch = Math.min(left, empty.getMaxStackSize());
-            overflow.add(empty.copyWithCount(batch));
-            left -= batch;
-        }
-        if (!labels.isEmpty()) overflow.add(labels.copyWithCount(count));
-        return new DepositResult(empty, List.copyOf(overflow));
+        return EssentiaDeposit.emptyIntoNetwork(storage, energy, source, player, stack);
     }
 
-    private static void refundDepositPower(Player player, IEnergySource energy, IActionSource source, double refund) {
+    static double extractionCost(AEssentiaKey key, long amount) {
+        return amount / Math.max(1.0, key.getAmountPerOperation());
+    }
+
+    private static boolean payExtraction(Player player, IEnergySource energy, IActionSource source, double cost) {
+        if (energy.extractAEPower(cost, Actionable.SIMULATE, PowerMultiplier.CONFIG) + 1.0e-6 >= cost) {
+            double paid = energy.extractAEPower(cost, Actionable.MODULATE, PowerMultiplier.CONFIG);
+            if (paid + 1.0e-6 >= cost) return true;
+            refundPower(player, energy, source, PowerMultiplier.CONFIG.multiply(paid));
+        }
+        tell(player, "thaumicenergisticsce.gui.essentia.no_power");
+        return false;
+    }
+
+    static void refundPower(Player player, IEnergySource energy, IActionSource source, double refund) {
         if (refund <= 0) {
             return;
         }
@@ -378,44 +276,6 @@ public final class EssentiaFillHelper {
                 }
             });
         }
-    }
-
-    private static DepositResult remainingContainers(
-            ItemStack original, AspectList contents, List<AEssentiaKey> keys, long[] inserted) {
-        List<AspectInstance> entries = contents.entries().stream().filter(entry -> entry.amount() > 0).toList();
-        long[] remaining = new long[keys.size()];
-        for (int i = 0; i < remaining.length; i++) {
-            remaining[i] = (long) entries.get(i).amount() * original.getCount() - inserted[i];
-        }
-        List<ItemStack> containers = new ArrayList<>();
-        int labels = 0;
-        for (int item = 0; item < original.getCount(); item++) {
-            AspectList left = AspectList.EMPTY;
-            for (int i = 0; i < remaining.length; i++) {
-                int amount = (int) Math.min(entries.get(i).amount(), remaining[i]);
-                if (amount > 0) {
-                    left = left.add(entries.get(i).aspect(), amount);
-                    remaining[i] -= amount;
-                }
-            }
-            ItemStack container = original.copyWithCount(1);
-            if (left.isEmpty()) {
-                labels += TcRegistry.detachJarLabels(container).getCount();
-            }
-            container.getCapability(EssentiaCapabilities.CONTAINER).setAspects(left);
-            ItemStack previous = containers.isEmpty() ? ItemStack.EMPTY : containers.getLast();
-            if (!previous.isEmpty() && ItemStack.isSameItemSameComponents(previous, container)
-                    && previous.getCount() < previous.getMaxStackSize()) {
-                previous.grow(1);
-            } else {
-                containers.add(container);
-            }
-        }
-        ItemStack first = containers.removeFirst();
-        if (labels > 0) {
-            containers.add(TcRegistry.jarLabels(labels));
-        }
-        return new DepositResult(first, List.copyOf(containers));
     }
 
     private static @Nullable AspectList contents(ItemStack stack) {
@@ -437,9 +297,7 @@ public final class EssentiaFillHelper {
         long returned = storage.insert(key, amount, Actionable.MODULATE,
                 new com.beiwu.thaumicenergisticsce.integration.ae2.bus.EssentiaBusActionSource(source));
         if (returned < amount) {
-            List<ItemStack> recovered = new ArrayList<>();
-            key.addDrops(amount - returned, recovered, player.level(), player.blockPosition());
-            recovered.forEach(stack -> give(player, stack));
+            TcAura.spillEssentia(player.level(), player.blockPosition(), amount - returned);
         }
     }
 

@@ -1,6 +1,5 @@
 package com.beiwu.thaumicenergisticsce.integration.jade;
 
-import appeng.api.integrations.igtooltip.PartTooltips;
 import appeng.api.integrations.igtooltip.providers.ServerDataProvider;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -22,10 +21,6 @@ public final class FluxTransferStatusProvider
     public static final String TAG_WORKING = "Working";
 
     private FluxTransferStatusProvider() {}
-
-    public static void register() {
-        PartTooltips.addServerData(PartFluxTransferInterface.class, INSTANCE);
-    }
 
     @Override
     public void provideServerData(Player player, PartFluxTransferInterface part, CompoundTag tag) {

@@ -25,7 +25,6 @@ import com.beiwu.thaumicenergisticsce.client.gui.ScreenEssentiaLevelEmitter;
 import com.beiwu.thaumicenergisticsce.client.gui.ScreenEssentiaTerminal;
 import com.beiwu.thaumicenergisticsce.client.gui.ScreenEssentiaResonanceChamber;
 import com.beiwu.thaumicenergisticsce.client.gui.ScreenKnowledgeInscriber;
-import com.beiwu.thaumicenergisticsce.client.jade.FluxTransferTooltip;
 import com.beiwu.thaumicenergisticsce.client.render.ArcaneAssemblerRenderer;
 import com.beiwu.thaumicenergisticsce.client.render.EssentiaKeyRenderHandler;
 import com.beiwu.thaumicenergisticsce.client.render.GachaBoxRenderer;
@@ -106,8 +105,6 @@ public final class ClientSetup {
         event.enqueueWork(() -> {
             AEKeyRendering.register(
                     AEssentiaKeyType.INSTANCE, AEssentiaKey.class, new EssentiaKeyRenderHandler());
-            // tooltip 的绘制一半；服务端一半在 mod 构造函数里注册。
-            FluxTransferTooltip.register();
             var standardCell = ThEIds.id("block/drive/cells/essentia_cell");
             var megaCell = ThEIds.id("block/drive/cells/mega_essentia_cell");
             for (var item : BuiltInRegistries.ITEM) {

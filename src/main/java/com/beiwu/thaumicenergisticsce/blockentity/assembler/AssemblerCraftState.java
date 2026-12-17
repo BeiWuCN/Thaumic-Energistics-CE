@@ -26,6 +26,18 @@ final class AssemblerCraftState {
     private static final String TAG_HELD_INPUTS = "HeldInputs";
 
     private boolean crafting;
+    // After payment the held stack is the undelivered output, never the spent ingredients.
+    private boolean delivering;
+
+    boolean delivering() {
+        return delivering;
+    }
+
+    void startDelivery(ItemStack output) {
+        heldInputs.clear();
+        heldInputs.add(output);
+        delivering = true;
+    }
     private int craftTicks;
 
     private @Nullable ThEArcanePattern currentPattern;
@@ -126,6 +138,7 @@ final class AssemblerCraftState {
     }
 
     void reset() {
+        delivering = false;
         crafting = false;
         craftTicks = 0;
         currentPattern = null;
@@ -137,6 +150,7 @@ final class AssemblerCraftState {
     }
 
     void begin(ThEArcanePattern pattern, int price, List<ItemStack> crystals, int[] required) {
+        delivering = false;
         crafting = true;
         lastRefusal = null;
         lastWait = null;
@@ -149,6 +163,7 @@ final class AssemblerCraftState {
     }
 
     void readNbt(CompoundTag tag, HolderLookup.Provider registries) {
+        delivering = tag.getBoolean("Delivering");
         crafting = tag.getBoolean("Crafting");
         craftTicks = tag.getInt("CraftTicks");
         craftPrice = tag.getInt(TAG_CRAFT_PRICE);
@@ -159,6 +174,7 @@ final class AssemblerCraftState {
     }
 
     void writeNbt(CompoundTag tag, HolderLookup.Provider registries) {
+        tag.putBoolean("Delivering", delivering);
         tag.putBoolean("Crafting", crafting);
         tag.putInt("CraftTicks", craftTicks);
         // 随合成保存；重载后完成它只需要这个标签和产物槽。

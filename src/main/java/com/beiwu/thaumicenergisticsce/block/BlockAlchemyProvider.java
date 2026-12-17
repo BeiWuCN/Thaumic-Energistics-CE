@@ -2,6 +2,7 @@ package com.beiwu.thaumicenergisticsce.block;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -34,6 +35,15 @@ public class BlockAlchemyProvider extends ThEBaseEntityBlock {
     @Override
     protected MapCodec<? extends BlockAlchemyProvider> codec() {
         return CODEC;
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean movedByPiston) {
+        if (!level.isClientSide() && !next.is(this)
+                && level.getBlockEntity(pos) instanceof BlockEntityAlchemyProvider provider) {
+            provider.releaseOnRemoval();
+        }
+        super.onRemove(state, level, pos, next, movedByPiston);
     }
 
     @Override

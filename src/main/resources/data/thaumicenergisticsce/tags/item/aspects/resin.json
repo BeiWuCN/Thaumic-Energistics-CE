@@ -1,6 +1,6 @@
 {
   "values": [
-    "appflux:harden_insulating_resin",
-    "appflux:insulating_resin"
+    { "id": "appflux:harden_insulating_resin", "required": false },
+    { "id": "appflux:insulating_resin", "required": false }
   ]
 }

@@ -19,7 +19,6 @@ import com.beiwu.thaumicenergisticsce.menu.slot.ContainerSlot;
 import com.beiwu.thaumicenergisticsce.network.EssentiaDepositPayload;
 import com.beiwu.thaumicenergisticsce.network.EssentiaFillPayload;
 import com.beiwu.thaumicenergisticsce.network.EssentiaPhialTakePayload;
-import com.beiwu.thaumicenergisticsce.util.ThELog;
 
 /**
  * 两个带罐与药瓶手势的终端界面共用这一套。手势要读鼠标落在哪一格，
@@ -55,8 +54,6 @@ import com.beiwu.thaumicenergisticsce.util.ThELog;
 public abstract class ScreenEssentiaTerminalBase<M extends MenuEssentiaTerminalBase>
         extends MEStorageScreen<M> {
 
-    /** 两个界面共用这个日志标签，手势代码只有一份。 */
-    protected static final String TAG = "[essentia-terminal] ";
 
     protected ScreenEssentiaTerminalBase(
             M menu, Inventory playerInventory, Component title, ScreenStyle style) {
@@ -82,7 +79,6 @@ public abstract class ScreenEssentiaTerminalBase<M extends MenuEssentiaTerminalB
             // 会把光标里的容器交给容器策略，服务端那边已经拦了；这里再挡一下，
             // 免得界面看起来能操作、点下去却没动静。
             if (holdsContainerOverEssentia(hit)) {
-                log("gesture blocked: no essentia access card in the terminal");
                 Player player = menu.getPlayerInventory().player;
                 player.displayClientMessage(
                         Component.translatable("thaumicenergisticsce.gui.essentia.needs_access_card"), true);
@@ -109,33 +105,6 @@ public abstract class ScreenEssentiaTerminalBase<M extends MenuEssentiaTerminalB
     }
 
     @Override
-    public void init() {
-        super.init();
-        logUpgradePanelOnce();
-    }
-
-    /**
-     * 升级槽由 AE2 的 {@code UpgradesPanel} 画而不是样式里的 slot 声明，
-     * 面板本身依赖 {@code menu.getSlots(UPGRADE)} 非空。这两个数任一个是 0，
-     * 界面上就一个升级槽都看不到——不打印就只能靠猜。每个屏幕类只报一次。
-     */
-    private static final java.util.Set<Class<?>> REPORTED = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
-
-    private void logUpgradePanelOnce() {
-        if (!REPORTED.add(getClass())) {
-            return;
-        }
-        var upgradeSlots = menu.getSlots(appeng.menu.SlotSemantics.UPGRADE);
-        var host = menu.getHost();
-        long enabled = upgradeSlots.stream()
-                .filter(s -> !(s instanceof appeng.menu.slot.AppEngSlot appEng) || appEng.isSlotEnabled())
-                .count();
-        ThELog.LOG.info(TAG + "{}: upgrade slots in menu = {} (enabled {}), host = {}, host inventory size = {}",
-                getClass().getSimpleName(), upgradeSlots.size(), enabled,
-                host.getClass().getSimpleName(), host.getUpgrades().size());
-    }
-
-    @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         // shift+滚轮也是存放路径：AE2 把对网格的滚动换成 MEInteractionPacket 的
         // ROLL_DOWN，而它会“Insert 1 of the carried stack into the network”。
@@ -143,8 +112,6 @@ public abstract class ScreenEssentiaTerminalBase<M extends MenuEssentiaTerminalB
         // 不带 shift 的滚动只是滚列表，拦了反而滚不动。
         if (essentiaGesturesAtAll() && isHoldingContainer() && hasShiftDown()
                 && slotAt(mouseX, mouseY) instanceof RepoSlot) {
-            log("shift+scroll blocked: the cursor holds {}",
-                    menu.getCarried().getHoverName().getString());
             menu.getPlayerInventory().player.displayClientMessage(
                     Component.translatable("thaumicenergisticsce.gui.essentia.store_with_right_click"), true);
             return true;
@@ -174,8 +141,6 @@ public abstract class ScreenEssentiaTerminalBase<M extends MenuEssentiaTerminalB
                     // 算不出来就别发：-1 与服务端的 CURSOR 撞车，会把光标上的东西倒了。
                     return false;
                 }
-                log("deposit requested: {} from menu slot {}",
-                        inSlot.getHoverName().getString(), where);
                 depositPressed = true;
                 PacketDistributor.sendToServer(new EssentiaDepositPayload(menu.containerId, where));
                 return true;
@@ -192,7 +157,6 @@ public abstract class ScreenEssentiaTerminalBase<M extends MenuEssentiaTerminalB
         ItemStack container = heldContainer();
         if (hit instanceof RepoSlot && container != null) {
             if (!EssentiaFillHelper.isContainerEmpty(container)) {
-                log("deposit requested: {} from {}", container.getHoverName().getString(), heldName());
                 depositPressed = true;
                 PacketDistributor.sendToServer(new EssentiaDepositPayload(menu.containerId, whereHeld()));
                 return true;
@@ -216,8 +180,6 @@ public abstract class ScreenEssentiaTerminalBase<M extends MenuEssentiaTerminalB
             // 当普通物品一下存掉（PICKUP_OR_SET_DOWN → putCarriedItemIntoNetwork(false)）。
             // 流体的桶被这么存进去玩家不心疼，安瓿里装着刚取出来的源质。
             if (isHoldingContainer()) {
-                log("left-click blocked: {} over a non-essentia row",
-                        menu.getCarried().getHoverName().getString());
                 menu.getPlayerInventory().player.displayClientMessage(
                         Component.translatable("thaumicenergisticsce.gui.essentia.store_with_right_click"), true);
                 return true;
@@ -231,14 +193,12 @@ public abstract class ScreenEssentiaTerminalBase<M extends MenuEssentiaTerminalB
             // 判据与 MEStorageScreen#shouldCraftOnClick 一致，只差光标为空这一条——
             // heldContainer 先看光标，能走到这里光标一定是空的。
             if (isViewOnlyCraftable() || (entry.getStoredAmount() == 0L && entry.isCraftable())) {
-                log("craft click: {} requested from the terminal", key.getId());
                 menu.handleInteraction(entry.getSerial(), InventoryAction.AUTO_CRAFT);
                 return true;
             }
             // 桶同款：空手点源质行，直接从网络取一个空瓶灌满。
             // 装不出来时服务端只回一句提示，不扣源质。
             // shift 不参与：AE2 的桶路径也是一次一瓶，不因为按了 shift 就连抽一背包。
-            log("phial take requested: {}", key.getId());
             PacketDistributor.sendToServer(new EssentiaPhialTakePayload(menu.containerId, key.getId()));
             return true;
         }
@@ -246,9 +206,6 @@ public abstract class ScreenEssentiaTerminalBase<M extends MenuEssentiaTerminalB
             AEssentiaKey key = (AEssentiaKey) entry.getWhat();
             // 按住 shift 就把这次点击变成整叠手持物品：装满网络付得起的量，
             // 付不起的留在原处。
-            log("fill requested: {} into the {} of {} from {}", key.getId(),
-                    container.getHoverName().getString(),
-                    heldName(), hasShiftDown() ? "the whole held stack" : "one item");
             PacketDistributor.sendToServer(new EssentiaFillPayload(
                     menu.containerId, key.getId(), whereHeld(), container, hasShiftDown()));
             return true;
@@ -257,7 +214,6 @@ public abstract class ScreenEssentiaTerminalBase<M extends MenuEssentiaTerminalB
         // 玩家再点一下源质行（想取第二瓶）就把刚取的那瓶倒回网络了。
         // 本模组的约定是左键装、右键倒（满瓶右键由本类发 deposit 倒空）。
         // 源质行上左键什么也不做，但得说一声，否则看起来像卡住了。
-        log("left-click ignored: {} is full, emptying is a right-click", container.getHoverName().getString());
         menu.getPlayerInventory().player.displayClientMessage(
                 Component.translatable("thaumicenergisticsce.gui.essentia.empty_with_right_click"), true);
         return true;
@@ -290,9 +246,6 @@ public abstract class ScreenEssentiaTerminalBase<M extends MenuEssentiaTerminalB
         return !carried.isEmpty() && EssentiaFillHelper.isSupportedContainer(carried);
     }
 
-    private static void log(String message, Object... args) {        ThELog.LOG.info(TAG + message, args);
-    }
-
     private ItemStack heldContainer() {
         ItemStack carried = menu.getCarried();
         if (!carried.isEmpty()) {
@@ -304,10 +257,5 @@ public abstract class ScreenEssentiaTerminalBase<M extends MenuEssentiaTerminalB
 
     private int whereHeld() {
         return menu.getCarried().isEmpty() ? ContainerSlot.MAIN_HAND : ContainerSlot.CURSOR;
-    }
-
-    /** {@link #whereHeld()} 的位置写成文字，给日志行用。 */
-    private String heldName() {
-        return menu.getCarried().isEmpty() ? "the main hand" : "the cursor";
     }
 }

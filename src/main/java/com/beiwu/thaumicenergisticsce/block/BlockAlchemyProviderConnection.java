@@ -130,7 +130,7 @@ public class BlockAlchemyProviderConnection extends ThEBaseEntityBlock {
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!level.isClientSide() && !newState.is(this)
                 && level.getBlockEntity(pos) instanceof BlockEntityAlchemyProviderConnection receiver) {
-            receiver.releasePendingDelivery();
+            receiver.releaseOnRemoval();
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
     }

@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Set;
 import java.util.Map;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -53,6 +54,19 @@ final class AlchemyProviderBuffer {
 
     boolean hasPendingDelivery() {
         return !pendingDelivery.isEmpty();
+    }
+
+    int drainOnRemoval() {
+        provider.refundUndelivered(pendingDelivery, Set.of());
+        return drain(buffer, provider) + drain(pendingDelivery, null);
+    }
+
+    static int drain(Map<Holder<IAspect>, Integer> contents, @Nullable BlockEntityAlchemyProvider target) {
+        if (contents.isEmpty()) return 0;
+        var held = new HashMap<>(contents);
+        contents.clear();
+        if (target != null) target.returnBuffered(held);
+        return held.values().stream().mapToInt(Integer::intValue).sum();
     }
 
     AspectList pendingContents() {

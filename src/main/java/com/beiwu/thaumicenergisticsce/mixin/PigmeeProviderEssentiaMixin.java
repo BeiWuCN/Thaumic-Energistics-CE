@@ -1,5 +1,7 @@
 package com.beiwu.thaumicenergisticsce.mixin;
 
+import com.beiwu.thaumicenergisticsce.integration.ae2.EssentiaRemoval;
+
 import appeng.api.inventories.InternalInventory;
 import appeng.api.crafting.IPatternDetails;
 import appeng.api.stacks.KeyCounter;
@@ -91,8 +93,10 @@ public abstract class PigmeeProviderEssentiaMixin extends AENetworkedBlockEntity
     private void tce$load(CompoundTag input, HolderLookup.Provider registries, CallbackInfo ci) {
         ((IUpgradeInventory) essentiaCardInventory()).readFromNBT(input, "tceEssentiaCard", registries);
     }
-    @Inject(method = "addAdditionalDrops", at = @At("TAIL"))
+    @Inject(method = "addAdditionalDrops", at = @At("HEAD"))
     private void tce$drop(Level level, BlockPos pos, List<ItemStack> drops, CallbackInfo ci) {
+        EssentiaRemoval.drain(this, getMainNode().getNode(), appeng.api.networking.security.IActionSource.ofMachine(this),
+                essentiaBuffer(), null);
         var card = essentiaCardInventory().getStackInSlot(0);
         if (!card.isEmpty()) drops.add(card.copy());
     }

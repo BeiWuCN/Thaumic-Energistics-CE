@@ -1,0 +1,30 @@
+{
+  "values": [
+    "thaumicenergisticsce:essentia_cell_1k",
+    "thaumicenergisticsce:essentia_cell_4k",
+    "thaumicenergisticsce:essentia_cell_16k",
+    "thaumicenergisticsce:essentia_cell_64k",
+    "thaumicenergisticsce:essentia_cell_256k",
+    {
+      "id": "thaumicenergisticsce:essentia_cell_1m",
+      "required": false
+    },
+    {
+      "id": "thaumicenergisticsce:essentia_cell_4m",
+      "required": false
+    },
+    {
+      "id": "thaumicenergisticsce:essentia_cell_16m",
+      "required": false
+    },
+    {
+      "id": "thaumicenergisticsce:essentia_cell_64m",
+      "required": false
+    },
+    {
+      "id": "thaumicenergisticsce:essentia_cell_256m",
+      "required": false
+    },
+    "thaumicenergisticsce:essentia_cell_creative"
+  ]
+}

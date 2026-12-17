@@ -20,10 +20,7 @@
                                       "conditions":  {
                                                          "items":  [
                                                                        {
-                                                                           "items":  [
-                                                                                         "thaumicenergisticsce:storage_casing",
-                                                                                         "thaumicenergisticsce:advanced_storage_casing"
-                                                                                     ]
+                                                                           "items":  "#thaumicenergisticsce:advancement/storage_casing"
                                                                        }
                                                                    ]
                                                      }

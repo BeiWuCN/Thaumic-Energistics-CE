@@ -104,7 +104,10 @@ neoForge {
     }
 }
 
-sourceSets.main.resources { srcDir 'src/generated/resources' }
+sourceSets.main.resources {
+    srcDir 'src/generated/resources'
+    exclude '.cache/**'
+}
 
 // Curios requires this resource path; generate it without adding repository directories.
 def curioItems = ["${mod_id}:wireless_essentia_terminal", "${mod_id}:wireless_arcane_crafting_terminal"]

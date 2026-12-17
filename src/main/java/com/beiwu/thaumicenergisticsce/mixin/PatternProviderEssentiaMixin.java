@@ -1,4 +1,6 @@
 package com.beiwu.thaumicenergisticsce.mixin;
+
+import com.beiwu.thaumicenergisticsce.integration.ae2.EssentiaRemoval;
 import com.beiwu.thaumicenergisticsce.config.ThEConfig;
 
 import appeng.api.config.Actionable;
@@ -56,10 +58,7 @@ public abstract class PatternProviderEssentiaMixin implements EssentiaPatternPro
             int slots, CallbackInfo ci) {
         var returnGate = (com.beiwu.thaumicenergisticsce.integration.ae2.patternprovider.EssentiaReturnGate)
                 returnInv;
-        returnGate.setEssentiaGate(this::essentiaEnabled);
-        returnGate.setEssentiaChangeListener(() ->
-                ((com.beiwu.thaumicenergisticsce.integration.ae2.patternprovider.EssentiaProviderReturn)
-                        essentiaReturnStorage()).inventoryChanged());
+        bindEssentiaReturn(returnGate);
     }
 
     @Override
@@ -91,14 +90,7 @@ public abstract class PatternProviderEssentiaMixin implements EssentiaPatternPro
                 ? net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(icon.getItem()).getNamespace()
                 : net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(
                         host.getBlockEntity().getBlockState().getBlock()).getNamespace();
-        return switch (namespace) {
-            case "ae2" -> com.beiwu.thaumicenergisticsce.config.ThEConfig.PATTERN_PROVIDER_AE2.get();
-            case "extendedae" -> com.beiwu.thaumicenergisticsce.config.ThEConfig.PATTERN_PROVIDER_EXTENDED_AE.get();
-            case "extendedae_plus" -> com.beiwu.thaumicenergisticsce.config.ThEConfig.PATTERN_PROVIDER_EXTENDED_AE_PLUS.get();
-            case "advanced_ae" -> com.beiwu.thaumicenergisticsce.config.ThEConfig.PATTERN_PROVIDER_ADVANCED_AE.get();
-            case "ae2lt" -> com.beiwu.thaumicenergisticsce.config.ThEConfig.PATTERN_PROVIDER_LIGHTNING.get();
-            default -> false;
-        };
+        return EssentiaPatternProvider.supportsNamespace(namespace);
     }
 
     @Override
@@ -125,8 +117,13 @@ public abstract class PatternProviderEssentiaMixin implements EssentiaPatternPro
         tce$sendRequest = input.hasUUID("teceSendRequest") ? input.getUUID("teceSendRequest") : null;
     }
 
-    @Inject(method = "addDrops", at = @At("TAIL"))
+    @Inject(method = "addDrops", at = @At("HEAD"))
     private void tce$drop(List<ItemStack> drops, CallbackInfo ci) {
+        var buffer = essentiaBuffer();
+        EssentiaRemoval.drain(host.getBlockEntity(), mainNode.getNode(), actionSource, buffer, sendList);
+        if (buffer != returnInv) {
+            EssentiaRemoval.drain(host.getBlockEntity(), mainNode.getNode(), actionSource, returnInv, null);
+        }
         var card = essentiaCardInventory().getStackInSlot(0);
         if (!card.isEmpty()) drops.add(card.copy());
     }

@@ -22,10 +22,6 @@ import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.api.recipe.ArcaneCraftCost;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
-import java.util.WeakHashMap;
-import appeng.menu.locator.MenuHostLocator;
-import java.util.LinkedHashMap;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -38,13 +34,10 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 import com.beiwu.thaumicenergisticsce.recipe.arcane.ArcaneTerminalHost;
-import com.beiwu.thaumicenergisticsce.recipe.arcane.EssentiaCrystals;
 import com.beiwu.thaumicenergisticsce.recipe.arcane.TerminalAuraPayment;
 import com.beiwu.thaumicenergisticsce.compat.thaumaturge.TcWorkbench;
 import com.beiwu.thaumicenergisticsce.registry.TECEItems;
 import com.beiwu.thaumicenergisticsce.menu.slot.ArcaneCraftingResultSlot;
-import com.beiwu.thaumicenergisticsce.menu.slot.CrystalSlot;
-import com.beiwu.thaumicenergisticsce.menu.slot.WandSlot;
 import com.beiwu.thaumicenergisticsce.network.ArcaneCraftCostPayload;
 import com.beiwu.thaumicenergisticsce.part.PartArcaneCraftingTerminal;
 
@@ -63,25 +56,11 @@ public class MenuArcaneCraftingTerminal extends MenuEssentiaTerminalBase
 
     public static final int GRID_SIZE = PartArcaneCraftingTerminal.GRID_SIZE;
 
-
     public static final SlotSemantic CRYSTALS_LEFT =
             SlotSemantics.register("THAUMICENERGISTICS_CRYSTALS_LEFT", true);
 
     public static final SlotSemantic CRYSTALS_RIGHT =
             SlotSemantics.register("THAUMICENERGISTICS_CRYSTALS_RIGHT", true);
-
-    // 网格底部锚在 26,158，三列一行，取自屏幕样式。
-    private static final int GRID_X = 26;
-    private static final int GRID_Y = 96;
-    private static final int GRID_PITCH = 18;
-    private static final int GRID_COLS = 3;
-    private static final int RESULT_X = 134;
-    private static final int RESULT_Y = 96;
-    private static final int WAND_X = 116;
-    private static final int WAND_Y = 114;
-
-    private static final int CRYSTALS_LEFT_X = 8;
-    private static final int CRYSTALS_RIGHT_X = 80;
 
     private final @Nullable PartArcaneCraftingTerminal part;
 
@@ -126,11 +105,8 @@ public class MenuArcaneCraftingTerminal extends MenuEssentiaTerminalBase
 
     private static final String CRYSTAL_FIRST_PREFERENCE = "thaumicenergisticsce:arcane_crystal_first";
     private static final String ACTION_FILL_RECIPE_MAX = "fillRecipeMax";
-    private record PendingCrystalFill(MenuHostLocator locator, String recipeId, long until,
-            List<AutoCraftEntry> ingredients) {}
-
-    private static final WeakHashMap<ServerPlayer, PendingCrystalFill> PENDING_CRYSTAL_FILLS = new WeakHashMap<>();
-    private static final int PENDING_CRYSTAL_FILL_TICKS = 20 * 300;
+    private final ArcaneTerminalUpgrades upgrades;
+    private final ArcaneRecipeFill recipeFill = new ArcaneRecipeFill(this);
     private static final String ACTION_QUEUE_CRYSTALS = "queueRecipeCrystals";
     private static final String ACTION_FILL_CRYSTALS = "fillRecipeCrystals";
     private static final String ACTION_TOGGLE_PAYMENT = "togglePayment";
@@ -143,6 +119,7 @@ public class MenuArcaneCraftingTerminal extends MenuEssentiaTerminalBase
     public MenuArcaneCraftingTerminal(
             MenuType<?> menuType, int id, Inventory playerInventory, ITerminalHost host) {
         super(menuType, id, playerInventory, host, false);
+        this.upgrades = new ArcaneTerminalUpgrades(host);
         this.part = host instanceof ArcaneTerminalHost arcane ? arcane.arcaneTerminal() : null;
         this.auraPayer = host instanceof IPortableTerminal portable ? portable : null;
         var wireless = host instanceof com.beiwu.thaumicenergisticsce.item.WirelessArcaneCraftingHost w ? w : null;
@@ -164,39 +141,7 @@ public class MenuArcaneCraftingTerminal extends MenuEssentiaTerminalBase
         crystalFallback.setFilter(placeholdersTakeNothing);
         wandFallback.setFilter(placeholdersTakeNothing);
 
-        // 1. 工作台合成单元。
-        for (int i = 0; i < GRID_SIZE; i++) {
-            int column = i % GRID_COLS;
-            int row = i / GRID_COLS;
-            Slot cell = addSlot(new AppEngSlot(craftingGrid, i), SlotSemantics.CRAFTING_GRID);
-            // AE2 随后会用屏幕样式覆盖这些值；先设一次，覆盖之前读槽位才正常。
-            cell.x = GRID_X + column * GRID_PITCH;
-            cell.y = GRID_Y + row * GRID_PITCH;
-        }
-
-        // 2. 法杖槽，[STORAGE] 类型；AE2 对工具没有语义，这个槽只管摆放和 shift 点击。
-        //    只收法杖，规则与容器上的过滤器一致：见 [WandSlot]。
-        Slot wandSlot = addSlot(
-                new WandSlot(wandInventory, PartArcaneCraftingTerminal.WAND_SLOT),
-                SlotSemantics.STORAGE);
-        wandSlot.x = WAND_X;
-        wandSlot.y = WAND_Y;
-
-        // 3. 六个水晶槽，网格每侧竖排三个，各自绑死 Thaumaturge 元要素顺序里的一位。
-        // 网格里的水晶按两份计；见 [CrystalSlot]。
-        for (int i = 0; i < PartArcaneCraftingTerminal.CRYSTAL_COLUMN; i++) {
-            Slot slot = addSlot(new CrystalSlot(crystals, i, aspectOf(i)), CRYSTALS_LEFT);
-            slot.x = CRYSTALS_LEFT_X;
-            slot.y = GRID_Y + i * GRID_PITCH;
-        }
-        for (int i = 0; i < PartArcaneCraftingTerminal.CRYSTAL_COLUMN; i++) {
-            int index = PartArcaneCraftingTerminal.CRYSTAL_COLUMN + i;
-            Slot slot = addSlot(new CrystalSlot(crystals, index, aspectOf(index)), CRYSTALS_RIGHT);
-            slot.x = CRYSTALS_RIGHT_X;
-            slot.y = GRID_Y + i * GRID_PITCH;
-        }
-
-        // 4. 结果槽，排在它要读的存储、能量、网格之后。
+        ArcaneTerminalSlots.add(this::addSlot, craftingGrid, wandInventory, crystals);
         this.resultSlot = new ArcaneCraftingResultSlot(
                 playerInventory.player,
                 getActionSource(),
@@ -206,8 +151,7 @@ public class MenuArcaneCraftingTerminal extends MenuEssentiaTerminalBase
                 this,
                 part);
         addSlot(resultSlot, SlotSemantics.CRAFTING_RESULT);
-        resultSlot.x = RESULT_X;
-        resultSlot.y = RESULT_Y;
+        ArcaneTerminalSlots.positionResult(resultSlot);
 
         // 5. 玩家槽位，最后加，且只加一次；父类调用传 [createPlayerSlots] = false。
         createPlayerInventorySlots(playerInventory);
@@ -227,7 +171,6 @@ public class MenuArcaneCraftingTerminal extends MenuEssentiaTerminalBase
         registerClientAction(ACTION_RETURN_TO_INVENTORY, () -> returnCraftingGrid(false));
     }
 
-
     /**
      * 与 AE2 自己的 {@code WirelessCraftingTermMenu} 同构：节点就是宿主的那颗 ——
      * 无线终端是访问点所在的网格，放置式是部件自己的网格。
@@ -240,12 +183,9 @@ public class MenuArcaneCraftingTerminal extends MenuEssentiaTerminalBase
 
     @Override
     public void startAutoCrafting(List<AutoCraftEntry> entries) {
-        if (getPlayer() instanceof net.minecraft.server.level.ServerPlayer player && canCraft()) {
-            var pending = PENDING_CRYSTAL_FILLS.get(player);
-            if (pending != null && Objects.equals(getLocator(), pending.locator())) {
-                PENDING_CRYSTAL_FILLS.put(player, new PendingCrystalFill(
-                        pending.locator(), pending.recipeId(), pending.until(), List.copyOf(entries)));
-            }
+        if (getPlayer() instanceof ServerPlayer player && player.containerMenu == this
+                && isValidMenu() && stillValid(player) && canCraft()) {
+            recipeFill.track(player, entries);
             appeng.menu.me.crafting.CraftConfirmMenu.openWithCraftingList(
                     getActionHost(), player, getLocator(), entries);
         }
@@ -272,7 +212,7 @@ public class MenuArcaneCraftingTerminal extends MenuEssentiaTerminalBase
         if (!isClientSide()) essentiaAccessEnabled = com.beiwu.thaumicenergisticsce.config.ThEConfig.ARCANE_ESSENTIA_ACCESS.get();
         updateUpgradeSlotVisibility();
         super.broadcastChanges();
-        completeQueuedCrystalFill();
+        recipeFill.completeQueuedCrystalFill();
         if (resultSlot == null) {
             return;
         }
@@ -295,16 +235,7 @@ public class MenuArcaneCraftingTerminal extends MenuEssentiaTerminalBase
     }
 
     public void updateUpgradeSlotVisibility() {
-        var slots = getSlots(SlotSemantics.UPGRADE);
-        int hidden = -1;
-        if (!essentiaAccessEnabled) {
-            int limit = getHost() instanceof com.beiwu.thaumicenergisticsce.item.WirelessArcaneCraftingHost
-                    ? Math.min(2, slots.size()) : slots.size();
-            for (int i = limit - 1; i >= 0; i--) {
-                if (!slots.get(i).hasItem()) { hidden = i; break; }
-            }
-        }
-        for (int i = 0; i < slots.size(); i++) ((AppEngSlot) slots.get(i)).setSlotEnabled(i != hidden);
+        upgrades.updateVisibility(getSlots(SlotSemantics.UPGRADE), essentiaAccessEnabled);
     }
 
     private void chargeWand() {
@@ -319,6 +250,31 @@ public class MenuArcaneCraftingTerminal extends MenuEssentiaTerminalBase
             if (charged != wand) wandInventory.setItemDirect(0, charged);
             return;
         }
+    }
+
+    @Override
+    public ItemStack quickMoveStack(Player player, int index) {
+        Slot source = slots.get(index);
+        ItemStack stack = source.getItem();
+        if (!isPlayerSideSlot(source) || !stack.is(TECEItems.VIS_CONNECTION_CARD.get())) {
+            return super.quickMoveStack(player, index);
+        }
+        if (isClientSide() || !source.mayPickup(player)) {
+            return ItemStack.EMPTY;
+        }
+
+        // A rejected card must not fall through to AE2's general slot search.
+        for (Slot slot : getSlots(SlotSemantics.UPGRADE)) {
+            if (slot.isActive() && !slot.hasItem() && slot.mayPlace(stack)) {
+                ItemStack card = stack.copyWithCount(1);
+                slot.safeInsert(card.copy());
+                if (ItemStack.matches(slot.getItem(), card)) {
+                    source.remove(1);
+                    break;
+                }
+            }
+        }
+        return ItemStack.EMPTY;
     }
 
     @Override
@@ -339,219 +295,31 @@ public class MenuArcaneCraftingTerminal extends MenuEssentiaTerminalBase
     public void fillRecipeMax(String recipeId) {
         if (isClientSide()) {
             sendClientAction(ACTION_FILL_RECIPE_MAX, recipeId);
-            return;
+        } else {
+            recipeFill.cancelQueuedCrystalFill();
+            recipeFill.fillRecipeMax(recipeId);
         }
-        if (!isValidMenu() || !stillValid(getPlayer()) || !canCraft() || resultSlot == null
-                || !resultSlot.matchesTransferredRecipe(recipeId)) {
-            return;
-        }
-
-        var byItem = new LinkedHashMap<AEItemKey, List<Integer>>();
-        int batches = Integer.MAX_VALUE;
-        for (int slot = 0; slot < craftingGrid.size(); slot++) {
-            ItemStack stack = craftingGrid.getStackInSlot(slot);
-            var key = AEItemKey.of(stack);
-            if (key != null) {
-                byItem.computeIfAbsent(key, ignored -> new ArrayList<>()).add(slot);
-                batches = Math.min(batches, stack.getMaxStackSize());
-            }
-        }
-        if (byItem.isEmpty()) {
-            return;
-        }
-
-        Inventory playerInventory = getPlayerInventory();
-        for (var entry : byItem.entrySet()) {
-            var key = entry.getKey();
-            var slots = entry.getValue();
-            int needed = extraIngredientsFor(slots, batches);
-            long available = StorageHelper.poweredExtraction(
-                    energySource, storage, key, needed, getActionSource(), Actionable.SIMULATE);
-            for (int slot = 0; slot < Inventory.INVENTORY_SIZE && available < needed; slot++) {
-                ItemStack stack = playerInventory.getItem(slot);
-                if (key.equals(AEItemKey.of(stack))) {
-                    available += stack.getCount();
-                }
-            }
-            while (batches > 1 && extraIngredientsFor(slots, batches) > available) {
-                batches--;
-            }
-        }
-
-        for (int batch = 2; batch <= batches; batch++) {
-            for (var entry : byItem.entrySet()) {
-                var key = entry.getKey();
-                for (int slot : entry.getValue()) {
-                    ItemStack stack = craftingGrid.getStackInSlot(slot);
-                    if (stack.getCount() >= batch) {
-                        continue;
-                    }
-                    if (!takeExtraIngredient(playerInventory, key)) {
-                        fillRecipeCrystals(recipeId, batch - 1);
-                        broadcastChanges();
-                        return;
-                    }
-                    craftingGrid.setItemDirect(slot, stack.copyWithCount(stack.getCount() + 1));
-                }
-            }
-        }
-        fillRecipeCrystals(recipeId, batches);
-        broadcastChanges();
-    }
-
-    private int extraIngredientsFor(List<Integer> slots, int batches) {
-        int needed = 0;
-        for (int slot : slots) {
-            needed += Math.max(0, batches - craftingGrid.getStackInSlot(slot).getCount());
-        }
-        return needed;
-    }
-
-    private boolean takeExtraIngredient(Inventory inventory, AEItemKey key) {
-        if (StorageHelper.poweredExtraction(energySource, storage, key, 1, getActionSource()) > 0) {
-            return true;
-        }
-        for (int slot = 0; slot < Inventory.INVENTORY_SIZE; slot++) {
-            if (key.equals(AEItemKey.of(inventory.getItem(slot)))) {
-                return !inventory.removeItem(slot, 1).isEmpty();
-            }
-        }
-        return false;
     }
 
     public void queueRecipeCrystals(String recipeId) {
         if (isClientSide()) {
             sendClientAction(ACTION_QUEUE_CRYSTALS, recipeId);
-        } else if (getPlayer() instanceof ServerPlayer player && isValidMenu()
-                && stillValid(player) && canCraft() && getLocator() != null && !recipeId.isBlank()) {
-            PENDING_CRYSTAL_FILLS.put(player, new PendingCrystalFill(
-                    getLocator(), recipeId, player.level().getGameTime() + PENDING_CRYSTAL_FILL_TICKS, List.of()));
+        } else {
+            recipeFill.queueRecipeCrystals(recipeId);
         }
-    }
-
-    private void completeQueuedCrystalFill() {
-        if (!(getPlayer() instanceof ServerPlayer player) || resultSlot == null || player.tickCount % 10 != 0) {
-            return;
-        }
-        var pending = PENDING_CRYSTAL_FILLS.get(player);
-        if (pending == null) {
-            return;
-        }
-        if (player.level().getGameTime() > pending.until()) {
-            PENDING_CRYSTAL_FILLS.remove(player);
-            return;
-        }
-        if (Objects.equals(getLocator(), pending.locator()) && isValidMenu() && stillValid(player)
-                && canCraft() && recoverCraftedIngredients(pending)
-                && resultSlot.matchesTransferredRecipe(pending.recipeId())) {
-            PENDING_CRYSTAL_FILLS.remove(player);
-            fillRecipeCrystals(pending.recipeId(), 1);
-        }
-    }
-
-    private boolean recoverCraftedIngredients(PendingCrystalFill pending) {
-        if (resultSlot.matchesTransferredRecipe(pending.recipeId())) {
-            return true;
-        }
-        var node = getGridNode();
-        if (node == null || pending.ingredients().isEmpty()) {
-            return false;
-        }
-        var proposed = new ArrayList<ItemStack>(craftingGrid.size());
-        for (int slot = 0; slot < craftingGrid.size(); slot++) {
-            proposed.add(craftingGrid.getStackInSlot(slot));
-        }
-        var missing = new LinkedHashMap<Integer, AEItemKey>();
-        var counts = new LinkedHashMap<AEItemKey, Integer>();
-        for (var entry : pending.ingredients()) {
-            if (node.getGrid().getCraftingService().isRequesting(entry.what())) {
-                return false;
-            }
-            for (int slot : entry.slots()) {
-                ItemStack existing = proposed.get(slot);
-                if (existing.isEmpty()) {
-                    proposed.set(slot, entry.what().toStack());
-                    missing.put(slot, entry.what());
-                    counts.merge(entry.what(), 1, Integer::sum);
-                } else if (!entry.what().equals(AEItemKey.of(existing))) {
-                    return false;
-                }
-            }
-        }
-        if (!resultSlot.matchesTransferredRecipe(pending.recipeId(), proposed)) {
-            return false;
-        }
-        for (var entry : counts.entrySet()) {
-            if (StorageHelper.poweredExtraction(energySource, storage, entry.getKey(), entry.getValue(),
-                    getActionSource(), Actionable.SIMULATE) < entry.getValue()) {
-                return false;
-            }
-        }
-        for (var entry : missing.entrySet()) {
-            if (!takeExtraIngredient(getPlayerInventory(), entry.getValue())) {
-                return false;
-            }
-            craftingGrid.setItemDirect(entry.getKey(), entry.getValue().toStack());
-        }
-        return true;
     }
 
     public void fillRecipeCrystals(String recipeId) {
         if (isClientSide()) {
             sendClientAction(ACTION_FILL_CRYSTALS, recipeId);
-            return;
+        } else {
+            recipeFill.cancelQueuedCrystalFill();
+            recipeFill.fillRecipeCrystals(recipeId, 1);
         }
-        fillRecipeCrystals(recipeId, 1);
     }
 
-    private void fillRecipeCrystals(String recipeId, int batches) {
-        if (!isValidMenu() || !stillValid(getPlayer()) || !canCraft() || resultSlot == null) {
-            return;
-        }
-
-        boolean changed = false;
-        var slots = crystalSlots();
-        for (var entry : resultSlot.crystalsForTransfer(recipeId).entries()) {
-            var aspect = entry.aspect().unwrapKey().orElse(null);
-            if (aspect == null) {
-                continue;
-            }
-            ItemStack crystal = EssentiaCrystals.create(entry.aspect(), 1);
-            var key = AEItemKey.of(crystal);
-            if (key == null) {
-                continue;
-            }
-            for (Slot slot : slots) {
-                if (!(slot instanceof CrystalSlot target) || !aspect.equals(target.requiredAspect())
-                        || !target.mayPlace(crystal)) {
-                    continue;
-                }
-                ItemStack existing = target.getItem();
-                if (!existing.isEmpty() && !ItemStack.isSameItemSameComponents(existing, crystal)) {
-                    break;
-                }
-                int wanted = (int) Math.min((long) entry.amount() * batches, target.getMaxStackSize(crystal)) - existing.getCount();
-                if (wanted > 0) {
-                    long moved = StorageHelper.poweredExtraction(energySource, storage, key, wanted, getActionSource());
-                    var inventory = getPlayerInventory();
-                    for (int i = 0; i < Inventory.INVENTORY_SIZE && moved < wanted; i++) {
-                        if (key.equals(AEItemKey.of(inventory.getItem(i)))) {
-                            moved += inventory.removeItem(i, wanted - (int) moved).getCount();
-                        }
-                    }
-                    if (moved > 0) {
-                        // Commit the accepted amount directly to the checked slot. No refund is needed.
-                        crystals.setItemDirect(target.getContainerSlot(),
-                                crystal.copyWithCount(existing.getCount() + (int) moved));
-                        changed = true;
-                    }
-                }
-                break;
-            }
-        }
-        if (changed) {
-            broadcastChanges();
-        }
+    long extractIngredient(AEItemKey key, long amount, Actionable mode) {
+        return StorageHelper.poweredExtraction(energySource, storage, key, amount, getActionSource(), mode);
     }
 
     public void returnCraftingGrid(boolean toNetwork) {
@@ -563,6 +331,7 @@ public class MenuArcaneCraftingTerminal extends MenuEssentiaTerminalBase
             return;
         }
 
+        recipeFill.cancelQueuedCrystalFill();
         var playerInventory = new PlayerInternalInventory(getPlayerInventory());
         boolean movedAny = returnSlots(craftingGrid, playerInventory, toNetwork);
         movedAny |= returnSlots(crystals, playerInventory, toNetwork);
@@ -617,13 +386,7 @@ public class MenuArcaneCraftingTerminal extends MenuEssentiaTerminalBase
     }
 
     private int craftInputSignature() {
-        ItemStack card = ItemStack.EMPTY;
-        for (ItemStack upgrade : getHost().getUpgrades()) {
-            if (upgrade.is(TECEItems.VIS_CONNECTION_CARD.get())) {
-                card = upgrade;
-                break;
-            }
-        }
+        ItemStack card = upgrades.visCard();
         var node = getGridNode();
         return runtime.inputSignature(
                 getPlayer(), node == null ? null : node.getGrid(), craftingGrid, crystals, wandInventory, card, availableAuraVis);
@@ -682,13 +445,12 @@ public class MenuArcaneCraftingTerminal extends MenuEssentiaTerminalBase
                 : ArcaneCraftCostPayload.of(containerId, cost.wandCentivis(), cost.crystalsNeeded()));
     }
 
-
     /** 权限只看终端物品升级槽里那张卡，别处一概不读。 */
     @Override
     protected boolean essentiaAccessGranted() {
         // 玩家看到的就是宿主自己的升级栏；AE2 菜单按它构建。
         return (isClientSide() ? essentiaAccessEnabled : com.beiwu.thaumicenergisticsce.config.ThEConfig.ARCANE_ESSENTIA_ACCESS.get())
-                && getHost().getUpgrades().isInstalled(TECEItems.ESSENTIA_ACCESS_CARD.get());
+                && upgrades.hasEssentiaCard();
     }
 
     /** 屏幕问它只为隐藏手势；服务端在动东西之前会再问一次。 */

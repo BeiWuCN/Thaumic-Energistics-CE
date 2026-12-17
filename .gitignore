@@ -44,3 +44,5 @@ LICENSE-ORIGINAL-MIT
 porting/
 config-examples/
 /.run/
+
+/src/generated/resources/.cache/

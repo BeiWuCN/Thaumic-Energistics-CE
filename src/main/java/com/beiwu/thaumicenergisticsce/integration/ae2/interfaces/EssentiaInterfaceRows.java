@@ -1,20 +1,11 @@
 package com.beiwu.thaumicenergisticsce.integration.ae2.interfaces;
 
-import appeng.api.config.Actionable;
-import appeng.api.networking.security.IActionSource;
 import appeng.api.stacks.AEKey;
-import appeng.api.stacks.GenericStack;
-import appeng.api.storage.MEStorage;
 import appeng.util.ConfigInventory;
 import java.util.ArrayList;
 import java.util.List;
-import org.jspecify.annotations.Nullable;
 import com.beiwu.thaumicenergisticsce.integration.ae2.AEssentiaKey;
 
-/**
- * 带本访问卡的接口的两个配置行，整体读写：配置行说哪些要素能进来，
- * 存储行里的要素在接口被拆除时交还网格。不绑轮次，手里没有宿主也能推敲一行。
- */
 public final class EssentiaInterfaceRows {
 
     private EssentiaInterfaceRows() {}
@@ -47,34 +38,5 @@ public final class EssentiaInterfaceRows {
             }
         }
         return !filtered;
-    }
-
-    /**
-     * 把即将丢掉的存储行里的要素清出来，砸接口绝不会把要素掉在地上。
-     * 要素没有可掉落的物品形态；其余的交给网格。
-     */
-    public static void rescueEssentia(
-            ConfigInventory storage,
-            @Nullable MEStorage network,
-            IActionSource source) {
-        for (int slot = 0; slot < storage.size(); slot++) {
-            GenericStack held = storage.getStack(slot);
-            if (held == null || !(held.what() instanceof AEssentiaKey)) {
-                continue;
-            }
-            long rest = held.amount() - returnToNetwork(held, network, source);
-            storage.setStack(slot, rest > 0 ? new GenericStack(held.what(), rest) : null);
-        }
-    }
-
-    /** 网格会收下手头物品堆的多少；网格没了或满了就一点不收。 */
-    private static long returnToNetwork(
-            GenericStack held,
-            @Nullable MEStorage network,
-            IActionSource source) {
-        if (network == null) {
-            return 0;
-        }
-        return network.insert(held.what(), held.amount(), Actionable.MODULATE, source);
     }
 }

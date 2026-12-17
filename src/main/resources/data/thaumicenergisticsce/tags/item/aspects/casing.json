@@ -1,11 +1,11 @@
 {
   "values": [
-    "ae2lt:matter_warping_matrix_casing",
-    "ae2lt:tianshu_supercomputer_casing",
-    "neoecoae:aluminum_alloy_casing",
-    "neoecoae:black_tungsten_alloy_casing",
-    "neoecoae:computation_casing",
-    "neoecoae:crafting_casing",
-    "neoecoae:storage_casing"
+    { "id": "ae2lt:matter_warping_matrix_casing", "required": false },
+    { "id": "ae2lt:tianshu_supercomputer_casing", "required": false },
+    { "id": "neoecoae:aluminum_alloy_casing", "required": false },
+    { "id": "neoecoae:black_tungsten_alloy_casing", "required": false },
+    { "id": "neoecoae:computation_casing", "required": false },
+    { "id": "neoecoae:crafting_casing", "required": false },
+    { "id": "neoecoae:storage_casing", "required": false }
   ]
 }

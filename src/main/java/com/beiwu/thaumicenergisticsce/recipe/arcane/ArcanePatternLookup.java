@@ -70,7 +70,7 @@ final class ArcanePatternLookup {
                 continue;
             }
             ThEArcanePattern pattern = fromRecipe(arcane, recipeOutput);
-            if (pattern != null && pattern.acceptsInputs(patternInputs)) {
+            if (pattern != null && recipeOutput.getCount() == output.getCount() && pattern.acceptsInputs(patternInputs)) {
                 return pattern;
             }
         }

@@ -20,19 +20,7 @@
                                       "conditions":  {
                                                          "items":  [
                                                                        {
-                                                                           "items":  [
-                                                                                         "thaumicenergisticsce:essentia_cell_1k",
-                                                                                         "thaumicenergisticsce:essentia_cell_4k",
-                                                                                         "thaumicenergisticsce:essentia_cell_16k",
-                                                                                         "thaumicenergisticsce:essentia_cell_64k",
-                                                                                         "thaumicenergisticsce:essentia_cell_256k",
-                                                                                         "thaumicenergisticsce:essentia_cell_1m",
-                                                                                         "thaumicenergisticsce:essentia_cell_4m",
-                                                                                         "thaumicenergisticsce:essentia_cell_16m",
-                                                                                         "thaumicenergisticsce:essentia_cell_64m",
-                                                                                         "thaumicenergisticsce:essentia_cell_256m",
-                                                                                         "thaumicenergisticsce:essentia_cell_creative"
-                                                                                     ]
+                                                                           "items":  "#thaumicenergisticsce:advancement/essentia_storage"
                                                                        }
                                                                    ]
                                                      }

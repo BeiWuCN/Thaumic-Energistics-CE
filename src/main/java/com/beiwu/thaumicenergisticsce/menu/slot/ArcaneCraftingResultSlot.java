@@ -25,7 +25,6 @@ import org.jspecify.annotations.Nullable;
 import com.beiwu.thaumicenergisticsce.recipe.arcane.TerminalArcaneCraftingInput;
 import com.beiwu.thaumicenergisticsce.recipe.arcane.TerminalArcaneCraftingStore;
 import com.beiwu.thaumicenergisticsce.part.PartArcaneCraftingTerminal;
-import com.beiwu.thaumicenergisticsce.util.ThELog;
 
 /**
  * 奥术合成终端的产物槽位。合成入口点 {@code doClick} 声明在 {@code CraftingTermSlot}。
@@ -41,7 +40,6 @@ public class ArcaneCraftingResultSlot extends CraftingTermSlot {
     /** 用具体菜单类型，不写 {@link ICraftingGridMenu}：把 vis 开销发到屏幕靠它。 */
     private final com.beiwu.thaumicenergisticsce.menu.MenuArcaneCraftingTerminal ownerMenu;
 
-    /** 上次 {@link #refresh()} 没出产物的原因；没失败就是 {@code NONE}。 */
     private ArcaneCraftingTransaction.Failure lastFailure = ArcaneCraftingTransaction.Failure.NONE;
 
     public ArcaneCraftingResultSlot(
@@ -70,12 +68,7 @@ public class ArcaneCraftingResultSlot extends CraftingTermSlot {
         if (serverPlayer == null) {
             return;
         }
-        if (!ownerMenu.canCraft()) {
-            setDisplayedCraftingOutput(ItemStack.EMPTY);
-            ownerMenu.clearCraftCost();
-            return;
-        }
-        TerminalArcaneCraftingInput input = buildInput();
+        TerminalArcaneCraftingInput input = ownerMenu.canCraft() ? buildInput() : null;
         if (input == null) {
             setDisplayedCraftingOutput(ItemStack.EMPTY);
             ownerMenu.clearCraftCost();
@@ -92,9 +85,6 @@ public class ArcaneCraftingResultSlot extends CraftingTermSlot {
                 ownerMenu.clearCraftCost();
                 return;
             }
-        }
-        if (!result.successful()) {
-            ThELog.LOG.debug("[arcane] no craft offered for the grid: {}", result.failure());
         }
         setDisplayedCraftingOutput(result.successful() ? result.output() : ItemStack.EMPTY);
         // 和结果一起发，屏幕就不会给已经变了的网格画开销。
@@ -132,14 +122,15 @@ public class ArcaneCraftingResultSlot extends CraftingTermSlot {
     }
 
     public AspectList crystalsForTransfer(String recipeId) {
-        var inspection = inspectTransferredRecipe(recipeId);
+        var input = buildInput();
+        var inspection = inspectTransferredRecipe(recipeId, input);
         if (inspection == null) {
             return AspectList.EMPTY;
         }
         if (ownerMenu.crystalFirst) {
             return inspection.requirements().crystals();
         }
-        var cost = ArcaneCraftingTransaction.preview(workbenchContext(), serverPlayer, buildInput()).cost();
+        var cost = ArcaneCraftingTransaction.preview(workbenchContext(), serverPlayer, input).cost();
         return cost == null ? AspectList.EMPTY : cost.crystalsNeeded();
     }
 
@@ -167,7 +158,6 @@ public class ArcaneCraftingResultSlot extends CraftingTermSlot {
 
     @Override
     public void doClick(InventoryAction action, Player who) {
-        PartArcaneCraftingTerminal terminal = part;
         if (!ownerMenu.canCraft() || !(who instanceof ServerPlayer server)) {
             return;
         }
@@ -208,11 +198,6 @@ public class ArcaneCraftingResultSlot extends CraftingTermSlot {
                         return;
                     }
                 }
-                ThELog.LOG.info(
-                        "[arcane] craft click refused: successful={} failure={}",
-                        result.successful(), result.failure());
-                // 失败原本只写日志，玩家看到的是「点了没反应」。把原因也说出来，
-                // 这样配方没匹配、研究没解锁、材料或灵气不够就能当场分清。
                 who.displayClientMessage(
                         Component.translatable(
                                 "gui.thaumicenergisticsce.arcane_terminal.craft_failed",
@@ -223,18 +208,11 @@ public class ArcaneCraftingResultSlot extends CraftingTermSlot {
 
             // 网格、水晶和法杖已经由 store 扣过；剩余物跟着它回到各自槽位。
             ItemStack output = result.output().copy();
-            // 先读再交付：[Inventory#add] 会把数量改成没放进去的那部分。
-            String produced = output.toString();
             boolean placed = deliver(output, action, who);
-            ThELog.LOG.info(
-                    "[arcane] craft click committed: produced={} placed={} cost={}",
-                    produced,
-                    placed,
-                    result.cost());
+            refresh();
             if (!placed) {
                 break;
             }
-            refresh();
         }
     }
 
@@ -272,7 +250,6 @@ public class ArcaneCraftingResultSlot extends CraftingTermSlot {
         if (output.isEmpty()) {
             return true;
         }
-        // 费用已扣、产物已存在；调用方把这里读成「停」。
         who.drop(output.copy(), false);
         return false;
     }

@@ -24,13 +24,10 @@ final class ArcaneTerminalUpgrades {
     void updateVisibility(List<Slot> slots, boolean essentiaEnabled) {
         int hidden = -1;
         if (!essentiaEnabled) {
-            int cardSlots = wireless() ? Math.min(2, slots.size()) : slots.size();
-            for (int i = cardSlots - 1; i >= 0; i--) {
-                var slot = (AppEngSlot) slots.get(i);
-                if (slot.getInventory().getStackInSlot(slot.getContainerSlot()).isEmpty()) {
-                    hidden = i;
-                    break;
-                }
+            int limit = wireless()
+                    ? Math.min(2, slots.size()) : slots.size();
+            for (int i = limit - 1; i >= 0; i--) {
+                if (!slots.get(i).hasItem()) { hidden = i; break; }
             }
         }
         for (int i = 0; i < slots.size(); i++) ((AppEngSlot) slots.get(i)).setSlotEnabled(i != hidden);

@@ -1,6 +1,5 @@
 package com.beiwu.thaumicenergisticsce.client.jade;
 
-import appeng.api.integrations.igtooltip.PartTooltips;
 import appeng.api.integrations.igtooltip.TooltipBuilder;
 import appeng.api.integrations.igtooltip.TooltipContext;
 import appeng.api.integrations.igtooltip.providers.BodyProvider;
@@ -20,10 +19,6 @@ public final class FluxTransferTooltip implements BodyProvider<PartFluxTransferI
     public static final FluxTransferTooltip INSTANCE = new FluxTransferTooltip();
 
     private FluxTransferTooltip() {}
-
-    public static void register() {
-        PartTooltips.addBody(PartFluxTransferInterface.class, INSTANCE);
-    }
 
     @Override
     public void buildTooltip(

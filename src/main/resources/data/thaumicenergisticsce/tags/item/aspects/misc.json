@@ -1,7 +1,7 @@
 {
   "values": [
-    "advanced_ae:data_entangler",
-    "advanced_ae:quantum_infusion_bucket",
+    { "id": "advanced_ae:data_entangler", "required": false },
+    { "id": "advanced_ae:quantum_infusion_bucket", "required": false },
     "ae2:debug_eraser",
     "ae2:debug_item_gen",
     "ae2:debug_meteorite_placer",
@@ -13,16 +13,16 @@
     "ae2:quantum_link",
     "ae2:tiny_tnt",
     "ae2:wrapped_generic_stack",
-    "ae2lt:celestweave_conduit",
-    "ae2lt:celestweave_oculus",
-    "ae2lt:celestweave_stride",
-    "ae2lt:charred_ritual_fragment",
-    "ae2lt:floating_matter",
-    "ae2lt:overload_tnt",
-    "ae2lt:research_note",
-    "extendedae:crystal_fixer",
-    "extendedae:me_packing_tape",
-    "extendedae:package",
-    "extendedae:quartz_blend"
+    { "id": "ae2lt:celestweave_conduit", "required": false },
+    { "id": "ae2lt:celestweave_oculus", "required": false },
+    { "id": "ae2lt:celestweave_stride", "required": false },
+    { "id": "ae2lt:charred_ritual_fragment", "required": false },
+    { "id": "ae2lt:floating_matter", "required": false },
+    { "id": "ae2lt:overload_tnt", "required": false },
+    { "id": "ae2lt:research_note", "required": false },
+    { "id": "extendedae:crystal_fixer", "required": false },
+    { "id": "extendedae:me_packing_tape", "required": false },
+    { "id": "extendedae:package", "required": false },
+    { "id": "extendedae:quartz_blend", "required": false }
   ]
 }

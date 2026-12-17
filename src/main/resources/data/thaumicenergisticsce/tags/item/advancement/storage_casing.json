@@ -1,0 +1,9 @@
+{
+  "values": [
+    "thaumicenergisticsce:storage_casing",
+    {
+      "id": "thaumicenergisticsce:advanced_storage_casing",
+      "required": false
+    }
+  ]
+}

@@ -87,7 +87,7 @@ final class AssemblerCraftJob {
         return AssemblerStatus.tooExpensive(price, owner.vis.craftLimit());
     }
 
-    @Nullable ThEArcanePattern resolveExternal(IPatternDetails details) {
+    @Nullable ThEArcanePattern resolveExternal(IPatternDetails details, List<ItemStack> inputs) {
         if (owner.getLevel() == null) {
             return null;
         }
@@ -95,15 +95,9 @@ final class AssemblerCraftJob {
         if (outputs.size() != 1 || !(outputs.getFirst().what() instanceof AEItemKey outputKey)) {
             return null;
         }
-        List<ItemStack> inputs = new ArrayList<>();
-        for (IPatternDetails.IInput input : details.getInputs()) {
-            GenericStack[] possible = input.getPossibleInputs();
-            if (possible.length == 0 || !(possible[0].what() instanceof AEItemKey itemKey)) {
-                return null;
-            }
-            inputs.add(itemKey.toStack((int) Math.min(Integer.MAX_VALUE, possible[0].amount())));
-        }
-        return ThEArcanePattern.fromEncoded(owner.getLevel(), inputs, outputKey.getReadOnlyStack());
+        long amount = outputs.getFirst().amount();
+        if (amount <= 0 || amount > Integer.MAX_VALUE) return null;
+        return ThEArcanePattern.fromEncoded(owner.getLevel(), inputs, outputKey.toStack((int) amount));
     }
 
     @Nullable ThEArcanePattern patternForResult(ItemStack result) {
@@ -151,11 +145,7 @@ final class AssemblerCraftJob {
             // 只为预览网格恢复；价格和晶体已随合成存进盘里。
             ThEArcanePattern recovered = patternForResult(waiting);
             owner.craft.setCurrentPattern(recovered);
-            if (recovered != null) {
-                // 样板能读就重报这两个数，读不出才用存档里的。
-                owner.craft.setCraftPrice(craftCost(recovered));
-                owner.craft.setCraftCrystals(crystalStacksOf(recovered));
-            }
+            // Restored price and material costs belong to the accepted job, even if another pattern has the same output.
             ThELog.LOG.info(
                     "[assembler] at {} resumed the craft a save interrupted: {} for {} vis{}",
                     owner.getBlockPos(),
@@ -208,20 +198,29 @@ final class AssemblerCraftJob {
             return false;
         }
         // [AE2] 刚抽走的物品。本机器用 vis 和晶体付账，这些只为归还而留。
-        rememberInputs(inputHolder);
-        return beginCraft(details.pattern());
+        return acceptDelivered(details.pattern(), delivered(inputHolder));
     }
 
-    private void rememberInputs(KeyCounter[] inputHolder) {
-        owner.craft.heldInputs().clear();
-        for (KeyCounter counter : inputHolder) {
+    private static List<ItemStack> delivered(KeyCounter[] counters) {
+        List<ItemStack> stacks = new ArrayList<>();
+        for (KeyCounter counter : counters) {
             for (var entry : counter) {
-                if (entry.getKey() instanceof AEItemKey itemKey && entry.getLongValue() > 0) {
-                    owner.craft.heldInputs()
-                            .add(itemKey.toStack((int) Math.min(Integer.MAX_VALUE, entry.getLongValue())));
+                long count = entry.getLongValue();
+                if (count == 0) continue;
+                if (!(entry.getKey() instanceof AEItemKey key) || count < 0 || count > Integer.MAX_VALUE) {
+                    return List.of();
                 }
+                stacks.add(key.toStack((int) count));
             }
         }
+        return stacks;
+    }
+
+    private boolean acceptDelivered(ThEArcanePattern pattern, List<ItemStack> stacks) {
+        if (!pattern.acceptsInputs(stacks)) return false;
+        owner.craft.heldInputs().clear();
+        owner.craft.heldInputs().addAll(stacks);
+        return beginCraft(pattern);
     }
 
     /** 接收同位置样板供应器推来的任务；投入物在这之前已被抽走。 */
@@ -236,10 +235,10 @@ final class AssemblerCraftJob {
                 noteRefusal(cannotPay(details.pattern()));
                 return false;
             }
-            rememberInputs(inputs);
-            return beginCraft(details.pattern());
+            return acceptDelivered(details.pattern(), delivered(inputs));
         }
-        ThEArcanePattern resolved = resolveExternal(patternDetails);
+        var stacks = delivered(inputs);
+        ThEArcanePattern resolved = resolveExternal(patternDetails, stacks);
         if (resolved == null) {
             noteRefusal(AssemblerStatus.refusalReason(
                     AssemblerStatus.REFUSE_UNRESOLVED, "the pattern does not resolve to an arcane recipe"));
@@ -249,7 +248,6 @@ final class AssemblerCraftJob {
             noteRefusal(cannotPay(resolved));
             return false;
         }
-        rememberInputs(inputs);
-        return beginCraft(resolved);
+        return acceptDelivered(resolved, stacks);
     }
 }

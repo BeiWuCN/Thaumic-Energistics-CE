@@ -1,19 +1,24 @@
 package com.beiwu.thaumicenergisticsce.integration.ae2.bus;
 
+import appeng.api.networking.ticking.TickingRequest;
 import appeng.api.parts.IPartHost;
 import appeng.core.definitions.AEParts;
 import appeng.parts.automation.ExportBusPart;
 import appeng.parts.automation.ImportBusPart;
 import appeng.parts.automation.UpgradeablePart;
 import appeng.parts.storagebus.StorageBusPart;
+import com.beiwu.thaumicenergisticsce.config.ThEConfig;
+import com.beiwu.thaumicenergisticsce.registry.TECEItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ItemLike;
-import com.beiwu.thaumicenergisticsce.config.ThEConfig;
-import com.beiwu.thaumicenergisticsce.registry.TECEItems;
 
 public final class EssentiaBusAccess {
+    public static TickingRequest wakeForRecovery(TickingRequest request) {
+        return new TickingRequest(request.minTickRate(), request.maxTickRate(), false, request.initialTickRate());
+    }
+
     public static final int SLOT_COUNT = 6;
     public static final int AMOUNT_PER_OPERATION = 8;
 

@@ -18,7 +18,8 @@ import net.minecraft.server.level.ServerLevel;
 public final class EssentiaCraftPull {
     private EssentiaCraftPull() {}
 
-    public static void pull(ServerLevel level, BlockPos target, Direction face, IGridNode node, MEStorage busInventory) {
+    public static void pull(ServerLevel level, BlockPos target, Direction face, IGridNode node, MEStorage busInventory, EssentiaBusBuffer recovery) {
+        if (!recovery.isEmpty()) return;
         var grid = node.getGrid();
         if (!node.isActive() || grid == null) {
             return;
@@ -50,7 +51,12 @@ public final class EssentiaCraftPull {
             long stored = network.insert(key, pulled, Actionable.MODULATE, source);
             long left = pulled - stored;
             if (left > 0) {
-                storage.insert(entry.aspect(), (int) left, false);
+                long restored = storage.insert(entry.aspect(), (int) left, false);
+                if (restored < left) {
+                    recovery.store(key, left - restored);
+                    grid.getTickManager().alertDevice(node);
+                    return;
+                }
             }
             moved = true;
         }

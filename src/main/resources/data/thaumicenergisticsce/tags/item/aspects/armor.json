@@ -1,8 +1,8 @@
 {
   "values": [
-    "advanced_ae:quantum_boots",
-    "advanced_ae:quantum_chestplate",
-    "advanced_ae:quantum_helmet",
-    "advanced_ae:quantum_leggings"
+    { "id": "advanced_ae:quantum_boots", "required": false },
+    { "id": "advanced_ae:quantum_chestplate", "required": false },
+    { "id": "advanced_ae:quantum_helmet", "required": false },
+    { "id": "advanced_ae:quantum_leggings", "required": false }
   ]
 }

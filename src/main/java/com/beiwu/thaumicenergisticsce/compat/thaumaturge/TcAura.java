@@ -5,6 +5,7 @@ import appeng.api.parts.RegisterPartCapabilitiesEvent;
 import com.leclowndu93150.thaumaturge.api.aspect.AspectInstance;
 import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.api.aura.AuraHelper;
+import com.leclowndu93150.thaumaturge.content.taint.flux.PhysicalFlux;
 import com.leclowndu93150.thaumaturge.api.aura.IVisRelaySource;
 import com.leclowndu93150.thaumaturge.api.aura.VisRelayCapabilities;
 import com.leclowndu93150.thaumaturge.api.aura.VisRelayHelper;
@@ -81,6 +82,21 @@ public final class TcAura {
             drained += Math.max(0, drainVis(level, chunk, wanted - drained, transaction));
         }
         return drained;
+    }
+
+    /** Match the crucible's spill rule. Only successful spills reduce aura pollution. */
+    public static void spillEssentia(Level level, BlockPos pos, long points) {
+        if (!(level instanceof ServerLevel server) || points <= 0) return;
+        var random = server.getRandom();
+        long remaining = points;
+        // AE2 stacks can be enormous. Excess points still pollute the aura in full.
+        int attempts = (int) Math.min(points, 4096L);
+        for (int i = 0; i < attempts; i++) {
+            if (random.nextInt(4) == 0 && PhysicalFlux.spill(server, pos, random)) {
+                remaining--;
+            }
+        }
+        if (remaining > 0) AuraHelper.polluteAura(server, pos, remaining, true);
     }
 
     public static void addFlux(Level level, BlockPos pos, float amount) {

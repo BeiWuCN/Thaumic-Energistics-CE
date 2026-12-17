@@ -190,7 +190,7 @@ public abstract class MenuEssentiaTerminalBase extends MEStorageMenu implements 
 
     @Override
     public boolean fillFromNetwork(Player player, int where, ResourceLocation aspectId, boolean wholeStack) {
-        if (isClientSide() || !essentiaAccessGranted()) {
+        if (!canUseEssentia(player)) {
             return false;
         }
         ItemStack container = containerAt(player, where);
@@ -232,11 +232,11 @@ public abstract class MenuEssentiaTerminalBase extends MEStorageMenu implements 
 
     @Override
     public boolean takeFilledPhial(Player player, ResourceLocation aspectId) {
-        if (isClientSide() || !essentiaAccessGranted()) {
+        if (!canUseEssentia(player)) {
             return false;
         }
         ItemStack filled = EssentiaFillHelper.takeFilledPhial(
-                player.level(), storage, getActionSource(), player, aspectId);
+                player.level(), storage, energySource, getActionSource(), player, aspectId);
         if (filled == null) {
             return false;
         }
@@ -252,7 +252,7 @@ public abstract class MenuEssentiaTerminalBase extends MEStorageMenu implements 
 
     @Override
     public void deposit(Player player, int where) {
-        if (isClientSide() || !essentiaAccessGranted()) {
+        if (!canUseEssentia(player)) {
             return;
         }
 
@@ -308,6 +308,11 @@ public abstract class MenuEssentiaTerminalBase extends MEStorageMenu implements 
         for (ItemStack stack : result.overflow()) {
             player.getInventory().placeItemBackInInventory(stack);
         }
+    }
+
+    private boolean canUseEssentia(Player player) {
+        return !isClientSide() && player == getPlayer() && player.containerMenu == this
+                && isValidMenu() && stillValid(player) && getLinkStatus().connected() && essentiaAccessGranted();
     }
 
     private @Nullable ItemStack containerAt(Player player, int where) {
