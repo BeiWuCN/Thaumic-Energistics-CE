@@ -60,12 +60,7 @@ public class ArcaneCraftingResultSlot extends CraftingTermSlot {
         if (serverPlayer == null) {
             return;
         }
-        if (!ownerMenu.connectionUnchanged()) {
-            setDisplayedCraftingOutput(ItemStack.EMPTY);
-            ownerMenu.clearCraftCost();
-            return;
-        }
-        TerminalArcaneCraftingInput input = buildInput();
+        TerminalArcaneCraftingInput input = ownerMenu.connectionUnchanged() ? buildInput() : null;
         if (input == null) {
             setDisplayedCraftingOutput(ItemStack.EMPTY);
             ownerMenu.clearCraftCost();
@@ -119,14 +114,15 @@ public class ArcaneCraftingResultSlot extends CraftingTermSlot {
     }
 
     public AspectList crystalsForTransfer(String recipeId) {
-        var inspection = inspectTransferredRecipe(recipeId);
+        var input = buildInput();
+        var inspection = inspectTransferredRecipe(recipeId, input);
         if (inspection == null) {
             return AspectList.EMPTY;
         }
         if (ownerMenu.crystalFirst) {
             return inspection.requirements().crystals();
         }
-        var cost = ArcaneCraftingTransaction.preview(workbenchContext(serverPlayer), serverPlayer, buildInput()).cost();
+        var cost = ArcaneCraftingTransaction.preview(workbenchContext(serverPlayer), serverPlayer, input).cost();
         return cost == null ? AspectList.EMPTY : cost.crystalsNeeded();
     }
 
@@ -200,10 +196,10 @@ public class ArcaneCraftingResultSlot extends CraftingTermSlot {
 
             ItemStack output = result.output().copy();
             boolean placed = deliver(output, action, who);
+            refresh();
             if (!placed) {
                 break;
             }
-            refresh();
         }
     }
 

@@ -1,5 +1,10 @@
 package com.beiwu.thaumicenergisticsce.blockentity.gachabox;
 
+import appeng.api.networking.security.IActionSource;
+import com.beiwu.thaumicenergisticsce.compat.thaumaturge.TcAspects;
+import com.beiwu.thaumicenergisticsce.integration.ae2.AEssentiaKey;
+import com.beiwu.thaumicenergisticsce.integration.ae2.EssentiaRemoval;
+
 import com.beiwu.thaumicenergisticsce.config.ThEConfig;
 
 import appeng.api.config.AccessRestriction;
@@ -288,6 +293,12 @@ public class BlockEntityGachaBox extends AENetworkedPoweredBlockEntity implement
             return;
         }
         contentsDropped = true;
+        int remaining = cognitio.drainOnRemoval();
+        if (remaining > 0) {
+            var key = AEssentiaKey.of(TcAspects.COGNITIO.identifier());
+            EssentiaRemoval.release(this, getMainNode().getNode(),
+                    IActionSource.ofMachine(this), key, remaining);
+        }
         boolean upgraded = hasFluixBrain();
         ItemStack held = takeBrain();
         if (held.isEmpty() && holdsBrain) {

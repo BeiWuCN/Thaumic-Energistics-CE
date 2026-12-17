@@ -115,10 +115,7 @@ public abstract class MenuEssentiaTerminalBase extends MEStorageMenu implements 
 
     @Override
     public boolean fillFromNetwork(Player player, int where, Identifier aspectId, boolean wholeStack) {
-        if (isClientSide()) {
-            return false;
-        }
-        if (!essentiaAccessGranted()) {
+        if (!canUseEssentia(player)) {
             return false;
         }
         ItemStack container = containerAt(player, where);
@@ -157,9 +154,9 @@ public abstract class MenuEssentiaTerminalBase extends MEStorageMenu implements 
 
     @Override
     public void takeFilledPhial(Player player, Identifier aspectId) {
-        if (!isClientSide() && getCarried().isEmpty() && essentiaAccessGranted()) {
+        if (getCarried().isEmpty() && canUseEssentia(player)) {
             ItemStack result = EssentiaFillHelper.takeFilledPhial(
-                    player.level(), storage, getActionSource(), player, aspectId);
+                    player.level(), storage, energySource, getActionSource(), player, aspectId);
             if (result != null) {
                 setCarried(result);
                 broadcastChanges();
@@ -169,10 +166,7 @@ public abstract class MenuEssentiaTerminalBase extends MEStorageMenu implements 
 
     @Override
     public void deposit(Player player, int where) {
-        if (isClientSide()) {
-            return;
-        }
-        if (!essentiaAccessGranted()) {
+        if (!canUseEssentia(player)) {
             return;
         }
 
@@ -225,6 +219,11 @@ public abstract class MenuEssentiaTerminalBase extends MEStorageMenu implements 
         for (ItemStack stack : result.overflow()) {
             player.getInventory().placeItemBackInInventory(stack);
         }
+    }
+
+    private boolean canUseEssentia(Player player) {
+        return !isClientSide() && player == getPlayer() && player.containerMenu == this
+                && isValidMenu() && stillValid(player) && getLinkStatus().connected() && essentiaAccessGranted();
     }
 
     private @Nullable ItemStack containerAt(Player player, int where) {

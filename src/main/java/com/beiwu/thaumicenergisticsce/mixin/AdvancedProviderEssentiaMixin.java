@@ -1,5 +1,7 @@
 package com.beiwu.thaumicenergisticsce.mixin;
 
+import com.beiwu.thaumicenergisticsce.integration.ae2.EssentiaRemoval;
+
 import appeng.api.inventories.InternalInventory;
 import appeng.api.networking.security.IActionSource;
 import appeng.api.stacks.KeyCounter;
@@ -32,6 +34,8 @@ import com.beiwu.thaumicenergisticsce.registry.TECEItems;
 public abstract class AdvancedProviderEssentiaMixin implements EssentiaPatternProvider {
     @Shadow @Final private AdvPatternProviderLogicHost host;
     @Shadow @Final private IActionSource actionSource;
+    @Shadow @Final private appeng.api.networking.IManagedGridNode mainNode;
+    @Shadow @Final private List<appeng.api.stacks.GenericStack> sendList;
     @Unique private IUpgradeInventory tce$card;
     @Unique private com.beiwu.thaumicenergisticsce.integration.ae2.patternprovider.EssentiaProviderReturn tce$return;
 
@@ -41,10 +45,7 @@ public abstract class AdvancedProviderEssentiaMixin implements EssentiaPatternPr
             int slots, CallbackInfo ci) {
         var returnGate = (com.beiwu.thaumicenergisticsce.integration.ae2.patternprovider.EssentiaReturnGate)
                 ((AdvPatternProviderLogic) (Object) this).getReturnInv();
-        returnGate.setEssentiaGate(this::essentiaEnabled);
-        returnGate.setEssentiaChangeListener(() ->
-                ((com.beiwu.thaumicenergisticsce.integration.ae2.patternprovider.EssentiaProviderReturn)
-                        essentiaReturnStorage()).inventoryChanged());
+        bindEssentiaReturn(returnGate);
     }
 
     @Override
@@ -76,14 +77,7 @@ public abstract class AdvancedProviderEssentiaMixin implements EssentiaPatternPr
                 ? net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(icon.getItem()).getNamespace()
                 : net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(
                         host.getBlockEntity().getBlockState().getBlock()).getNamespace();
-        return switch (namespace) {
-            case "ae2" -> com.beiwu.thaumicenergisticsce.config.ThEConfig.PATTERN_PROVIDER_AE2.get();
-            case "extendedae" -> com.beiwu.thaumicenergisticsce.config.ThEConfig.PATTERN_PROVIDER_EXTENDED_AE.get();
-            case "extendedae_plus" -> com.beiwu.thaumicenergisticsce.config.ThEConfig.PATTERN_PROVIDER_EXTENDED_AE_PLUS.get();
-            case "advanced_ae" -> com.beiwu.thaumicenergisticsce.config.ThEConfig.PATTERN_PROVIDER_ADVANCED_AE.get();
-            case "ae2lt" -> com.beiwu.thaumicenergisticsce.config.ThEConfig.PATTERN_PROVIDER_LIGHTNING.get();
-            default -> false;
-        };
+        return EssentiaPatternProvider.supportsNamespace(namespace);
     }
 
     @Override
@@ -106,8 +100,9 @@ public abstract class AdvancedProviderEssentiaMixin implements EssentiaPatternPr
         ((IUpgradeInventory) essentiaCardInventory()).readFromNBT(input, "tceEssentiaCard");
     }
 
-    @Inject(method = "addDrops", at = @At("TAIL"))
+    @Inject(method = "addDrops", at = @At("HEAD"))
     private void tce$drop(List<ItemStack> drops, CallbackInfo ci) {
+        EssentiaRemoval.drain(host.getBlockEntity(), mainNode.getNode(), actionSource, essentiaBuffer(), sendList);
         var card = essentiaCardInventory().getStackInSlot(0);
         if (!card.isEmpty()) drops.add(card.copy());
     }

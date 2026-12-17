@@ -30,6 +30,7 @@ final class AssemblerCraftRunner {
 
 
     TickRateModulation craftingTick(IGrid grid, int ticksSinceLast) {
+        if (owner.craft.delivering()) return deliver(grid);
         if (!owner.vis.currentFits()) {
             noteStall(owner.craftJob().cannotPay(owner.craft.craftPrice(), owner.craft.craftRequired()));
             return TickRateModulation.SAME;
@@ -87,11 +88,6 @@ final class AssemblerCraftRunner {
             return TickRateModulation.IDLE;
         }
 
-        if (!hasCrystals(storage)) {
-            noteStall(AssemblerStatus.waitReason(AssemblerStatus.WAIT_NO_CRYSTALS, "no crystals"));
-            return TickRateModulation.SAME;
-        }
-
         long insertable = storage.getInventory()
                 .insert(outputKey, output.getCount(), Actionable.SIMULATE, owner.actionSource);
         if (insertable < output.getCount()) {
@@ -100,47 +96,42 @@ final class AssemblerCraftRunner {
             return TickRateModulation.SAME;
         }
 
-        if (!hasCrystals(storage)) {
-            noteStall(AssemblerStatus.waitReason(AssemblerStatus.WAIT_NO_CRYSTALS_RECHECK, "no crystals (recheck)"));
-            return TickRateModulation.SAME;
-        }
-        // Recheck and deduct the whole resource bill together, only after all
-        // output-space and physical-crystal checks have passed.
+        // All physical ingredients, including crystals, arrived with the AE2 job.
         if (!owner.vis.payCraft()) {
             noteStall(owner.vis.paymentIssue());
             return TickRateModulation.SAME;
         }
-        takeCrystals(storage);
-        storage.getInventory().insert(outputKey, output.getCount(), Actionable.MODULATE, owner.actionSource);
-        finishCraft();
-        return TickRateModulation.URGENT;
+        owner.craft.startDelivery(output);
+        owner.setChanged();
+        return deliver(grid);
     }
 
-    private boolean hasCrystals(IStorageService storage) {
-        for (ItemStack stack : owner.craft.craftCrystals()) {
-            AEItemKey key = AEItemKey.of(stack);
-            if (key == null) {
-                return false;
-            }
-            long available = storage.getInventory()
-                    .extract(key, stack.getCount(), Actionable.SIMULATE, owner.actionSource);
-            if (available < stack.getCount()) {
-                return false;
-            }
+    private TickRateModulation deliver(IGrid grid) {
+        var held = owner.craft.heldInputs();
+        if (held.isEmpty() || held.getFirst().isEmpty()) {
+            finishCraft();
+            return TickRateModulation.IDLE;
         }
-        return true;
-    }
-
-    private void takeCrystals(IStorageService storage) {
-        for (ItemStack stack : owner.craft.craftCrystals()) {
-            AEItemKey key = AEItemKey.of(stack);
-            if (key != null) {
-                storage.getInventory()
-                        .extract(key, stack.getCount(), Actionable.MODULATE, owner.actionSource);
-            }
+        ItemStack output = held.getFirst();
+        var key = AEItemKey.of(output);
+        if (key == null) return TickRateModulation.SAME;
+        long accepted = grid.getStorageService().getInventory()
+                .insert(key, output.getCount(), Actionable.MODULATE, owner.actionSource);
+        output.shrink(Math.clamp(accepted, 0, output.getCount()));
+        if (output.isEmpty()) {
+            finishCraft();
+            return TickRateModulation.URGENT;
         }
+        if (accepted > 0) {
+            owner.inventory.getItem(BlockEntityArcaneAssembler.TARGET_SLOT).setCount(output.getCount());
+            owner.setChanged();
+            owner.displaySync.markForUpdate();
+        }
+        noteStall(AssemblerStatus.waitReason(AssemblerStatus.WAIT_NO_ROOM, "no room for %s", output.getHoverName()));
+        return TickRateModulation.SAME;
     }
 
+    // Cancellation and removal return either the inputs or the already paid output remainder.
     void returnHeldInputs() {
         if (owner.craft.heldInputs().isEmpty()) {
             return;

@@ -1,5 +1,7 @@
 package com.beiwu.thaumicenergisticsce.mixin;
 
+import com.beiwu.thaumicenergisticsce.compat.thaumaturge.TcAura;
+
 import appeng.api.networking.IGridNode;
 import appeng.api.networking.security.IActionSource;
 import appeng.api.networking.ticking.TickRateModulation;
@@ -82,6 +84,24 @@ public abstract class IOBusEssentiaMixin extends UpgradeablePart implements Esse
     }
 
     @Override
+    public void addAdditionalDrops(java.util.List<net.minecraft.world.item.ItemStack> drops, boolean wrenched) {
+        super.addAdditionalDrops(drops, wrenched);
+        if (tce$recovery == null || !(getLevel() instanceof net.minecraft.server.level.ServerLevel server)) return;
+        var node = getMainNode().getNode();
+        if (node != null && node.isActive()) {
+            var grid = node.getGrid();
+            tce$recovery.retryPowerRefund(grid.getEnergyService());
+            tce$recovery.returnToNetwork(grid.getStorageService().getInventory(),
+                    IActionSource.ofMachine(this), Long.MAX_VALUE, grid.getEnergyService());
+        }
+        var held = tce$recovery.held();
+        if (held != null) {
+            tce$recovery.clear();
+            TcAura.spillEssentia(server, getBlockEntity().getBlockPos(), held.amount());
+        }
+    }
+
+    @Override
     public void clearContent() {
         super.clearContent();
         if (tce$recovery != null) {
@@ -129,9 +149,7 @@ public abstract class IOBusEssentiaMixin extends UpgradeablePart implements Esse
     @Inject(method = "getTickingRequest", at = @At("RETURN"), cancellable = true)
     private void tce$wakeLoadedRecovery(IGridNode node, CallbackInfoReturnable<TickingRequest> callback) {
         if (tce$recovery != null && tce$recovery.hasPendingRecovery()) {
-            var original = callback.getReturnValue();
-            callback.setReturnValue(new TickingRequest(original.minTickRate(), original.maxTickRate(),
-                    false, original.initialTickRate()));
+            callback.setReturnValue(EssentiaBusAccess.wakeForRecovery(callback.getReturnValue()));
         }
     }
 }

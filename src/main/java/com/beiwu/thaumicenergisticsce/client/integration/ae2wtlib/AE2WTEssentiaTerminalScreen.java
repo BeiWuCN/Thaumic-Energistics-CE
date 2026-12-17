@@ -34,14 +34,7 @@ public class AE2WTEssentiaTerminalScreen extends ScreenEssentiaTerminal
             this.upgradesPanel = addUpgradePanel(widgets, getMenu());
         }
         super.init();
-        // 摘掉 AE2 自己挂的那份 UpgradesPanel（MEStorageScreen 构造器里就加了）。
-        // 两个面板都会在 updateBeforeRender 里直接写 UPGRADE 槽的 x/y，
-        // 留着就变成每帧互相覆盖、槽落在窗口外。放在 super.init() 之后是为了
-        // 保证首次开屏就已摘掉：本例首次 init 以前面板已在 map 里，remove 幂等。
-        ((com.beiwu.thaumicenergisticsce.mixin.WidgetContainerAccessor) widgets)
-                .tce$compositeWidgets()
-                .remove("upgrades");
-        this.upgradesPanel.setMaxRows(Math.max(2, getVisibleRows()));
+        WirelessUpgradePanel.finishLayout(widgets, upgradesPanel, getVisibleRows());
     }
 
     @Override

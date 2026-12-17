@@ -1,3 +1,61 @@
+# Thaumic Energistics CE 2.7.6.10 · Beta
+
+## English
+
+# 🚨 **IF I EVER SWEAR AGAIN, MAY A FLUX RIFT OPEN IN MY BED AND MY COFFEE MUG FILL WITH FLUX GOO!** 🚨
+
+### Fixed
+
+- Fix JEI partially filling arcane crafting terminals when required ingredients are only in the offhand or equipment slots.
+- Fix the Wireless Arcane Crafting Terminal closing when the quantum link drops with AE2WTLib installed on Minecraft 26.1.2.
+- Fix arcane crafting terminals refilling ingredients from a previous JEI recipe after clearing the grid or transferring another recipe.
+- Fix missing aspects on AE2 and installed addon items when other AE2 addons are absent (#22).
+- Fix the Distillation Encoder selecting the wrong aspect after scrolling.
+- Fix stale results in the ME Arcane Crafting Terminal and Wireless Arcane Crafting Terminal when a full inventory causes the output to drop.
+- Fix arcane crafting terminals retaining the previous crafting error after disconnecting.
+- Fix the Wireless Essentia Terminal allowing transfers through a stale menu after losing its connection.
+- Fix delayed quantum connection updates after power use in the Wireless Arcane Crafting Terminal and Wireless Essentia Terminal.
+- Fix the Arcane Assembly Chamber charging twice for crystals supplied by AE2.
+- Fix duplicate output when reloading an Arcane Assembly Chamber after partial delivery.
+- Fix the ME Storage Bus losing buffered essentia on reload after a failed return.
+- Fix the Golem Wireless Backpack losing custom data when removed or dropped.
+- Fix equipping a golem consuming held items in Creative mode.
+
+### Changed
+
+- Dismantling devices such as the Alchemy Provider and ME Pattern Provider returns buffered essentia to the AE2 network. Any remainder, including all essentia when offline, becomes flux instead of dropping as phials.
+
+### Adjusted
+
+- Shift-clicking a Vis Connection Card in an arcane crafting terminal installs it in an available upgrade slot. If none accepts it, the card stays in the inventory.
+
+## 中文
+
+### 修复
+
+- 修复部分材料仅在副手或装备栏时，JEI仍向奥术合成终端填入其余材料的问题。
+- 修复26.1.2安装AE2WTLib时，量子连接中断导致无线奥术合成终端自动关闭的问题。
+- 修复奥术合成终端清空合成栏或切换JEI配方后仍可能自动填入旧配方材料的问题。
+- 修复缺少部分AE2附属时，AE2及已安装附属的物品丢失要素的问题（#22）。
+- 修复蒸馏编码台滚动列表后可能选错要素的问题。
+- 修复ME奥术合成终端和无线奥术合成终端在背包已满、产物掉落后仍显示旧结果的问题。
+- 修复奥术合成终端断网后仍显示上次合成失败原因的问题。
+- 修复无线源质终端断开连接后仍可能通过旧界面存取源质的问题。
+- 修复无线奥术合成终端和无线源质终端耗电后未及时更新量子连接状态的问题。
+- 修复奥术装配室可能重复扣除AE2已提供的水晶的问题。
+- 修复奥术装配室部分交付后重新读档可能重复交付产物的问题。
+- 修复ME存储总线回存失败后重新读档可能丢失暂存源质的问题。
+- 修复取下或掉落傀儡无线背包时丢失自定义数据的问题。
+- 修复创造模式下给傀儡装备物品仍会消耗手中物品的问题。
+
+### 更改
+
+- 拆除炼金供应器、ME样板供应器等设备时，缓存源质优先回存AE2网络。未联网或网络无法接收的部分转化为咒波，不再掉落安瓿。
+
+### 调整
+
+- 在奥术合成终端按住Shift左键点击背包中的魔力访问卡时，优先装入可用升级槽。没有可用槽位时，卡留在背包中。
+
 # 🚨 **I SWEAR ON MY 30 YEARS OF BEING SINGLE — THIS VERSION IS STABLE TAT** 🚨
 
 # Thaumic Energistics CE 2.7.6.9 / Minecraft 26.1.2 / NeoForge

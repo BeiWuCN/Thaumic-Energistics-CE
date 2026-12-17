@@ -1,6 +1,6 @@
 package com.beiwu.thaumicenergisticsce.integration.ae2;
 
-import com.beiwu.thaumicenergisticsce.compat.thaumaturge.TcRegistry;
+import com.beiwu.thaumicenergisticsce.compat.thaumaturge.TcAura;
 import appeng.api.stacks.AEKey;
 import appeng.api.stacks.AEKeyType;
 import com.leclowndu93150.thaumaturge.api.aspect.AspectComponents;
@@ -103,25 +103,7 @@ public final class AEssentiaKey extends AEKey {
 
     @Override
     public void addDrops(long amount, List<ItemStack> drops, Level level, BlockPos pos) {
-        if (level == null || amount <= 0) {
-            return;
-        }
-        var aspect = AEssentiaKeyType.aspectOf(level.registryAccess(), id);
-        if (aspect == null) {
-            return;
-        }
-        int capacity = TcRegistry.phialCapacity();
-        if (amount >= capacity) {
-            ItemStack full = TcRegistry.filledPhial(aspect, capacity);
-            while (amount >= capacity) {
-                int count = (int) Math.min(full.getMaxStackSize(), amount / capacity);
-                drops.add(full.copyWithCount(count));
-                amount -= (long) count * capacity;
-            }
-        }
-        if (amount > 0) {
-            drops.add(TcRegistry.filledPhial(aspect, (int) amount));
-        }
+        TcAura.spillEssentia(level, pos, amount);
     }
 
     @Override

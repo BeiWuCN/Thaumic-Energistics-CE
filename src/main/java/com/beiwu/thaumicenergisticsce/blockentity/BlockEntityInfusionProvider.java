@@ -1,5 +1,7 @@
 package com.beiwu.thaumicenergisticsce.blockentity;
 
+import com.beiwu.thaumicenergisticsce.compat.thaumaturge.TcAura;
+
 import net.minecraft.world.level.storage.ValueOutput;
 import appeng.api.config.Actionable;
 import appeng.api.networking.IGrid;
@@ -102,11 +104,7 @@ public class BlockEntityInfusionProvider extends AENetworkedBlockEntity implemen
                 long returned = storage.insert(key, taken, Actionable.MODULATE,
                         new com.beiwu.thaumicenergisticsce.integration.ae2.bus.EssentiaBusActionSource(actionSource));
                 if (returned < taken && level != null) {
-                    var recovered = new java.util.ArrayList<net.minecraft.world.item.ItemStack>();
-                    key.addDrops(taken - returned, recovered, level, worldPosition);
-                    for (var stack : recovered) {
-                        Block.popResource(level, worldPosition, stack);
-                    }
+                    TcAura.spillEssentia(level, worldPosition, taken - returned);
                 }
             }
             return false;

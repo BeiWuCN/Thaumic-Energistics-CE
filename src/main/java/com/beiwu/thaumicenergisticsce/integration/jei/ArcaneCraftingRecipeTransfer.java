@@ -29,6 +29,7 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import com.leclowndu93150.thaumaturge.registry.TTItems;
 import com.leclowndu93150.thaumaturge.registry.TTDataComponents;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
@@ -103,6 +104,13 @@ public class ArcaneCraftingRecipeTransfer
         }
 
         IClientRepo repo = menu.getClientRepo();
+        List<ItemStack> availableItems = new ArrayList<>();
+        for (int slot = 0; slot < Inventory.INVENTORY_SIZE; slot++) {
+            ItemStack stack = player.getInventory().getItem(slot);
+            if (!stack.isEmpty() && !menu.isPlayerInventorySlotLocked(slot)) {
+                availableItems.add(stack);
+            }
+        }
         NonNullList<ItemStack> templates = NonNullList.withSize(PartArcaneCraftingTerminal.GRID_SIZE, ItemStack.EMPTY);
         List<Integer> missingCells = new ArrayList<>();
         List<Integer> craftableCells = new ArrayList<>();
@@ -113,7 +121,7 @@ public class ArcaneCraftingRecipeTransfer
         for (int cell = 0; cell < grid.size(); cell++) {
             List<ItemStack> variants = cell < cells.size() ? cells.get(cell) : List.of();
             ItemStack current = grid.get(cell).getItem();
-            var candidates = expandCrystalVariants(variants, repo, player, current);
+            var candidates = expandCrystalVariants(variants, repo, availableItems, current);
             candidatesByCell.add(candidates);
             if (!current.isEmpty() && accepts(candidates, current)) {
                 templates.set(cell, current.copyWithCount(1));
@@ -122,7 +130,7 @@ public class ArcaneCraftingRecipeTransfer
             craftableByCell.set(cell, pickCraftable(candidates, repo));
             for (ItemStack candidate : candidates) {
                 if (!candidate.isEmpty()) {
-                    supplies.computeIfAbsent(AEItemKey.of(candidate), key -> supplyOf(candidate, repo, player));
+                    supplies.computeIfAbsent(AEItemKey.of(candidate), key -> supplyOf(candidate, repo, availableItems));
                 }
             }
         }
@@ -257,7 +265,7 @@ public class ArcaneCraftingRecipeTransfer
     }
 
     private static List<ItemStack> expandCrystalVariants(
-            List<ItemStack> variants, @Nullable IClientRepo repo, Player player, ItemStack current) {
+            List<ItemStack> variants, @Nullable IClientRepo repo, List<ItemStack> availableItems, ItemStack current) {
         if (variants.stream().noneMatch(stack -> stack.is(TTItems.ESSENTIA_CRYSTAL.get())
                 && !stack.has(TTDataComponents.CRYSTAL_ASPECT.get()))) {
             return variants;
@@ -274,8 +282,7 @@ public class ArcaneCraftingRecipeTransfer
                 }
             }
         }
-        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
-            ItemStack stack = player.getInventory().getItem(slot);
+        for (ItemStack stack : availableItems) {
             if (crystal.test(stack)) {
                 expanded.add(stack);
             }
@@ -284,7 +291,7 @@ public class ArcaneCraftingRecipeTransfer
     }
 
     /** 网络对这个确切物品报的数量，加玩家身上带的。 */
-    private static long supplyOf(ItemStack variant, @Nullable IClientRepo repo, Player player) {
+    private static long supplyOf(ItemStack variant, @Nullable IClientRepo repo, List<ItemStack> availableItems) {
         long supply = 0;
         AEItemKey wanted = AEItemKey.of(variant);
         if (repo != null && wanted != null) {
@@ -294,8 +301,7 @@ public class ArcaneCraftingRecipeTransfer
                 }
             }
         }
-        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
-            ItemStack carried = player.getInventory().getItem(slot);
+        for (ItemStack carried : availableItems) {
             if (ItemStack.isSameItemSameComponents(carried, variant)) {
                 supply += carried.getCount();
             }

@@ -60,7 +60,16 @@ public class QuantumWirelessTerminalMenuHost<T extends WirelessTerminalItem> ext
 
     public InternalInventory singularityInventory() { return singularityInventory; }
 
-    public boolean quantumConnected() { return quantumNode != null; }
+    public boolean quantumConnected() {
+        refreshQuantumConnection();
+        return quantumNode != null;
+    }
+
+    private void refreshQuantumConnection() {
+        if (quantumNode == null) return;
+        quantumNode = null;
+        updateQuantumConnection();
+    }
 
     @Override
     protected void updateConnectedAccessPoint() {
@@ -85,6 +94,7 @@ public class QuantumWirelessTerminalMenuHost<T extends WirelessTerminalItem> ext
 
     @Override
     public @Nullable IGridNode getActionableNode() {
+        refreshQuantumConnection();
         return quantumNode != null ? quantumNode : super.getActionableNode();
     }
 
@@ -95,6 +105,7 @@ public class QuantumWirelessTerminalMenuHost<T extends WirelessTerminalItem> ext
 
     @Override
     public ILinkStatus getLinkStatus() {
+        refreshQuantumConnection();
         if (quantumNode == null) return super.getLinkStatus();
         return consumeIdlePower(Actionable.SIMULATE) ? ILinkStatus.ofConnected()
                 : ILinkStatus.ofDisconnected(Component.translatable("gui.ae2.OutOfPower"));
@@ -107,6 +118,7 @@ public class QuantumWirelessTerminalMenuHost<T extends WirelessTerminalItem> ext
 
     @Override
     public boolean consumeIdlePower(Actionable action) {
+        if (action == Actionable.MODULATE) refreshQuantumConnection();
         if (quantumNode != null && action == Actionable.MODULATE) {
             var energy = quantumNode.getGrid().getEnergyService();
             double safe = Math.max(0, energy.getStoredPower() - energy.getMaxStoredPower() / 2);

@@ -21,12 +21,12 @@ final class EncoderClicks {
         int aspectStart = MenuDistillationEncoder.MENU_ASPECT_START;
         int aspectSlots = MenuDistillationEncoder.ASPECT_SLOTS;
         if (slotId >= aspectStart && slotId < aspectStart + aspectSlots) {
+            // Only the client knows the scroll offset. The server validates ACTION_SELECT.
+            if (!player.level().isClientSide()) return true;
             int index = slotId - aspectStart + host.table.scrollOffset();
             if (index < host.table.aspectCount() && host.table.isRevealed(index)) {
                 host.table.select(index);
-                if (player.level().isClientSide()) {
-                    host.sendAction(MenuNetwork.ACTION_SELECT, index);
-                }
+                host.sendAction(MenuNetwork.ACTION_SELECT, index);
             }
             return true;
         }

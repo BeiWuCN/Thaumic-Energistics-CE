@@ -22,6 +22,12 @@ final class GachaCognitio {
         return !wants();
     }
 
+    int drainOnRemoval() {
+        int amount = banked;
+        banked = 0;
+        return amount;
+    }
+
     int room() {
         return GachaOdds.COGNITIO_PER_TURN - banked;
     }

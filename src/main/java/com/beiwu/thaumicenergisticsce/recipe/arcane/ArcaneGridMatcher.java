@@ -49,46 +49,56 @@ final class ArcaneGridMatcher {
         return false;
     }
 
+    // Match the delivered quantities, including repeated cells and physical crystals.
     static boolean acceptsInputs(
             List<ItemStack> grid, List<TagKey<Item>> cellTags, AspectList crystals, List<ItemStack> inputs) {
-        int matched = 0;
+        List<ItemStack> remaining = new ArrayList<>();
         for (ItemStack input : inputs) {
-            if (input.isEmpty()) {
-                continue;
-            }
-            if (!matchesGridCell(grid, cellTags, input) && !matchesCrystalItem(crystals, input)) {
-                return false;
-            }
-            matched++;
+            if (!input.isEmpty()) remaining.add(input.copy());
         }
-        return matched > 0;
-    }
-
-    private static boolean matchesGridCell(
-            List<ItemStack> grid, List<TagKey<Item>> cellTags, ItemStack input) {
-        for (int cell = 0; cell < grid.size(); cell++) {
-            ItemStack stored = grid.get(cell);
-            if (stored.isEmpty()) {
-                continue;
-            }
-            TagKey<Item> tag = tagAt(cellTags, cell);
-            if (tag != null) {
-                if (input.is(tag)) {
-                    return true;
-                }
-                continue;
-            }
-            if (ItemStack.isSameItemSameComponents(stored, input)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static boolean matchesCrystalItem(AspectList crystals, ItemStack input) {
         for (AspectInstance crystal : crystals.entries()) {
             ItemStack wanted = TcRegistry.crystalFor(crystal.aspect(), crystal.amount());
-            if (!wanted.isEmpty() && ItemStack.isSameItemSameComponents(wanted, input)) {
+            if (wanted.isEmpty()) return false;
+            int need = crystal.amount();
+            for (ItemStack input : remaining) {
+                if (input.isEmpty() || !ItemStack.isSameItemSameComponents(wanted, input)) continue;
+                int used = Math.min(need, input.getCount());
+                input.shrink(used);
+                need -= used;
+                if (need == 0) break;
+            }
+            if (need != 0) return false;
+        }
+
+        List<Integer> cells = new ArrayList<>();
+        for (int i = 0; i < grid.size(); i++) {
+            var stack = grid.get(i);
+            if (stack.isEmpty()) continue;
+            for (int n = 0; n < stack.getCount(); n++) cells.add(i);
+        }
+        ItemStack[] assigned = new ItemStack[cells.size()];
+        int matched = 0;
+        for (ItemStack input : remaining) {
+            if (input.getCount() > cells.size() - matched) return false;
+            for (int n = 0; n < input.getCount(); n++) {
+                if (!assignInput(input, grid, cellTags, cells, assigned, new boolean[cells.size()])) return false;
+                matched++;
+            }
+        }
+        return matched > 0 && matched == cells.size();
+    }
+
+    // A specific ingredient and a tag may both accept the same stack. Reassign earlier matches as needed.
+    private static boolean assignInput(ItemStack input, List<ItemStack> grid, List<TagKey<Item>> tags,
+            List<Integer> cells, ItemStack[] assigned, boolean[] visited) {
+        for (int i = 0; i < cells.size(); i++) {
+            if (visited[i]) continue;
+            int cell = cells.get(i);
+            var tag = tagAt(tags, cell);
+            if (tag == null ? !ItemStack.isSameItemSameComponents(grid.get(cell), input) : !input.is(tag)) continue;
+            visited[i] = true;
+            if (assigned[i] == null || assignInput(assigned[i], grid, tags, cells, assigned, visited)) {
+                assigned[i] = input;
                 return true;
             }
         }

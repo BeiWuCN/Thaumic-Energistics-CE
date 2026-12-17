@@ -29,10 +29,15 @@ public abstract class PigmeeProviderMenuEssentiaMixin extends AEBaseMenu impleme
         }
         super.broadcastChanges();
     }
-    @Override protected boolean isValidQuickMoveDestination(net.minecraft.world.inventory.Slot slot,
+    @Override
+    public boolean isEssentiaCardSlot(net.minecraft.world.inventory.Slot slot) {
+        return slot == tce$essentiaSlot;
+    }
+
+    @Override
+    protected boolean isValidQuickMoveDestination(net.minecraft.world.inventory.Slot slot,
             net.minecraft.world.item.ItemStack stack, boolean fromPlayerSide) {
-        if (fromPlayerSide && stack.is(com.beiwu.thaumicenergisticsce.registry.TECEItems.ESSENTIA_ACCESS_CARD.get())
-                && slot != tce$essentiaSlot) return false;
+        if (fromPlayerSide && !allowsCard(slot, stack)) return false;
         return super.isValidQuickMoveDestination(slot, stack, fromPlayerSide);
     }
     @Inject(method = "<init>", at = @At("TAIL"))

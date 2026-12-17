@@ -18,9 +18,8 @@ import net.minecraft.core.Holder;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import com.beiwu.thaumicenergisticsce.integration.ae2.AEssentiaKey;
+import com.beiwu.thaumicenergisticsce.compat.thaumaturge.TcAura;
 import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jspecify.annotations.Nullable;
@@ -233,29 +232,25 @@ public class BlockEntityAlchemyProviderConnection extends ThEBaseBlockEntity
         }
     }
 
-    public void releasePendingDelivery() {
-        if (level == null || level.isClientSide() || pendingDelivery.isEmpty()) {
-            return;
-        }
-        refundPendingDelivery(Set.of());
-        var drops = new ArrayList<net.minecraft.world.item.ItemStack>();
-        for (var entry : pendingDelivery.entrySet()) {
-            var key = AEssentiaKey.of(entry.getKey());
-            if (key != null) {
-                key.addDrops(entry.getValue(), drops, level, worldPosition);
-            }
-        }
-        pendingDelivery.clear();
+    // Rebinding is not a block removal. Keep any remainder tied to its original network.
+    private void releasePendingDelivery() {
+        if (level != null && !level.isClientSide() && refundPendingDelivery(Set.of())) setChanged();
+    }
+
+    public void releaseOnRemoval() {
+        if (level == null || level.isClientSide()) return;
+        BlockEntityAlchemyProvider target = providerPos != null && level.hasChunkAt(providerPos)
+                && level.getBlockEntity(providerPos) instanceof BlockEntityAlchemyProvider provider ? provider : null;
+        if (target != null && target.canTransfer()) refundPendingDelivery(Set.of());
+        int points = AlchemyProviderBuffer.drain(buffer, target)
+                + AlchemyProviderBuffer.drain(pendingDelivery, null);
         deliveryOrigin = null;
-        setChanged();
-        for (var stack : drops) {
-            Block.popResource(level, worldPosition, stack);
-        }
+        TcAura.spillEssentia(level, worldPosition, points);
     }
 
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
-        releasePendingDelivery();
+        releaseOnRemoval();
         super.preRemoveSideEffects(pos, state);
     }
 

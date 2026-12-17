@@ -34,6 +34,6 @@
     "ae2:white_paint_ball",
     "ae2:yellow_lumen_paint_ball",
     "ae2:yellow_paint_ball",
-    "ae2lt:dye_base"
+    { "id": "ae2lt:dye_base", "required": false }
   ]
 }

@@ -2,18 +2,18 @@
   "values": [
     "ae2:storage_bus",
     "ae2:storage_monitor",
-    "ae2lt:closed_loop_pattern_storage",
-    "ae2lt:closed_loop_seed_storage",
-    "ae2lt:matter_warping_matrix_pattern_storage_t1",
-    "ae2lt:matter_warping_matrix_pattern_storage_t2",
-    "ae2lt:matter_warping_matrix_pattern_storage_t3",
-    "ae2lt:overloaded_filter_component",
-    "ae2lt:pigmee_storage_component",
-    "ae2lt:storage_supercomputing_unit",
-    "extendedae:mod_storage_bus",
-    "extendedae:precise_storage_bus",
-    "extendedae:tag_storage_bus",
-    "neoecoae:storage_interface",
-    "neoecoae:storage_vent"
+    { "id": "ae2lt:closed_loop_pattern_storage", "required": false },
+    { "id": "ae2lt:closed_loop_seed_storage", "required": false },
+    { "id": "ae2lt:matter_warping_matrix_pattern_storage_t1", "required": false },
+    { "id": "ae2lt:matter_warping_matrix_pattern_storage_t2", "required": false },
+    { "id": "ae2lt:matter_warping_matrix_pattern_storage_t3", "required": false },
+    { "id": "ae2lt:overloaded_filter_component", "required": false },
+    { "id": "ae2lt:pigmee_storage_component", "required": false },
+    { "id": "ae2lt:storage_supercomputing_unit", "required": false },
+    { "id": "extendedae:mod_storage_bus", "required": false },
+    { "id": "extendedae:precise_storage_bus", "required": false },
+    { "id": "extendedae:tag_storage_bus", "required": false },
+    { "id": "neoecoae:storage_interface", "required": false },
+    { "id": "neoecoae:storage_vent", "required": false }
   ]
 }

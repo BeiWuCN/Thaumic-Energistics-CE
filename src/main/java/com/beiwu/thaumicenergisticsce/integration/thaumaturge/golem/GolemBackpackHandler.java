@@ -33,6 +33,7 @@ import com.beiwu.thaumicenergisticsce.util.ThEItemTags;
 @EventBusSubscriber(modid = ThEIds.MODID)
 public final class GolemBackpackHandler {
 
+    private static final String KEY_BACKPACK = "ThEWirelessBackpackItem";
     static final String KEY_LINK = "ThEWifiBackpackLink";
     static final String KEY_SKIN = "ThEBackpackSkin";
     static final String KEY_FACADE = "ThEBackpackFacade";
@@ -53,7 +54,7 @@ public final class GolemBackpackHandler {
             var slot = TcWand.isWand(held) ? EquipmentSlot.MAINHAND : EquipmentSlot.HEAD;
             if (!event.getLevel().isClientSide() && owns(golem, player)
                     && golem.getItemBySlot(slot).isEmpty()) {
-                golem.setItemSlot(slot, held.split(1));
+                golem.setItemSlot(slot, player.isCreative() ? held.copyWithCount(1) : held.split(1));
                 playEquipSound(golem);
             }
             event.setCancellationResult(InteractionResult.SUCCESS);
@@ -127,7 +128,7 @@ public final class GolemBackpackHandler {
         if (link == null) {
             return;
         }
-        addDrop(event, golem, backpackFor(link));
+        addDrop(event, golem, backpackFor(golem, link));
         ItemStack facade = getFacade(golem);
         if (!facade.isEmpty()) {
             addDrop(event, golem, facade);
@@ -140,8 +141,15 @@ public final class GolemBackpackHandler {
         event.getDrops().add(drop);
     }
 
-    private static ItemStack backpackFor(GlobalPos link) {
-        ItemStack backpack = new ItemStack(TECEItems.GOLEM_WIFI_BACKPACK.get());
+    private static ItemStack backpackFor(EntityThaumaturgeGolem golem, GlobalPos link) {
+        var data = golem.getPersistentData();
+        ItemStack backpack = data.contains(KEY_BACKPACK)
+                ? ThEItemTags.loadOptional(data.getCompoundOrEmpty(KEY_BACKPACK), golem.registryAccess()).orElse(ItemStack.EMPTY)
+                : ItemStack.EMPTY;
+        if (!backpack.is(TECEItems.GOLEM_WIFI_BACKPACK.get())) {
+            backpack = new ItemStack(TECEItems.GOLEM_WIFI_BACKPACK.get());
+        }
+        backpack.setCount(1);
         backpack.set(AEComponents.WIRELESS_LINK_TARGET, link);
         return backpack;
     }
@@ -156,6 +164,8 @@ public final class GolemBackpackHandler {
             return false;
         }
 
+        golem.getPersistentData().put(KEY_BACKPACK,
+                ThEItemTags.save(held.copyWithCount(1), golem.registryAccess()));
         setLink(golem, link);
         setSkin(golem, BackpackSkins.Thaumium);
 
@@ -193,9 +203,7 @@ public final class GolemBackpackHandler {
     }
 
     private static void releasePack(EntityThaumaturgeGolem golem, GlobalPos link, boolean returnFacade) {
-        ItemStack backpack = new ItemStack(TECEItems.GOLEM_WIFI_BACKPACK.get());
-        backpack.set(AEComponents.WIRELESS_LINK_TARGET, link);
-        drop(golem, backpack);
+        drop(golem, backpackFor(golem, link));
 
         ItemStack facade = getFacade(golem);
         if (returnFacade && !facade.isEmpty()) {
@@ -304,6 +312,7 @@ public final class GolemBackpackHandler {
 
     public static void clear(EntityThaumaturgeGolem golem) {
         CompoundTag data = golem.getPersistentData();
+        data.remove(KEY_BACKPACK);
         data.remove(KEY_LINK);
         data.remove(KEY_SKIN);
         data.remove(KEY_FACADE);

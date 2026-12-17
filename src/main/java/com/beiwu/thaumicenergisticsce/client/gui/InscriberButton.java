@@ -1,17 +1,11 @@
 package com.beiwu.thaumicenergisticsce.client.gui;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 
 public class InscriberButton extends Button {
-
-    private static final Identifier TEXTURE =
-            Identifier.fromNamespaceAndPath(
-                    com.beiwu.thaumicenergisticsce.ThEIds.MODID, "textures/gui/button.png");
 
     private static final int SHEET = 32;
     private static final int WIDTH = 32;
@@ -27,7 +21,7 @@ public class InscriberButton extends Button {
         int v = isHovered() ? HOVER_V : 0;
         graphics.blit(
                 RenderPipelines.GUI_TEXTURED,
-                TEXTURE,
+                MachineButtonStyle.TEXTURE,
                 getX(),
                 getY(),
                 0.0F,
@@ -36,21 +30,6 @@ public class InscriberButton extends Button {
                 HEIGHT,
                 SHEET,
                 SHEET);
-        renderLabel(graphics);
-    }
-
-    private void renderLabel(GuiGraphicsExtractor graphics) {
-        String text = getMessage().getString();
-        if (text.isEmpty()) {
-            return;
-        }
-        var font = Minecraft.getInstance().font;
-        graphics.text(
-                font,
-                text,
-                getX() + (WIDTH - font.width(text)) / 2,
-                getY() + 2,
-                0xFF000000,
-                false);
+        MachineButtonStyle.renderLabel(graphics, this, WIDTH, 2);
     }
 }

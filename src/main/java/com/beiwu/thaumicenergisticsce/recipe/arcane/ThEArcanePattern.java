@@ -151,7 +151,7 @@ public record ThEArcanePattern(
     }
 
     public boolean acceptsInputs(List<ItemStack> inputs) {
-        return ArcaneGridMatcher.acceptsInputs(grid, cellTags, crystalItems(), inputs);
+        return ArcaneGridMatcher.acceptsInputs(grid, substitution ? cellTags : List.of(), crystalItems(), inputs);
     }
 
     public static @Nullable ThEArcanePattern fromRecipe(IArcaneRecipe recipe, ItemStack output) {

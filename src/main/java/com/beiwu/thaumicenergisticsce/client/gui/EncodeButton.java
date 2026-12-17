@@ -1,17 +1,11 @@
 package com.beiwu.thaumicenergisticsce.client.gui;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 
 public class EncodeButton extends Button {
-
-    private static final Identifier TEXTURE =
-            Identifier.fromNamespaceAndPath(
-                    com.beiwu.thaumicenergisticsce.ThEIds.MODID, "textures/gui/button.png");
 
     private static final int SHEET = 32;
     private static final int WIDTH = 34;
@@ -29,7 +23,7 @@ public class EncodeButton extends Button {
         int v = isHovered() && active ? HOVER_V : 0;
         graphics.blit(
                 RenderPipelines.GUI_TEXTURED,
-                TEXTURE,
+                MachineButtonStyle.TEXTURE,
                 getX(),
                 getY(),
                 0.0F,
@@ -43,21 +37,6 @@ public class EncodeButton extends Button {
         if (!active) {
             graphics.fill(getX(), getY(), getX() + WIDTH, getY() + HEIGHT, 0x8A000000);
         }
-        renderLabel(graphics);
-    }
-
-    private void renderLabel(GuiGraphicsExtractor graphics) {
-        String text = getMessage().getString();
-        if (text.isEmpty()) {
-            return;
-        }
-        var font = Minecraft.getInstance().font;
-        graphics.text(
-                font,
-                text,
-                getX() + (WIDTH - font.width(text)) / 2,
-                getY() + 3,
-                0xFF000000,
-                false);
+        MachineButtonStyle.renderLabel(graphics, this, WIDTH, 3);
     }
 }

@@ -1,9 +1,9 @@
 {
   "values": [
-    "advanced_ae:shattered_singularity",
+    { "id": "advanced_ae:shattered_singularity", "required": false },
     "ae2:quantum_entangled_singularity",
     "ae2:singularity",
-    "ae2lt:overload_singularity",
-    "extendedae_plus:oblivion_singularity"
+    { "id": "ae2lt:overload_singularity", "required": false },
+    { "id": "extendedae_plus:oblivion_singularity", "required": false }
   ]
 }

@@ -15,6 +15,18 @@ final class AssemblerCraftState {
     private static final String TAG_CRAFT_CRYSTALS = "CraftCrystals";
 
     private boolean crafting;
+    // After payment the held stack is the undelivered output, never the spent ingredients.
+    private boolean delivering;
+
+    boolean delivering() {
+        return delivering;
+    }
+
+    void startDelivery(ItemStack output) {
+        heldInputs.clear();
+        heldInputs.add(output);
+        delivering = true;
+    }
     private int craftTicks;
 
     private @Nullable ThEArcanePattern currentPattern;
@@ -110,6 +122,7 @@ final class AssemblerCraftState {
     }
 
     void reset() {
+        delivering = false;
         crafting = false;
         craftTicks = 0;
         currentPattern = null;
@@ -121,6 +134,7 @@ final class AssemblerCraftState {
     }
 
     void begin(ThEArcanePattern pattern, int price, List<ItemStack> crystals, int[] required) {
+        delivering = false;
         crafting = true;
         lastRefusal = null;
         lastWait = null;
@@ -133,6 +147,7 @@ final class AssemblerCraftState {
     }
 
     void readNbt(ValueInput input) {
+        delivering = input.getBooleanOr("Delivering", false);
         crafting = input.getBooleanOr("Crafting", false);
         craftTicks = input.getIntOr("CraftTicks", 0);
         craftPrice = input.getIntOr(TAG_CRAFT_PRICE, 0);
@@ -143,6 +158,7 @@ final class AssemblerCraftState {
     }
 
     void writeNbt(ValueOutput output) {
+        output.putBoolean("Delivering", delivering);
         output.putBoolean("Crafting", crafting);
         output.putInt("CraftTicks", craftTicks);
         output.putInt(TAG_CRAFT_PRICE, craftPrice);
