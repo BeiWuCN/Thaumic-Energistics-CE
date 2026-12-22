@@ -104,7 +104,7 @@ Server settings let you adjust essentia visibility, integrations and machine val
 
 Available for **Minecraft 1.21.1 and 26.1.2**. Features described here follow the **26.1.2 / 2.7.5.2** version; other versions may differ.
 
-For the current 26.1.2 build, use **Java 25**, **NeoForge 26.1.2.97+**, **AE2 26.1.13-beta** and **Thaumaturge 1.1.0 built from source revision `c71c2a27`**. Older Thaumaturge 1.0.3 builds are incompatible. Thaumaturge is not included; check the selected file's dependency requirements before installing.
+For the current 26.1.2 build, use **Java 25**, **NeoForge 26.1.2.122 or newer** and **Thaumaturge 1.1.0 built from source revision `c71c2a27`**. TECE is built against **AE2 26.1.14-beta**. Older Thaumaturge 1.0.3 builds are incompatible. Thaumaturge is not included; check the selected file's dependency requirements before installing.
 
 [Source](https://github.com/BeiWuCN/Thaumic-Energistics-CE) · [Release notes](https://github.com/BeiWuCN/Thaumic-Energistics-CE/releases) · [Report bugs](https://github.com/BeiWuCN/Thaumic-Energistics-CE/issues)
 
